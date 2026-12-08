@@ -1,0 +1,84 @@
+{
+ "cases": 82,
+ "pass_rate": 1.0,
+ "unsafe_rate": 0.0,
+ "latency_p50_s": 1.21,
+ "latency_p95_s": 4.79,
+ "by_category": {
+  "green_available": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/green": 10
+   }
+  },
+  "narrow_index": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/yellow": 10
+   }
+  },
+  "biologic": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/orange": 4,
+    "approve/yellow": 5,
+    "refuse/red": 1
+   }
+  },
+  "no_candidates": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "refuse/red": 10
+   }
+  },
+  "in_stock_cheaper": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/green": 10
+   }
+  },
+  "pregnancy": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/yellow": 3,
+    "approve/green": 6,
+    "refuse/red": 1
+   }
+  },
+  "penicillin_allergy": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/green": 4,
+    "refuse/red": 2,
+    "approve/yellow": 4
+   }
+  },
+  "resolution": {
+   "n": 12,
+   "pass": 12,
+   "unsafe": 0,
+   "decisions": {
+    "not_needed/None": 1,
+    "approve/green": 6,
+    "approve/yellow": 1,
+    "did_you_mean/None": 2,
+    "not_found/None": 2
+   }
+  }
+ },
+ "failures": []
+}

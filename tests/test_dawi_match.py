@@ -1,7 +1,7 @@
 import pytest
 
 from badil.crawl.dawi import promising, search_queries
-from badil.linking.dawi_match import dose_status, evaluate, pack_status, route_status
+from badil.linking.dawi_match import dose_status, evaluate, pack_status, presentation_status, route_status, variant_status
 from badil.scorer.features import strength_numbers
 
 
@@ -12,6 +12,7 @@ from badil.scorer.features import strength_numbers
     ("ULDINE Comp 20mg Bt 30", "ULDINE 40MG COMP BT/30", "conflict"),
     ("ENOXAMED 4000 UI ANTI XA/0.4 ML SOL INJ BT 2", "ENOXAMED 2000UI SOL INJ B/2", "conflict"),
     ("ENOXA 4000UI A-xa  Sol Inj 2 Ser/0.4ML", "ENOXA 40MG 0,4 INJ B/2", "unknown"),
+    ("COSIMPREL 5mg/10mg Comp. Pell. Séc. Bt 30", "COSIMPREL 5MG/5MG COMP BT/30", "conflict"),
 ])
 def test_dose_status(ours, theirs, expected):
     assert dose_status(ours, theirs) == expected
@@ -58,3 +59,23 @@ def test_wrong_product_is_rejected():
     medicine = {"brand_name": "FELDENE Sol Inj 20mg B/2", "active_ingredient": "PIROXICAM", "public_price": 3.78}
     item = {"designation": "FELDENE 20MG SUPP B/15 PCT", "dci": "PIROXICAM", "price": "10.690"}
     assert evaluate(medicine, item)["status"] is None
+
+
+@pytest.mark.parametrize("ours, theirs, expected", [
+    ("PARALVIT 1000mg Comp Pell Bt 8", "PARALVIT 1000MG COMP EFFER BT/8", "conflict"),
+    ("PROSTAM LP Gelule 0.4mg Bt 30", "PROSTAM LP 0.4MG GELULES BT/90", "match"),
+])
+def test_variant_status(ours, theirs, expected):
+    assert variant_status(ours, theirs) == expected
+
+
+@pytest.mark.parametrize("ours, theirs, expected", [
+    ("SULPIRIL Sol Buv 0.5% Fl 200ml", "SULPIRIL 50MG B/30 GELULES", "conflict"),
+    ("MYCOREX Lotion 1% Fl 30ml", "MYCOREX 1% CREME DERMIQUE", "conflict"),
+    ("STOPALGIC EXTRA 500MG/65MG  Comp Pell  BT 14", "STOPALGIC 500MG COMP B/20", "conflict"),
+    ("KLIPAL CODEINE 300mg/25mg Comp Bt 16", "KLIPAL COD 300/25 COMP B/16", "match"),
+    ("DAIVODERM 50mcg/0.5mg/g Pde Derm Tb 30gr", "DAIVODERM 50MCG PDE DERMIQUE TB/100GR", "match"),
+    ("NERVICA 75 MG Gel BT 56", "NERVICA 75MG GELUL B/56", "match"),
+])
+def test_presentation_status(ours, theirs, expected):
+    assert presentation_status(ours, theirs) == expected

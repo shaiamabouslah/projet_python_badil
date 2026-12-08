@@ -77,10 +77,10 @@ def stock_label(record: dict) -> str:
     status = record.get("out_of_stock")
     if status is None:
         return "disponibilité inconnue (produit introuvable sur dawi.tn)"
-    label = "en stock" if status is False else "en rupture de stock"
+    label = "non signalé en rupture" if status is False else "signalé en rupture"
     if record.get("stock_match") == "other_pack":
         label += " (même produit, autre conditionnement)"
-    label += f" selon dawi.tn, vérifié le {short_date(record.get('dawi_checked_at'))}"
+    label += f" sur dawi.tn (consulté le {short_date(record.get('dawi_checked_at'))}), à confirmer en pharmacie"
     age = stock_age_days(record.get("dawi_checked_at"))
     if age is not None and age > STALE_AFTER_DAYS:
         label += f", il y a {age} jours : à reconfirmer"
@@ -116,7 +116,9 @@ def gather_evidence(source: dict, candidate: dict, warnings: list[str]) -> dict:
         supporting.append(f"même principe actif, dosage et forme (score d'équivalence {candidate.get('score')})")
     elif tier == "yellow":
         supporting.append(f"même principe actif ({source.get('active_ingredient')})")
-        if candidate.get("equivalence") == "uncertain":
+        if candidate.get("equivalence") == "equivalent":
+            supporting.append(f"même dosage et même forme (score d'équivalence {candidate.get('score')})")
+        elif candidate.get("equivalence") == "uncertain":
             opposing.append("équivalence de dosage ou de forme incertaine")
         else:
             opposing.append("dosage ou forme différents : la posologie doit être ajustée")
@@ -218,7 +220,11 @@ def decide(state: TribunalState) -> TribunalState:
         "pharmacist" if flags or assessment["warnings"] else None,
     )
     alternatives = [
-        {"brand_name": c["brand_name"], "tier": c["tier"], "out_of_stock": c.get("out_of_stock")}
+        {"brand_name": c["brand_name"], "tier": c["tier"], "out_of_stock": c.get("out_of_stock"),
+         "requires_validation": strictest(
+             TIER_VALIDATION[c["tier"]],
+             "doctor" if NARROW_INDEX in set(c.get("safety_flags") or []) | set(source.get("safety_flags") or []) else None,
+         )}
         for c in state["candidates"] if c["pct_code"] != candidate["pct_code"]
     ][:MAX_ALTERNATIVES]
     return {
@@ -236,6 +242,9 @@ def decide(state: TribunalState) -> TribunalState:
             "substitute": None if blocked else candidate["brand_name"],
             "substitute_pct_code": None if blocked else candidate["pct_code"],
             "equivalence_score": candidate.get("score"),
+            "medicine_price_dt": source.get("public_price"),
+            "substitute_price_dt": None if blocked else candidate.get("public_price"),
+            "price_change": None if blocked or candidate.get("price_ratio") is None else price_change(candidate),
             "evidence_for": evidence["for"],
             "evidence_against": evidence["against"],
             "alternatives": alternatives,

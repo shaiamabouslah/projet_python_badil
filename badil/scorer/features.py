@@ -32,7 +32,8 @@ CATEGORY_PATTERNS = [
     ("inhaled", r"inhal|aerosol|nebulis"),
     ("injectable", r"inject|perfusion|\binj\b|\bamp\b|ampoule"),
     ("rectal", r"suppo|\bsupp\b|rectal"),
-    ("vaginal", r"ovule|vaginal|gynecolog"),
+    ("vaginal", r"ovule|vaginal|\bgyn(ec|\b)"),
+    ("buccal", r"bain (de )?bouche|collutoire|gingiva"),
     ("patch", r"dispositif|transdermique|patch"),
     ("topical", r"creme|pommade|\bpde\b|\bgel\b|lotion|externe|\bsol\.?\s*(us\.?\s*)?ext|\bus\.?\s*ext|application|\bderm|shampooing|vernis|cutane"),
     ("oral_powder", r"(poudre|pdre|granules).*(buvable|orale|\bor\b|susp)|sachet"),
@@ -43,7 +44,7 @@ FLAG_PATTERNS = {
     "modified_release": r"liberation prolongee|liberation modifiee|\blp\b|\blm\b|retard|\bsr\b|\bxr\b|\bcr\b|\bmr\b",
     "gastro_resistant": r"gastro",
     "orodispersible": r"orodi|lyophilisat|\boro\b",
-    "effervescent": r"\befferv|\beff\b",
+    "effervescent": r"\beffer|\beff\b",
     "dispersible": r"(?<!oro)dispersible|\bdisp\b|soluble",
     "chewable": r"croquer|sucer|macher",
 }

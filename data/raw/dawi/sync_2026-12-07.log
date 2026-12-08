@@ -1,0 +1,14 @@
+snapshot: 200/2327
+snapshot: 400/2327
+snapshot: 600/2327
+snapshot: 800/2327
+snapshot: 1000/2327
+snapshot: 1200/2327
+snapshot: 1400/2327
+snapshot: 1600/2327
+snapshot: 1800/2327
+snapshot: 2000/2327
+snapshot: 2200/2327
+3345 medicines, 3290 with at least one substitute candidate
+loaded 3345 Medicine nodes, 685 Leaflet nodes, 2666 HAS_LEAFLET links, 87633 SUBSTITUTE relationships
+nightly sync done at 2026-12-07T19:22:26.383614+00:00 (complete)

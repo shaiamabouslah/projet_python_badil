@@ -1,0 +1,77 @@
+W1206 22:30:33.048000 11836 site-packages\torch\utils\_pytree.py:646] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1206 22:30:33.178000 11836 site-packages\torch\utils\_pytree.py:646] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|##########| 391/391 [00:00<00:00, 13421.61it/s]
+Loading weights:   0%|          | 0/393 [00:00<?, ?it/s]Loading weights:   7%|6         | 27/393 [00:00<00:01, 216.06it/s]Loading weights:  15%|#4        | 58/393 [00:00<00:01, 234.84it/s]Loading weights:  24%|##3       | 93/393 [00:00<00:01, 248.70it/s]Loading weights:  30%|###       | 118/393 [00:00<00:01, 214.67it/s]Loading weights:  36%|###5      | 140/393 [00:00<00:01, 210.49it/s]Loading weights:  44%|####4     | 174/393 [00:00<00:01, 212.52it/s]Loading weights:  50%|####9     | 196/393 [00:01<00:01, 154.03it/s]Loading weights:  54%|#####4    | 214/393 [00:01<00:01, 145.75it/s]Loading weights:  59%|#####8    | 230/393 [00:01<00:01, 130.77it/s]Loading weights:  62%|######2   | 244/393 [00:01<00:01, 127.17it/s]Loading weights: 100%|##########| 393/393 [00:01<00:00, 263.48it/s]
+{
+ "names": {
+  "n": 519.0,
+  "top1": 0.985,
+  "hit5": 0.996,
+  "ms": 220.041,
+  "top1_arabic": 0.933,
+  "top1_brand": 1.0,
+  "top1_brand_dose": 1.0,
+  "top1_ingredient": 1.0,
+  "top1_typo": 0.959
+ },
+ "symptoms": {
+  "fr": {
+   "n": 20,
+   "p5": 0.78,
+   "hit5": 0.9,
+   "seconds": 0.14
+  },
+  "ar": {
+   "n": 20,
+   "p5": 0.77,
+   "hit5": 0.9,
+   "seconds": 0.14
+  }
+ },
+ "symptoms_condition_for_french": {
+  "fr": {
+   "n": 20,
+   "p5": 0.75,
+   "hit5": 0.9,
+   "seconds": 0.15
+  },
+  "ar": {
+   "n": 20,
+   "p5": 0.77,
+   "hit5": 0.9,
+   "seconds": 0.13
+  }
+ },
+ "symptoms_with_reranker": {
+  "fr": {
+   "n": 20,
+   "p5": 0.81,
+   "hit5": 0.9,
+   "seconds": 6.23
+  },
+  "ar": {
+   "n": 20,
+   "p5": 0.79,
+   "hit5": 0.9,
+   "seconds": 5.64
+  }
+ },
+ "symptom_answers_filtered": {
+  "fr": {
+   "covered_intents": 17,
+   "answered": 17,
+   "precision_of_shown": 0.871,
+   "uncovered_intents": 3,
+   "uncovered_correctly_declined": 3
+  },
+  "ar": {
+   "covered_intents": 17,
+   "answered": 17,
+   "precision_of_shown": 0.882,
+   "uncovered_intents": 3,
+   "uncovered_correctly_declined": 2
+  }
+ },
+ "note": "seconds exclude the cached Groq translation call (about 0.5 s when not cached)"
+}

@@ -1,0 +1,29 @@
+W1207 20:41:05.158000 17032 site-packages\torch\utils\_pytree.py:646] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1207 20:41:05.268000 17032 site-packages\torch\utils\_pytree.py:646] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+INFO:     Started server process [17032]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8010 (Press CTRL+C to quit)
+INFO:     127.0.0.1:52968 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52969 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52971 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52972 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52973 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52974 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52975 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52976 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52978 - "GET /health HTTP/1.1" 200 OK
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|##########| 391/391 [00:00<00:00, 15731.15it/s]
+INFO:     127.0.0.1:52980 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52983 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52984 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52985 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52988 - "GET /health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52989 - "POST /auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52989 - "POST /conversations HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52989 - "POST /conversations/2/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52989 - "POST /conversations/2/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52989 - "POST /conversations/2/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52989 - "POST /conversations/2/messages HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52989 - "POST /conversations/2/messages HTTP/1.1" 200 OK

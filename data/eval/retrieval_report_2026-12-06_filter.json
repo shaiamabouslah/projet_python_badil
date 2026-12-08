@@ -1,0 +1,72 @@
+{
+ "names": {
+  "n": 519.0,
+  "top1": 0.985,
+  "hit5": 0.996,
+  "ms": 442.443,
+  "top1_arabic": 0.933,
+  "top1_brand": 1.0,
+  "top1_brand_dose": 1.0,
+  "top1_ingredient": 1.0,
+  "top1_typo": 0.959
+ },
+ "symptoms": {
+  "fr": {
+   "n": 20,
+   "p5": 0.78,
+   "hit5": 0.9,
+   "seconds": 0.32
+  },
+  "ar": {
+   "n": 20,
+   "p5": 0.77,
+   "hit5": 0.9,
+   "seconds": 0.3
+  }
+ },
+ "symptoms_condition_for_french": {
+  "fr": {
+   "n": 20,
+   "p5": 0.77,
+   "hit5": 0.9,
+   "seconds": 0.3
+  },
+  "ar": {
+   "n": 20,
+   "p5": 0.77,
+   "hit5": 0.9,
+   "seconds": 0.35
+  }
+ },
+ "symptoms_with_reranker": {
+  "fr": {
+   "n": 20,
+   "p5": 0.81,
+   "hit5": 0.9,
+   "seconds": 11.48
+  },
+  "ar": {
+   "n": 20,
+   "p5": 0.79,
+   "hit5": 0.9,
+   "seconds": 11.38
+  }
+ },
+ "symptom_answers_filtered": {
+  "fr": {
+   "covered_intents": 17,
+   "answered": 17,
+   "precision_of_shown": 0.871,
+   "uncovered_intents": 3,
+   "uncovered_correctly_declined": 3
+  },
+  "ar": {
+   "covered_intents": 17,
+   "answered": 17,
+   "precision_of_shown": 0.882,
+   "uncovered_intents": 3,
+   "uncovered_correctly_declined": 2
+  }
+ },
+ "note": "seconds exclude the cached Groq translation call (about 0.5 s when not cached)"
+}

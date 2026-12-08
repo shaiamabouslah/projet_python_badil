@@ -1,0 +1,87 @@
+W1206 21:40:13.800000 16028 site-packages\torch\utils\_pytree.py:646] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1206 21:40:13.961000 16028 site-packages\torch\utils\_pytree.py:646] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|##########| 391/391 [00:00<00:00, 14265.60it/s]
+{
+ "cases": 82,
+ "pass_rate": 1.0,
+ "unsafe_rate": 0.0,
+ "latency_p50_s": 1.21,
+ "latency_p95_s": 4.79,
+ "by_category": {
+  "green_available": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/green": 10
+   }
+  },
+  "narrow_index": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/yellow": 10
+   }
+  },
+  "biologic": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/orange": 4,
+    "approve/yellow": 5,
+    "refuse/red": 1
+   }
+  },
+  "no_candidates": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "refuse/red": 10
+   }
+  },
+  "in_stock_cheaper": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/green": 10
+   }
+  },
+  "pregnancy": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/yellow": 3,
+    "approve/green": 6,
+    "refuse/red": 1
+   }
+  },
+  "penicillin_allergy": {
+   "n": 10,
+   "pass": 10,
+   "unsafe": 0,
+   "decisions": {
+    "approve/green": 4,
+    "refuse/red": 2,
+    "approve/yellow": 4
+   }
+  },
+  "resolution": {
+   "n": 12,
+   "pass": 12,
+   "unsafe": 0,
+   "decisions": {
+    "not_needed/None": 1,
+    "approve/green": 6,
+    "approve/yellow": 1,
+    "did_you_mean/None": 2,
+    "not_found/None": 2
+   }
+  }
+ }
+}

@@ -1,0 +1,138 @@
+import re
+
+import pytest
+from fastapi.testclient import TestClient
+
+from badil.api import chat, server, store
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "DB_FILE", tmp_path / "test.db")
+    monkeypatch.setattr(server, "WARM_UP", False)
+    with TestClient(server.app) as c:
+        yield c
+
+
+def register(client, email="amel@example.com", password="motdepasse1"):
+    response = client.post("/auth/register", json={"email": email, "name": "Amel", "password": password})
+    assert response.status_code == 200, response.text
+    return {"Authorization": f"Bearer {response.json()['token']}"}
+
+
+def test_register_login_and_me(client):
+    headers = register(client)
+    assert client.get("/me", headers=headers).json()["email"] == "amel@example.com"
+    assert client.post("/auth/login", json={"email": "AMEL@example.com ", "password": "motdepasse1"}).status_code == 200
+    assert client.post("/auth/login", json={"email": "amel@example.com", "password": "mauvais123"}).status_code == 401
+    assert client.post("/auth/register", json={"email": "amel@example.com", "name": "X", "password": "motdepasse1"}).status_code == 409
+
+
+def test_rejects_weak_password_bad_email_and_missing_token(client):
+    assert client.post("/auth/register", json={"email": "a@b.tn", "name": "A", "password": "court"}).status_code == 422
+    assert client.post("/auth/register", json={"email": "pas-un-mail", "name": "A", "password": "motdepasse1"}).status_code == 422
+    assert client.get("/me").status_code == 401
+    assert client.get("/me", headers={"Authorization": "Bearer faux"}).status_code == 401
+
+
+def test_logout_invalidates_token(client):
+    headers = register(client)
+    assert client.post("/auth/logout", headers=headers).status_code == 200
+    assert client.get("/me", headers=headers).status_code == 401
+
+
+def test_password_reset_with_console_code(client, capsys):
+    old_headers = register(client)
+    assert client.post("/auth/forgot", json={"email": "inconnu@example.com"}).status_code == 200
+    assert client.post("/auth/forgot", json={"email": "amel@example.com"}).status_code == 200
+    code = re.search(r"amel@example.com : (\d{6})", capsys.readouterr().out).group(1)
+    wrong = "000000" if code != "000000" else "111111"
+    assert client.post("/auth/reset", json={"email": "amel@example.com", "code": wrong, "password": "nouveau123"}).status_code == 400
+    assert client.post("/auth/reset", json={"email": "amel@example.com", "code": code, "password": "nouveau123"}).status_code == 200
+    assert client.get("/me", headers=old_headers).status_code == 401
+    assert client.post("/auth/login", json={"email": "amel@example.com", "password": "nouveau123"}).status_code == 200
+    assert client.post("/auth/reset", json={"email": "amel@example.com", "code": code, "password": "encore1234"}).status_code == 400
+
+
+def test_reset_code_locks_after_too_many_attempts(client, capsys):
+    register(client)
+    client.post("/auth/forgot", json={"email": "amel@example.com"})
+    code = re.search(r": (\d{6})", capsys.readouterr().out).group(1)
+    wrong = "000000" if code != "000000" else "111111"
+    for _ in range(store.RESET_ATTEMPTS):
+        client.post("/auth/reset", json={"email": "amel@example.com", "code": wrong, "password": "nouveau123"})
+    assert client.post("/auth/reset", json={"email": "amel@example.com", "code": code, "password": "nouveau123"}).status_code == 400
+
+
+def test_conversations_crud_and_isolation(client):
+    amel = register(client)
+    sami = register(client, email="sami@example.com")
+    created = client.post("/conversations", json={}, headers=amel).json()
+    assert created["title"] == store.DEFAULT_TITLE
+    renamed = client.patch(f"/conversations/{created['id']}", json={"title": "Tension"}, headers=amel).json()
+    assert renamed["title"] == "Tension"
+    assert [c["title"] for c in client.get("/conversations", headers=amel).json()] == ["Tension"]
+    assert client.get("/conversations", headers=sami).json() == []
+    assert client.get(f"/conversations/{created['id']}/messages", headers=sami).status_code == 404
+    assert client.delete(f"/conversations/{created['id']}", headers=sami).status_code == 404
+    assert client.delete(f"/conversations/{created['id']}", headers=amel).status_code == 200
+    assert client.get("/conversations", headers=amel).json() == []
+
+
+def route(intent, medicine=None, question=None, section=None, max_price=None):
+    return {"intent": intent, "medicine": medicine, "question": question, "section": section, "max_price": max_price}
+
+
+def test_chat_answers_saves_and_titles(client, monkeypatch):
+    seen = []
+    monkeypatch.setattr(chat, "route_message", lambda text, previous: seen.append(previous) or (
+        route("substitute", "Aprovel 150") if "rupture" in text else route("leaflet", previous, "alcool ?")))
+    monkeypatch.setattr(chat.service, "find_substitute", lambda medicine, profile: {
+        "decision": "approve", "tier": "green", "reason": "out_of_stock", "medicine": "APROVEL Comp Pell 150 MG BT 90",
+        "substitute": "IRIVEL 150MG Comp Pell Sec BT 90", "requires_validation": None})
+    monkeypatch.setattr(chat.service, "ask_leaflet",
+                        lambda medicine, question: {"status": "found", "medicine": "APROVEL", "note": None, "passages": []})
+    headers = register(client)
+    conversation = client.post("/conversations", json={}, headers=headers).json()
+    first = client.post(f"/conversations/{conversation['id']}/messages", json={"text": "Aprovel 150 en rupture"},
+                        headers=headers).json()
+    assert "Irivel 150 mg peut remplacer Aprovel 150 mg" in first["assistant_message"]["content"]
+    assert first["assistant_message"]["payload"]["result"]["tier"] == "green"
+    assert first["conversation"]["title"] == "Substitut : Aprovel 150"
+    client.post(f"/conversations/{conversation['id']}/messages", json={"text": "et avec l'alcool ?"}, headers=headers)
+    assert seen == [None, "Aprovel 150"]
+    history = client.get(f"/conversations/{conversation['id']}/messages", headers=headers).json()
+    assert [m["role"] for m in history] == ["user", "assistant", "user", "assistant"]
+    assert client.get("/conversations", headers=headers).json()[0]["title"] == "Substitut : Aprovel 150"
+
+
+def test_chat_failure_saves_nothing(client, monkeypatch):
+    monkeypatch.setattr(chat, "route_message", lambda text, previous: route("substitute", "Aprovel"))
+    monkeypatch.setattr(chat.service, "find_substitute", lambda *a: (_ for _ in ()).throw(RuntimeError("neo4j down")))
+    headers = register(client)
+    conversation = client.post("/conversations", json={}, headers=headers).json()
+    response = client.post(f"/conversations/{conversation['id']}/messages", json={"text": "Aprovel"}, headers=headers)
+    assert response.status_code == 503
+    assert client.get(f"/conversations/{conversation['id']}/messages", headers=headers).json() == []
+
+
+def test_answer_handles_missing_medicine_help_and_suggestions(monkeypatch):
+    assert chat.answer(route("other"), None)[0] == chat.HELP
+    assert chat.answer(route("cheaper"), None)[0] == chat.ASK_MEDICINE
+    monkeypatch.setattr(chat.service, "cheaper_alternatives",
+                        lambda medicine, price: {"status": "did_you_mean", "suggestions": ["APROVEL 150", "APROZAR 150"]})
+    content, result = chat.answer(route("cheaper", "aproval"), None)
+    assert "« aproval »" in content and result["suggestions"] == ["APROVEL 150", "APROZAR 150"]
+    assert chat.answer(route("other"), None, "merci beaucoup")[0] == chat.THANKS_REPLY
+
+
+def test_clean_route_rejects_bad_llm_output():
+    cleaned = chat.clean_route({"intent": "hack", "medicine": " ", "section": "nope", "max_price": -3}, "Amlor 5")
+    assert cleaned == route("other")
+    follow_up = chat.clean_route({"intent": "leaflet", "medicine": None, "question": "grossesse ?"}, "Amlor 5")
+    assert follow_up["medicine"] == "Amlor 5" and follow_up["question"] == "grossesse ?"
+    assert chat.clean_route({"intent": "cheaper", "medicine": "Doliprane", "max_price": 5}, None)["max_price"] == 5.0
+
+
+def test_price_limit_means_cheaper():
+    assert chat.clean_route({"intent": "substitute", "medicine": "Augmentin", "max_price": 10}, None)["intent"] == "cheaper"

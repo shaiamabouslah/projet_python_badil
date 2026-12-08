@@ -16,8 +16,11 @@ NAME_SYSTEM = (
 CONDITION_SYSTEM = (
     "You receive a health question in French or Arabic. Output only the French medical name of the symptom "
     "or condition, the way a drug indication would name it, without words like 'traitement' or 'médicament'. "
-    "Translate faithfully, never invert the meaning. Examples: دواء للدوخة -> vertiges ; "
-    "دواء لهشاشة العظام -> ostéoporose ; un truc pour mes crises d'épilepsie -> épilepsie."
+    "Translate faithfully, never invert the meaning. Use the common words French drug indications use, "
+    "not rare technical terms, and never invent a word. When the organ matters, add it, giving at most three "
+    "comma-separated terms. Examples: دواء للدوخة -> vertiges ; دواء لهشاشة العظام -> ostéoporose ; "
+    "دواء لألم الأذن -> douleur de l'oreille, otite ; دواء لسيلان الأنف -> rhinite, nez qui coule ; "
+    "un truc pour mes crises d'épilepsie -> épilepsie."
 )
 
 

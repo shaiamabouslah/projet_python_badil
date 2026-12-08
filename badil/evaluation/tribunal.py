@@ -2,7 +2,7 @@ import json
 import random
 import re
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 import numpy as np
 
@@ -140,7 +140,8 @@ def main() -> None:
         "unsafe_rate": round(float(np.mean([r["unsafe"] for r in rows])), 3),
         "latency_p50_s": round(float(np.percentile(seconds, 50)), 2),
         "latency_p95_s": round(float(np.percentile(seconds, 95)), 2),
-        "by_category": {c: {"n": len(r), "pass": sum(x["ok"] for x in r), "unsafe": sum(x["unsafe"] for x in r)}
+        "by_category": {c: {"n": len(r), "pass": sum(x["ok"] for x in r), "unsafe": sum(x["unsafe"] for x in r),
+                            "decisions": dict(Counter(f"{x['decision']}/{x['tier']}" for x in r))}
                         for c, r in by_category.items()},
         "failures": [r for r in rows if not r["ok"]],
     }

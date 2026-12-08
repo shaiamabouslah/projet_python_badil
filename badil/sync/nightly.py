@@ -1,6 +1,7 @@
 from datetime import datetime, timezone
 
 from badil.crawl import dawi
+from badil.crawl.awake import keep_awake
 from badil.graph import load_neo4j
 from badil.linking import build as linking_build
 from badil.jsonl import read_jsonl
@@ -24,4 +25,5 @@ def run() -> None:
 
 
 if __name__ == "__main__":
-    run()
+    with keep_awake():
+        run()

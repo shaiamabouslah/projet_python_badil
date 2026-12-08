@@ -23,7 +23,11 @@
   },
   "substitution_right": {
     "description": "Le droit de substitution porte sur un médicament de même principe actif, même dosage et même forme ; il ne s'applique pas si l'ordonnance porte la mention « non substituable » ni, selon les sources consultées, aux médicaments à marge thérapeutique étroite.",
-    "source": "Sources secondaires (presse professionnelle) ; texte juridique tunisien non consulté, à confirmer",
-    "checked_on": "2026-11-16"
+    "source": "Article 26 bis de la loi n° 73-55 du 3 août 1973, ajouté par la loi n° 2008-32 : le pharmacien peut substituer une spécialité ayant la même forme pharmaceutique et la même composition qualitative et quantitative en principes actifs, sauf mention manuscrite « non substituable » du prescripteur ; modalités fixées par arrêté du ministre de la santé (arrêté du 18 novembre 2008, non lu). Texte lu dans la version consolidée publiée par le CNOPT. L'exclusion des médicaments à marge thérapeutique étroite ne figure pas dans la loi : c'est une précaution supplémentaire de Badil, reprise de la règle française.",
+    "references": [
+      "http://www.sciencespharmaceutiques.org.tn/telechargement/journees/Substitution_et_Biosimilaires_Aspect_juridique_en_Tunisie_2009.pdf",
+      "https://cnopt.tn/wp-content/uploads/2023/07/loi-n73-55modifier.pdf"
+    ],
+    "checked_on": "2026-11-21"
   }
 }

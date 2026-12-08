@@ -1,0 +1,144 @@
+{
+ "questions": 150,
+ "leaflets": 67,
+ "configs": {
+  "500_chars": {
+   "chunks": 6254,
+   "embed_seconds": 3343,
+   "dense_all": {
+    "n": 150,
+    "hit@1": 0.653,
+    "hit@3": 0.813,
+    "mrr": 0.74,
+    "chars_top3": 1203
+   },
+   "dense_fr": {
+    "n": 75,
+    "hit@1": 0.627,
+    "hit@3": 0.813,
+    "mrr": 0.724,
+    "chars_top3": 1206
+   },
+   "hybrid_all": {
+    "n": 150,
+    "hit@1": 0.62,
+    "hit@3": 0.667,
+    "mrr": 0.669,
+    "chars_top3": 1221
+   },
+   "hybrid_fr": {
+    "n": 75,
+    "hit@1": 0.613,
+    "hit@3": 0.653,
+    "mrr": 0.66,
+    "chars_top3": 1220
+   },
+   "dense_ar": {
+    "n": 75,
+    "hit@1": 0.68,
+    "hit@3": 0.813,
+    "mrr": 0.756,
+    "chars_top3": 1201
+   },
+   "hybrid_ar": {
+    "n": 75,
+    "hit@1": 0.627,
+    "hit@3": 0.68,
+    "mrr": 0.679,
+    "chars_top3": 1222
+   }
+  },
+  "1000_chars": {
+   "chunks": 2705,
+   "embed_seconds": 43,
+   "dense_all": {
+    "n": 150,
+    "hit@1": 0.607,
+    "hit@3": 0.78,
+    "mrr": 0.716,
+    "chars_top3": 2432
+   },
+   "dense_fr": {
+    "n": 75,
+    "hit@1": 0.613,
+    "hit@3": 0.773,
+    "mrr": 0.722,
+    "chars_top3": 2422
+   },
+   "hybrid_all": {
+    "n": 150,
+    "hit@1": 0.567,
+    "hit@3": 0.68,
+    "mrr": 0.653,
+    "chars_top3": 2474
+   },
+   "hybrid_fr": {
+    "n": 75,
+    "hit@1": 0.56,
+    "hit@3": 0.68,
+    "mrr": 0.651,
+    "chars_top3": 2468
+   },
+   "dense_ar": {
+    "n": 75,
+    "hit@1": 0.6,
+    "hit@3": 0.787,
+    "mrr": 0.711,
+    "chars_top3": 2442
+   },
+   "hybrid_ar": {
+    "n": 75,
+    "hit@1": 0.573,
+    "hit@3": 0.68,
+    "mrr": 0.656,
+    "chars_top3": 2479
+   }
+  },
+  "1500_chars": {
+   "chunks": 1736,
+   "embed_seconds": 2424,
+   "dense_all": {
+    "n": 150,
+    "hit@1": 0.613,
+    "hit@3": 0.76,
+    "mrr": 0.707,
+    "chars_top3": 3574
+   },
+   "dense_fr": {
+    "n": 75,
+    "hit@1": 0.587,
+    "hit@3": 0.787,
+    "mrr": 0.697,
+    "chars_top3": 3570
+   },
+   "hybrid_all": {
+    "n": 150,
+    "hit@1": 0.547,
+    "hit@3": 0.713,
+    "mrr": 0.658,
+    "chars_top3": 3710
+   },
+   "hybrid_fr": {
+    "n": 75,
+    "hit@1": 0.547,
+    "hit@3": 0.707,
+    "mrr": 0.657,
+    "chars_top3": 3726
+   },
+   "dense_ar": {
+    "n": 75,
+    "hit@1": 0.64,
+    "hit@3": 0.733,
+    "mrr": 0.717,
+    "chars_top3": 3578
+   },
+   "hybrid_ar": {
+    "n": 75,
+    "hit@1": 0.547,
+    "hit@3": 0.72,
+    "mrr": 0.66,
+    "chars_top3": 3695
+   }
+  }
+ }
+}

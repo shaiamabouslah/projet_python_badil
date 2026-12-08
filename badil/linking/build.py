@@ -4,6 +4,7 @@ from collections import defaultdict
 import pandas as pd
 
 from badil.crawl.dose import extract_dose
+from badil.jsonl import read_jsonl
 from badil.paths import DATA_PROCESSED, DATA_RAW
 from badil.crawl.bdpm import medicine_leaflet_key
 from badil.crawl.dawi import latest_stock
@@ -26,16 +27,7 @@ ORANGE_CAP = 10
 
 
 def load_jsonl(path) -> dict[str, dict]:
-    if not path.exists():
-        return {}
-    records = {}
-    with path.open(encoding="utf-8") as f:
-        for line in f:
-            if not line.strip():
-                continue
-            record = json.loads(line)
-            records[record["pct_code"]] = record
-    return records
+    return {record["pct_code"]: record for record in read_jsonl(path)}
 
 
 def to_float(value) -> float | None:
@@ -48,10 +40,7 @@ def to_float(value) -> float | None:
 
 
 def load_leaflet_keys() -> set[str]:
-    if not BDPM_FILE.exists():
-        return set()
-    with BDPM_FILE.open(encoding="utf-8") as f:
-        return {json.loads(line)["key"] for line in f if line.strip()}
+    return {record["key"] for record in read_jsonl(BDPM_FILE)}
 
 
 def build_medicines() -> list[dict]:
@@ -78,6 +67,7 @@ def build_medicines() -> list[dict]:
             "category": row["category"],
             "prior_authorization": row["prior_authorization"],
             "public_price": to_float(row["public_price"]),
+            "reference_tariff": to_float(row["reference_tariff"]),
             "pack_unit": pack_unit,
             "pack_amount": pack_amount,
             "dose": dose,

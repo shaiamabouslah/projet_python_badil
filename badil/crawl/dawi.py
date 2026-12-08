@@ -3,10 +3,12 @@ import os
 import re
 import sys
 import urllib.parse
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
 import pandas as pd
 
+from badil.crawl.awake import keep_awake
 from badil.crawl.http import get
 from badil.jsonl import append_jsonl, read_jsonl
 from badil.paths import DATA_PROCESSED, DATA_RAW
@@ -19,6 +21,7 @@ CATALOG_FILE = DAWI_DIR / "catalog.jsonl"
 SNAPSHOT_DIR = DAWI_DIR / "snapshots"
 CNAM_FILE = DATA_PROCESSED / "medicines_cnam.csv"
 COMPLETE_SHARE = 0.95
+WORKERS = 3
 WORD_RE = re.compile(r"[a-z0-9][a-z0-9\-]*")
 FORM_WORDS = set(
     "comp cp cps gel gelule gelules caps capsule sol solution susp sirop inj amp creme pde pommade collyre gttes "
@@ -114,36 +117,41 @@ def fetch_catalog() -> None:
         wanted += [c["id"] for c in record["candidates"] if plausible(brand_name, c["designation"])]
     todo = [i for i in dict.fromkeys(wanted) if i not in known]
     snapshot = SNAPSHOT_DIR / f"{datetime.now(timezone.utc):%Y-%m-%d}.partial.jsonl"
-    for position, dawi_id in enumerate(todo, start=1):
-        try:
-            detail = fetch_detail(dawi_id)
-        except Exception as error:
-            print(f"{dawi_id}: detail failed ({error})", flush=True)
-            continue
-        if not detail.get("id"):
-            continue
-        append_jsonl(CATALOG_FILE, {"id": detail["id"], "designation": detail.get("designation"),
-                                    "dci": detail.get("dci"), "laboratory": detail.get("labo"),
-                                    "price": detail.get("prix_public"), "fetched_at": now()})
-        append_jsonl(snapshot, snapshot_record(detail))
-        if position % 100 == 0:
-            print(f"catalog: {position}/{len(todo)}", flush=True)
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        futures = {pool.submit(fetch_detail, dawi_id): dawi_id for dawi_id in todo}
+        for position, future in enumerate(as_completed(futures), start=1):
+            try:
+                detail = future.result()
+            except Exception as error:
+                print(f"{futures[future]}: detail failed ({error})", flush=True)
+                continue
+            if not detail.get("id"):
+                continue
+            append_jsonl(CATALOG_FILE, {"id": detail["id"], "designation": detail.get("designation"),
+                                        "dci": detail.get("dci"), "laboratory": detail.get("labo"),
+                                        "price": detail.get("prix_public"), "fetched_at": now()})
+            append_jsonl(snapshot, snapshot_record(detail))
+            if position % 100 == 0:
+                print(f"catalog: {position}/{len(todo)}", flush=True)
 
 
 def refresh_snapshot(dawi_ids: list[str]) -> bool:
     day = f"{datetime.now(timezone.utc):%Y-%m-%d}"
     partial = SNAPSHOT_DIR / f"{day}.partial.jsonl"
     done = {r["dawi_id"] for r in read_jsonl(partial)}
-    for position, dawi_id in enumerate([i for i in dawi_ids if i not in done], start=1):
-        try:
-            detail = fetch_detail(dawi_id)
-        except Exception as error:
-            print(f"{dawi_id}: refresh failed ({error})", flush=True)
-            continue
-        if detail.get("id"):
-            append_jsonl(partial, snapshot_record(detail))
-        if position % 200 == 0:
-            print(f"snapshot: {position}/{len(dawi_ids)}", flush=True)
+    todo = [i for i in dawi_ids if i not in done]
+    with ThreadPoolExecutor(max_workers=WORKERS) as pool:
+        futures = {pool.submit(fetch_detail, dawi_id): dawi_id for dawi_id in todo}
+        for position, future in enumerate(as_completed(futures), start=1):
+            try:
+                detail = future.result()
+            except Exception as error:
+                print(f"{futures[future]}: refresh failed ({error})", flush=True)
+                continue
+            if detail.get("id"):
+                append_jsonl(partial, snapshot_record(detail))
+            if position % 200 == 0:
+                print(f"snapshot: {position}/{len(todo)}", flush=True)
     fetched = {r["dawi_id"] for r in read_jsonl(partial)}
     if len(fetched & set(dawi_ids)) < COMPLETE_SHARE * len(dawi_ids):
         print(f"snapshot incomplete: {len(fetched)}/{len(dawi_ids)}, keeping previous stock", flush=True)
@@ -164,7 +172,8 @@ def latest_stock() -> dict[str, dict]:
 
 if __name__ == "__main__":
     step = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if step in ("candidates", "all"):
-        collect_candidates()
-    if step in ("catalog", "all"):
-        fetch_catalog()
+    with keep_awake():
+        if step in ("candidates", "all"):
+            collect_candidates()
+        if step in ("catalog", "all"):
+            fetch_catalog()

@@ -1,4 +1,6 @@
+import copy
 import os
+import time
 
 import certifi
 
@@ -21,39 +23,56 @@ def get_driver():
     return _driver
 
 
-def get_medicine(pct_code: str) -> dict | None:
-    query = """
-    MATCH (m:Medicine {pct_code: $pct_code})
+CACHE_SECONDS = 300
+CANDIDATE_FIELDS = """.pct_code, .brand_name, .active_ingredient, .sub_class, .public_price, .reference_tariff,
+                      .pack_amount, .prior_authorization, .dawi_checked_at, .stock_match"""
+_bundles: dict[str, tuple[float, dict | None]] = {}
+
+
+def load_bundle(pct_code: str) -> dict | None:
+    query = f"""
+    MATCH (m:Medicine {{pct_code: $pct_code}})
     OPTIONAL MATCH (m)-[:HAS_LEAFLET]->(l:Leaflet)
-    RETURN m, l
+    OPTIONAL MATCH (m)-[s:SUBSTITUTE]->(c:Medicine)
+    OPTIONAL MATCH (c)-[:HAS_LEAFLET]->(cl:Leaflet)
+    WITH m, l, s, c, cl ORDER BY s.rank ASC
+    RETURN m, l, [x IN collect({{
+        candidate: c {{{CANDIDATE_FIELDS}, tier: s.tier, out_of_stock: s.out_of_stock, score: s.score,
+                      equivalence: s.equivalence, price_ratio: s.price_ratio, price_basis: s.price_basis,
+                      safety_flags: s.safety_flags}},
+        leaflet: cl {{.key, .official_updated_at, .crawled_at}}
+    }}) WHERE x.candidate IS NOT NULL] AS candidates
     """
     with get_driver().session() as session:
         record = session.run(query, pct_code=pct_code).single()
-        if record is None:
-            return None
-        medicine = dict(record["m"])
-        medicine["leaflet"] = dict(record["l"]) if record["l"] else None
-        return medicine
+    if record is None:
+        return None
+    medicine = dict(record["m"])
+    medicine["leaflet"] = dict(record["l"]) if record["l"] else None
+    candidates = [{**x["candidate"], "leaflet": x["leaflet"]} for x in record["candidates"]]
+    return {"medicine": medicine, "candidates": candidates}
+
+
+def get_bundle(pct_code: str) -> dict | None:
+    cached = _bundles.get(pct_code)
+    if cached is None or time.monotonic() - cached[0] > CACHE_SECONDS:
+        cached = (time.monotonic(), load_bundle(pct_code))
+        _bundles[pct_code] = cached
+    return cached[1]
+
+
+def clear_cache() -> None:
+    _bundles.clear()
+
+
+def get_medicine(pct_code: str) -> dict | None:
+    bundle = get_bundle(pct_code)
+    return copy.deepcopy(bundle["medicine"]) if bundle else None
 
 
 def get_substitutes(pct_code: str) -> list[dict]:
-    query = """
-    MATCH (:Medicine {pct_code: $pct_code})-[s:SUBSTITUTE]->(c:Medicine)
-    OPTIONAL MATCH (c)-[:HAS_LEAFLET]->(l:Leaflet)
-    RETURN c {.pct_code, .brand_name, .active_ingredient, .sub_class, .public_price, .pack_amount, .prior_authorization,
-              .dawi_checked_at, .stock_match, tier: s.tier, out_of_stock: s.out_of_stock, score: s.score,
-              equivalence: s.equivalence, price_ratio: s.price_ratio, price_basis: s.price_basis,
-              safety_flags: s.safety_flags} AS candidate,
-           l {.key, .official_updated_at, .crawled_at} AS leaflet
-    ORDER BY s.rank ASC
-    """
-    with get_driver().session() as session:
-        candidates = []
-        for record in session.run(query, pct_code=pct_code):
-            candidate = dict(record["candidate"])
-            candidate["leaflet"] = record["leaflet"]
-            candidates.append(candidate)
-        return candidates
+    bundle = get_bundle(pct_code)
+    return copy.deepcopy(bundle["candidates"]) if bundle else []
 
 
 def get_medicines(pct_codes: list[str]) -> dict[str, dict]:

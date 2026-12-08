@@ -1,10 +1,23 @@
+from functools import lru_cache
 from typing import Literal
 
+from badil.embedding.chunks import PARAPHARMACY_FILE
 from badil.embedding.model import embed
+from badil.jsonl import read_jsonl
+from badil.labels import dose_in, dose_key, form_of
 from badil.graph.query import get_driver, get_medicine, get_medicines, get_substitutes
 from badil.retrieval.names import get_index as get_name_index
-from badil.retrieval.names import other_presentations, resolve
-from badil.retrieval.passages import get_indication_index, search_indications, search_leaflet
+from badil.retrieval.names import brand_word, other_presentations, resolve
+from badil.retrieval.passages import (
+    get_indication_index,
+    get_parapharmacy_index,
+    search_indications,
+    search_leaflet,
+    search_parapharmacy,
+    stem,
+    stems,
+    tokenize,
+)
 from badil.safety.patient import PatientProfile
 from badil.tribunal.graph import build_citations, price_change, run as run_tribunal, short_date, stock_label
 
@@ -23,15 +36,71 @@ LEAFLET_SCOPE = (
     "Notice officielle française (BDPM) pour le même principe actif et le même dosage ; "
     "vérifiez la notice de la boîte vendue en Tunisie."
 )
+QUESTION_STEMS = stems(
+    "peut peux puis peuvent pourrais faut dois doit devrais quoi comment combien quand pendant avant apres avec sans "
+    "cela ceci etre avoir prise prises pris donner utiliser normal risque risques probleme dangereux grave "
+    "dose doses meme temps trop personne personnes precaution precautions adapter maladie compatible "
+    "interaction interactions associer association melanger"
+)
+NOT_MENTIONED_NOTE = (
+    "La notice ne parle pas directement de votre question ({words}). Les passages ci-dessous sont les plus proches ; "
+    "demandez conseil à votre pharmacien."
+)
 DISCLAIMER = "Information issue de sources officielles, ne remplace pas l'avis d'un médecin ou d'un pharmacien."
+REFERENCE_NOTE = (
+    "Tarif de référence CNAM : base sur laquelle la CNAM calcule son remboursement. L'écart au-dessus de ce tarif "
+    "reste en principe à la charge du patient ; le montant exact dépend de votre filière de soins, à confirmer "
+    "auprès de la CNAM."
+)
 SYMPTOM_POOL = 15
+PARAPHARMACY_LIMIT = 3
+RANGE_LIMIT = 12
+PARAPHARMACY_NOTE = (
+    "Produits de parapharmacie et compléments alimentaires : description fournie par le vendeur (tunisiepara.com), "
+    "non vérifiée par une autorité de santé. Demandez conseil au pharmacien, surtout en cas de grossesse, "
+    "d'allaitement, chez l'enfant ou avec un traitement en cours."
+)
 
 
 def warm_up() -> None:
     get_driver().verify_connectivity()
     get_name_index()
     get_indication_index()
+    get_parapharmacy_index()
     embed(["warm up"])
+
+
+@lru_cache(maxsize=1)
+def parapharmacy_products() -> dict[str, dict]:
+    return {p["url"]: p for p in read_jsonl(PARAPHARMACY_FILE)}
+
+
+def parapharmacy_card(product: dict, matched: str) -> dict:
+    sections = product.get("sections") or {}
+    return {
+        "name": product["name"],
+        "price_dt": product.get("price"),
+        "availability": f"{'en stock' if product.get('in_stock') else 'en rupture'} sur tunisiepara.com, "
+                        f"vérifié le {short_date(product.get('crawled_at'))}",
+        "in_stock": product.get("in_stock"),
+        "matched_text": matched,
+        "usage": sections.get("usage"),
+        "precautions": sections.get("precautions"),
+        "url": product["url"],
+    }
+
+
+def parapharmacy_for(question: str, limit: int = PARAPHARMACY_LIMIT) -> list[dict]:
+    products = parapharmacy_products()
+    cards, seen = [], set()
+    for passage in search_parapharmacy(question)["results"]:
+        for source in passage["sources"]:
+            product = products.get(source["url"])
+            if product and source["url"] not in seen:
+                seen.add(source["url"])
+                cards.append(parapharmacy_card(product, passage["text"]))
+    cards.sort(key=lambda c: not c["in_stock"])
+    return cards[:limit]
 
 
 def unresolved(query: str, resolution: dict) -> dict:
@@ -58,8 +127,17 @@ def medtn_citation(medicine: dict) -> dict:
             "note": f"indication for {medicine['brand_name']}", "url": medicine.get("medtn_url")}
 
 
+def above_reference(record: dict) -> float | None:
+    price, tariff = record.get("public_price"), record.get("reference_tariff")
+    if price is None or tariff is None:
+        return None
+    return round(max(price - tariff, 0.0), 3)
+
+
 def medicine_card(medicine: dict) -> dict:
     return {
+        "cnam_reference_tariff_dt": medicine.get("reference_tariff"),
+        "above_reference_dt": above_reference(medicine),
         "pct_code": medicine["pct_code"],
         "brand_name": medicine["brand_name"],
         "active_ingredient": medicine["active_ingredient"],
@@ -110,6 +188,7 @@ def cheaper_alternatives(query: str, max_price_dt: float | None = None, limit: i
         options.append({
             "brand_name": candidate["brand_name"],
             "public_price_dt": candidate["public_price"],
+            "above_reference_dt": above_reference(candidate),
             "saving": price_change(candidate),
             "availability": stock_label(candidate),
             "equivalence_score": candidate.get("score"),
@@ -119,8 +198,11 @@ def cheaper_alternatives(query: str, max_price_dt: float | None = None, limit: i
         "status": "found",
         "medicine": medicine["brand_name"],
         "public_price_dt": medicine.get("public_price"),
+        "cnam_reference_tariff_dt": medicine.get("reference_tariff"),
+        "above_reference_dt": above_reference(medicine),
+        "reference_note": REFERENCE_NOTE,
         "alternatives": options[:limit],
-        "note": "Équivalents stricts (même principe actif, dosage et forme), en stock, moins chers par unité.",
+        "note": "Équivalents stricts (même principe actif, dosage et forme), non signalés en rupture sur dawi.tn, moins chers par unité.",
         "citations": build_citations(medicine),
     }
 
@@ -138,6 +220,8 @@ def medicines_for_symptom(question: str, limit: int = 5) -> dict:
     relevant = [c for c in ordered_codes if c in medicines][:limit * 2]
     in_stock = [c for c in relevant if medicines[c].get("out_of_stock") is False]
     chosen = (in_stock + [c for c in relevant if c not in in_stock])[:limit]
+    parapharmacy = parapharmacy_for(question)
+    extra = {"parapharmacy": parapharmacy, "parapharmacy_note": PARAPHARMACY_NOTE} if parapharmacy else {}
     if not chosen:
         return {
             "status": "not_covered",
@@ -145,6 +229,7 @@ def medicines_for_symptom(question: str, limit: int = 5) -> dict:
             "understood_as": found["search_text"],
             "message": "Aucun médicament remboursé par la CNAM ne correspond à cette demande dans notre base. "
                        "Demandez conseil à votre pharmacien.",
+            **extra,
         }
     return {
         "status": "found",
@@ -153,6 +238,7 @@ def medicines_for_symptom(question: str, limit: int = 5) -> dict:
         "medicines": [{**medicine_card(medicines[c]), "matched_indication": passages_by_code[c]} for c in chosen],
         "disclaimer": DISCLAIMER + " Ne prenez pas un médicament sur prescription sans ordonnance.",
         "citations": [medtn_citation(medicines[c]) for c in chosen],
+        **extra,
     }
 
 
@@ -190,11 +276,102 @@ def ask_leaflet(query: str, question: str) -> dict:
         return {"status": "no_leaflet", "medicine": medicine["brand_name"],
                 "message": "Aucune notice officielle disponible pour ce médicament. Demandez à votre pharmacien."}
     found = search_leaflet(leaflet["key"], question)
+    keywords = stems(found["search_text"]) - QUESTION_STEMS - stems(query) - stems(medicine["brand_name"])
+    mentioned = not keywords or any(keywords & stems(p["text"]) for p in found["results"])
+    missing = [] if mentioned else list(dict.fromkeys(t for t in tokenize(found["search_text"]) if stem(t) in keywords))
     return {
         "status": "found",
         "medicine": medicine["brand_name"],
         "question": question,
+        "mentioned": mentioned,
+        "missing_words": missing,
+        "note": None if mentioned else NOT_MENTIONED_NOTE.format(words=", ".join(missing)),
         "passages": [{"section": passage_section(p, leaflet["key"]), "text": p["text"]} for p in found["results"]],
         "scope": LEAFLET_SCOPE,
         "citations": build_citations(medicine),
+    }
+
+
+def presentation_card(record: dict) -> dict:
+    return {
+        "pct_code": record["pct_code"],
+        "brand_name": record["brand_name"],
+        "active_ingredient": record["active_ingredient"],
+        "dose": dose_in(record["brand_name"]),
+        "form": form_of(record["brand_name"]),
+        "pack_amount": record.get("pack_amount"),
+        "pack_unit": record.get("pack_unit"),
+        "laboratory": record.get("laboratory"),
+        "public_price_dt": record.get("public_price"),
+        "out_of_stock": record.get("out_of_stock"),
+        "availability": stock_label(record),
+    }
+
+
+def dose_value(dose: str | None) -> float:
+    digits = "".join(c if c.isdigit() or c == "." else " " for c in (dose or "").replace(",", ".")).split()
+    try:
+        return float(digits[0]) if digits else 0.0
+    except ValueError:
+        return 0.0
+
+
+def resolve_record(query: str) -> tuple[dict | None, dict | None]:
+    resolution = resolve(query)
+    if resolution["match"] is None:
+        return None, unresolved(query, resolution)
+    return get_name_index().by_code[resolution["match"]["pct_code"]], None
+
+
+def medicine_range(query: str) -> dict:
+    record, failure = resolve_record(query)
+    if failure:
+        return failure
+    index = get_name_index()
+    codes = index.by_brand_word.get(brand_word(record["brand_name"])) or [record["pct_code"]]
+    items = sorted((presentation_card(index.by_code[c]) for c in codes),
+                   key=lambda p: (p["form"] or "", dose_value(p["dose"]), p["public_price_dt"] or 0))
+    return {
+        "status": "found",
+        "medicine": record["brand_name"],
+        "ingredients": sorted({p["active_ingredient"] for p in items}),
+        "presentations": items[:RANGE_LIMIT],
+        "total": len(items),
+        "citations": build_citations(record),
+    }
+
+
+def same_text(a: str | None, b: str | None) -> bool:
+    return bool(a) and bool(b) and " ".join(a.lower().split()) == " ".join(b.lower().split())
+
+
+def unit_price(card: dict) -> float | None:
+    if card["public_price_dt"] is None or not card["pack_amount"]:
+        return None
+    return card["public_price_dt"] / card["pack_amount"]
+
+
+def compare_medicines(first: str, second: str) -> dict:
+    a_record, failure = resolve_record(first)
+    if failure:
+        return failure
+    b_record, failure = resolve_record(second)
+    if failure:
+        return failure
+    a, b = presentation_card(a_record), presentation_card(b_record)
+    tier = next((c["tier"] for c in get_substitutes(a["pct_code"]) if c["pct_code"] == b["pct_code"]), None)
+    same_unit = a["pack_unit"] == b["pack_unit"]
+    a_unit, b_unit = unit_price(a), unit_price(b)
+    return {
+        "status": "found",
+        "medicines": [a, b],
+        "same_medicine": a["pct_code"] == b["pct_code"],
+        "same_ingredient": same_text(a["active_ingredient"], b["active_ingredient"]),
+        "same_dose": bool(a["dose"]) and dose_key(a["dose"]) == dose_key(b["dose"]),
+        "same_form": same_text(a["form"], b["form"]),
+        "tier": tier,
+        "cheaper": None if not (same_unit and a_unit and b_unit) or a_unit == b_unit
+        else (a["brand_name"] if a_unit < b_unit else b["brand_name"]),
+        "citations": build_citations(a_record, b_record),
+        "disclaimer": DISCLAIMER,
     }

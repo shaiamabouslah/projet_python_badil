@@ -1,12 +1,13 @@
 import json
+import os
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from bs4 import BeautifulSoup
 
-UPDATED_AT_RE = re.compile(r"Mis à jour le\s*:?\s*(\d{2}/\d{2}/\d{4})")
-
+from badil.crawl.awake import keep_awake
 from badil.crawl.http import get
 from badil.jsonl import append_jsonl, read_jsonl
 from badil.paths import DATA_PROCESSED, DATA_RAW
@@ -19,6 +20,7 @@ DETAIL_URL = BASE_URL + "/medicament/{cis_code}/extrait"
 
 SPECIALTIES_CACHE = DATA_RAW / "bdpm" / "CIS_bdpm.txt"
 COMPOSITION_FILE = DATA_RAW / "bdpm" / "CIS_COMPO_bdpm.txt"
+UPDATED_AT_RE = re.compile(r"Mis à jour le\s*:?\s*(\d{2}/\d{2}/\d{4})")
 STEM_LENGTH = 6
 INGREDIENT_SPLIT_RE = re.compile(r"\s*[+/]\s*")
 WORD_RE = re.compile(r"[a-z]{4,}")
@@ -35,6 +37,12 @@ SECTION_KEYS = {
     "4.9": "overdose",
 }
 
+SUB_HEADING_RE = re.compile(r"^([4-9])\.(\d{1,2})\.?\s+[A-ZÉÈÀ]")
+TOP_HEADING_RE = re.compile(r"^([5-9]|1[0-2])\.\s+[A-ZÉÈÀ]{3,}")
+STOP_CLASSES = {"AmmAnnexeTitre", "AmmAnnexeTitre1", "AmmAnnexeTitre2"}
+NAVIGATION_RE = re.compile(r"Redirection vers le haut de page")
+REPARSE_WORKERS = 3
+
 BDPM_ROUTES = {
     "oral": ("orale", "sublinguale", "buccale"),
     "topical": ("cutanée",),
@@ -45,6 +53,7 @@ BDPM_ROUTES = {
     "nasal": ("nasale",),
     "inhaled": ("inhalée",),
     "vaginal": ("vaginale",),
+    "buccal": ("buccale", "gingivale"),
     "auricular": ("auriculaire",),
     "patch": ("transdermique",),
 }
@@ -118,24 +127,34 @@ def match_candidates(specialties: list[dict], compositions: dict[str, list[set[s
     return [s for s in pool if numbers <= set(strength_numbers(s["denomination"]))]
 
 
+def heading_code(node) -> str | None:
+    if getattr(node, "name", None) != "p":
+        return None
+    classes = set(node.get("class") or [])
+    text = node.get_text(" ", strip=True)
+    sub = SUB_HEADING_RE.match(text)
+    if sub:
+        return f"{sub.group(1)}.{sub.group(2)}"
+    top = TOP_HEADING_RE.match(text)
+    if top:
+        return top.group(1)
+    return "other" if classes & STOP_CLASSES else None
+
+
 def parse_rcp_sections(html: str) -> dict:
     soup = BeautifulSoup(html, "html.parser")
     panel = soup.find(id="tabpanel-rcp-panel")
     if panel is None:
         return {}
-    titles = panel.find_all("p", class_="AmmAnnexeTitre2")
     sections = {}
-    for title in titles:
-        heading = title.get_text(strip=True)
-        code = heading.split(".", 2)
-        code = f"{code[0]}.{code[1]}" if len(code) > 1 else heading
-        key = SECTION_KEYS.get(code)
-        if key is None:
+    for title in panel.find_all("p"):
+        key = SECTION_KEYS.get(heading_code(title))
+        if key is None or key in sections:
             continue
         parts = []
         node = title.find_next_sibling()
-        while node is not None and not (node.name == "p" and "AmmAnnexeTitre2" in (node.get("class") or [])):
-            text = node.get_text(" ", strip=True)
+        while node is not None and heading_code(node) is None:
+            text = NAVIGATION_RE.sub("", node.get_text(" ", strip=True)).strip()
             if text:
                 parts.append(text)
             node = node.find_next_sibling()
@@ -209,5 +228,30 @@ def run(limit: int) -> None:
     print(f"done: {found}/{len(targets)} newly enriched")
 
 
+def reparse_one(record: dict) -> tuple[dict, bool]:
+    try:
+        sections = fetch_detail(record["cis_code"])
+    except Exception:
+        return record, False
+    if not sections:
+        return record, False
+    base = {k: v for k, v in record.items() if k not in SECTION_KEYS.values()}
+    return {**base, **sections, "crawled_at": datetime.now(timezone.utc).isoformat()}, True
+
+
+def reparse() -> None:
+    records = read_jsonl(OUTPUT_FILE)
+    with ThreadPoolExecutor(max_workers=REPARSE_WORKERS) as pool:
+        results = list(pool.map(reparse_one, records))
+    partial = OUTPUT_FILE.with_suffix(".partial")
+    partial.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r, _ in results), encoding="utf-8")
+    os.replace(partial, OUTPUT_FILE)
+    print(f"reparsed {sum(ok for _, ok in results)}/{len(results)} leaflets, others kept unchanged")
+
+
 if __name__ == "__main__":
-    run(int(sys.argv[1]) if len(sys.argv) > 1 else 100000)
+    with keep_awake():
+        if len(sys.argv) > 1 and sys.argv[1] == "reparse":
+            reparse()
+        else:
+            run(int(sys.argv[1]) if len(sys.argv) > 1 else 100000)

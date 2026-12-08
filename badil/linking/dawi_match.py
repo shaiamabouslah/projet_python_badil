@@ -8,9 +8,14 @@ from badil.crawl.dawi import CANDIDATES_FILE, CATALOG_FILE, CNAM_FILE, plausible
 from badil.jsonl import read_jsonl
 from badil.paths import DATA_PROCESSED
 from badil.scorer.apply import route_of
-from badil.scorer.features import normalize, pack_quantity, parse_doses, strength_numbers
+from badil.scorer.features import form_profile, normalize, pack_quantity, parse_doses, strength_numbers
 
 MATCHES_FILE = DATA_PROCESSED / "dawi_matches.jsonl"
+VARIANT_FLAGS = ("modified_release", "gastro_resistant", "orodispersible", "effervescent", "dispersible")
+FORM_SYNONYMS = {"pde": "pommade"}
+RANGE_RE = re.compile(r"\b(extra|forte?|plus|duo|max|codeine|cod)\b")
+RANGE_SYNONYMS = {"forte": "fort", "cod": "codeine"}
+TOPICAL_FORM_RE = re.compile(r"\b(creme|pommade|pde|gel|lotion|lait|emulsion|mousse|spray|shampooing|vernis)\b")
 INGREDIENT_WORD_RE = re.compile(r"[a-z]{5,}")
 PRICE_TOLERANCE = 0.15
 STATUS_RANK = {"verified": 0, "other_pack": 1}
@@ -21,6 +26,8 @@ def dose_status(cnam_name: str, designation: str) -> str:
     if not ours or not theirs:
         return "unknown"
     our_kinds = {kind for kind, _ in parse_doses(cnam_name)}
+    if len(theirs) == len(ours) and sorted(theirs) != sorted(ours) and "ui" not in our_kinds:
+        return "conflict"
     if set(theirs) <= set(ours) and (ours[0] == theirs[0] or "ui" in our_kinds):
         return "match"
     their_kinds = {kind for kind, _ in parse_doses(designation)}
@@ -41,6 +48,28 @@ def route_status(cnam_name: str, designation: str) -> str:
     if ours is None or theirs is None:
         return "unknown"
     return "match" if ours == theirs else "conflict"
+
+
+def variant_status(cnam_name: str, designation: str) -> str:
+    ours, theirs = form_profile(cnam_name, cnam_name), form_profile(designation, designation)
+    return "conflict" if any(ours[f] != theirs[f] for f in VARIANT_FLAGS) else "match"
+
+
+def presentation_status(cnam_name: str, designation: str) -> str:
+    ours, theirs = form_profile(cnam_name, cnam_name), form_profile(designation, designation)
+    if "other" not in (ours["category"], theirs["category"]) and ours["category"] != theirs["category"]:
+        return "conflict"
+    if "none" not in (ours["subtype"], theirs["subtype"]) and ours["subtype"] != theirs["subtype"]:
+        return "conflict"
+    our_range = {RANGE_SYNONYMS.get(w, w) for w in RANGE_RE.findall(normalize(cnam_name))}
+    their_range = {RANGE_SYNONYMS.get(w, w) for w in RANGE_RE.findall(normalize(designation))}
+    if our_range != their_range:
+        return "conflict"
+    our_words = {FORM_SYNONYMS.get(w, w) for w in TOPICAL_FORM_RE.findall(normalize(cnam_name))}
+    their_words = {FORM_SYNONYMS.get(w, w) for w in TOPICAL_FORM_RE.findall(normalize(designation))}
+    if our_words and their_words and not our_words & their_words:
+        return "conflict"
+    return "match"
 
 
 def pack_status(cnam_name: str, designation: str) -> str:
@@ -69,11 +98,13 @@ def evaluate(medicine: dict, item: dict) -> dict:
         "ingredient": ingredient_status(medicine["active_ingredient"], item.get("dci")),
         "dose": dose_status(medicine["brand_name"], item["designation"]),
         "route": route_status(medicine["brand_name"], item["designation"]),
+        "variant": variant_status(medicine["brand_name"], item["designation"]),
+        "presentation": presentation_status(medicine["brand_name"], item["designation"]),
         "pack": pack_status(medicine["brand_name"], item["designation"]),
     }
     gap = price_gap(medicine["public_price"], item.get("price"))
     price_close = gap is not None and gap <= math.log(1 + PRICE_TOLERANCE)
-    if "conflict" in (checks["ingredient"], checks["dose"], checks["route"]):
+    if "conflict" in (checks["ingredient"], checks["dose"], checks["route"], checks["variant"], checks["presentation"]):
         status = None
     elif checks["dose"] == "unknown" and not price_close:
         status = None

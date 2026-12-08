@@ -1,4 +1,3 @@
-import json
 import os
 
 import certifi
@@ -8,6 +7,7 @@ os.environ.setdefault("SSL_CERT_FILE", certifi.where())
 from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
+from badil.jsonl import read_jsonl
 from badil.paths import DATA_PROCESSED, DATA_RAW
 
 MEDICINES_FILE = DATA_PROCESSED / "medicines.jsonl"
@@ -18,7 +18,7 @@ LEAFLET_BATCH_SIZE = 20
 
 NODE_PROPERTIES = [
     "pct_code", "brand_name", "active_ingredient", "category", "dose", "form",
-    "laboratory", "therapeutic_class", "sub_class", "indication", "public_price",
+    "laboratory", "therapeutic_class", "sub_class", "indication", "public_price", "reference_tariff",
     "dawi_price", "out_of_stock", "has_safety_data", "dawi_checked_at", "prior_authorization",
     "pack_unit", "pack_amount", "medtn_url", "medtn_checked_at", "stock_match", "dawi_designation", "leaflet_key",
     "safety_flags",
@@ -31,9 +31,7 @@ LEAFLET_PROPERTIES = [
 ]
 
 
-def load_jsonl(path) -> list[dict]:
-    with path.open(encoding="utf-8") as f:
-        return [json.loads(line) for line in f if line.strip()]
+load_jsonl = read_jsonl
 
 
 def batched(records: list, size: int):
