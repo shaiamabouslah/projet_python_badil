@@ -191,31 +191,27 @@ ready()
 profile = profile_from_sidebar()
 substitute_tab, cheaper_tab, symptom_tab, leaflet_tab = st.tabs(["Substitut", "Moins cher", "Symptôme", "Notice"])
 
-with substitute_tab:
-    with st.form("substitute"):
-        query = st.text_input("Médicament (français ou arabe)", placeholder="ex. Aprovel 150, أملور")
-        if st.form_submit_button("Chercher un substitut") and query.strip():
-            with st.spinner("Analyse en cours..."):
-                show_substitute(query, profile)
+with substitute_tab, st.form("substitute"):
+    query = st.text_input("Médicament (français ou arabe)", placeholder="ex. Aprovel 150, أملور")
+    if st.form_submit_button("Chercher un substitut") and query.strip():
+        with st.spinner("Analyse en cours..."):
+            show_substitute(query, profile)
 
-with cheaper_tab:
-    with st.form("cheaper"):
-        query = st.text_input("Médicament", key="cheaper_query")
-        max_price = st.number_input("Prix maximum (DT, 0 = sans limite)", min_value=0.0, value=0.0, step=1.0)
-        if st.form_submit_button("Comparer les prix") and query.strip():
-            show_cheaper(query, max_price or None)
+with cheaper_tab, st.form("cheaper"):
+    query = st.text_input("Médicament", key="cheaper_query")
+    max_price = st.number_input("Prix maximum (DT, 0 = sans limite)", min_value=0.0, value=0.0, step=1.0)
+    if st.form_submit_button("Comparer les prix") and query.strip():
+        show_cheaper(query, max_price or None)
 
-with symptom_tab:
-    with st.form("symptom"):
-        question = st.text_input("Symptôme ou besoin", placeholder="ex. tension élevée, ضغط الدم")
-        if st.form_submit_button("Chercher") and question.strip():
-            with st.spinner("Recherche..."):
-                show_symptom(question)
+with symptom_tab, st.form("symptom"):
+    question = st.text_input("Symptôme ou besoin", placeholder="ex. tension élevée, ضغط الدم")
+    if st.form_submit_button("Chercher") and question.strip():
+        with st.spinner("Recherche..."):
+            show_symptom(question)
 
-with leaflet_tab:
-    with st.form("leaflet"):
-        query = st.text_input("Médicament", key="leaflet_query")
-        section_label = st.selectbox("Section", list(SECTIONS))
-        question = st.text_input("Ou posez une question (facultatif)", placeholder="ex. peut-on boire de l'alcool ?")
-        if st.form_submit_button("Lire la notice") and query.strip():
-            show_leaflet(query, question, section_label)
+with leaflet_tab, st.form("leaflet"):
+    query = st.text_input("Médicament", key="leaflet_query")
+    section_label = st.selectbox("Section", list(SECTIONS))
+    question = st.text_input("Ou posez une question (facultatif)", placeholder="ex. peut-on boire de l'alcool ?")
+    if st.form_submit_button("Lire la notice") and query.strip():
+        show_leaflet(query, question, section_label)

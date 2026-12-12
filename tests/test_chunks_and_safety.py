@@ -1,4 +1,5 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
+from itertools import pairwise
 
 import pytest
 
@@ -17,7 +18,7 @@ PROSE = " ".join(f"Phrase numéro {i} sur les effets du médicament." for i in r
 def test_split_text_keeps_every_word_within_limit(text, size):
     chunks = split_text(text, size)
     assert all(len(c) <= size for c in chunks)
-    assert all(a != b for a, b in zip(chunks, chunks[1:]))
+    assert all(a != b for a, b in pairwise(chunks))
     covered = {w for c in chunks for w in c.split()}
     assert all(w in covered for w in text.split())
 
@@ -103,7 +104,7 @@ def test_no_profile_means_no_checks():
 
 
 def test_stock_label_marks_stale_checks():
-    old = (datetime.now(timezone.utc) - timedelta(days=5)).isoformat()
+    old = (datetime.now(UTC) - timedelta(days=5)).isoformat()
     label = stock_label({"out_of_stock": False, "dawi_checked_at": old, "stock_match": "verified"})
     assert label.startswith("non signalé en rupture") and "à confirmer en pharmacie" in label and "à reconfirmer" in label
     assert "inconnue" in stock_label({"out_of_stock": None})

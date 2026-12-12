@@ -8,9 +8,9 @@ from badil.embedding.chunks import build_indication_records, build_leaflet_recor
 from badil.embedding.index import CHUNKS_COLLECTION, VECTOR_SIZE, all_ids, ensure_collection, get_client, point_id
 from badil.embedding.model import embed
 from badil.jsonl import read_jsonl
-from badil.paths import ROOT
+from badil.paths import DATA
 
-OFFLOAD_DIR = ROOT / "data" / "offload"
+OFFLOAD_DIR = DATA / "offload"
 PASSAGES_FILE = OFFLOAD_DIR / "passages.jsonl"
 VECTORS_FILE = OFFLOAD_DIR / "vectors.npy"
 UPSERT_BATCH = 256

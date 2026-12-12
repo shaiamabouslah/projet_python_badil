@@ -1,18 +1,19 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from functools import lru_cache
 from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
 
-from badil.crawl.bdpm import DETAIL_URL, OUTPUT_FILE as LEAFLETS_FILE
+from badil.crawl.bdpm import DETAIL_URL
 from badil.graph.query import get_leaflets, get_medicine, get_substitutes
 from badil.ingestion.cnam import LIST_DATE as CNAM_LIST_DATE
+from badil.llm import ask
+from badil.paths import LEAFLETS_FILE
 from badil.retrieval.names import other_presentations
 from badil.retrieval.names import resolve as resolve_name
 from badil.safety.patient import PatientProfile, assess
 from badil.safety.rules import FLAG_MESSAGES, NARROW_INDEX, flag_citation
-from badil.tribunal.llm import ask
 
 TIER_VALIDATION = {"green": None, "yellow": "pharmacist", "orange": "doctor"}
 VALIDATION_RANK = {None: 0, "pharmacist": 1, "doctor": 2}
@@ -90,7 +91,7 @@ def build_citations(*records: dict | None) -> list[dict]:
 def stock_age_days(checked_at: str | None) -> int | None:
     if not checked_at:
         return None
-    return (datetime.now(timezone.utc) - datetime.fromisoformat(checked_at)).days
+    return (datetime.now(UTC) - datetime.fromisoformat(checked_at)).days
 
 
 def stock_label(record: dict) -> str:

@@ -3,7 +3,8 @@ from collections import defaultdict
 from itertools import combinations
 
 from badil.paths import DATA_RAW
-from badil.scorer.features import form_profile, normalize, parse_doses, parse_volumes
+from badil.scorer.features import form_profile, parse_doses, parse_volumes
+from badil.text import normalize
 
 BDPM_DIR = DATA_RAW / "bdpm"
 NEGATIVES_PER_PRODUCT = 8

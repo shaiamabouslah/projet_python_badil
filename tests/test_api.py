@@ -80,7 +80,7 @@ def test_conversations_crud_and_isolation(client):
 
 
 def route(intent, medicine=None, question=None, section=None, max_price=None, medicine2=None):
-    return {"intent": intent, "medicine": medicine, "medicine2": medicine2, "question": question, "condition": None,
+    return {"intent": intent, "medicine": medicine, "medicine2": medicine2, "question": question, "condition": None, "product": None,
             "tried": None, "for_child": False, "section": section, "max_price": max_price}
 
 

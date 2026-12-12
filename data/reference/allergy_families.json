@@ -1,0 +1,67 @@
+{
+  "description": "Allergy families: words a patient may type (triggers), substrings of the active ingredient that belong to the family (substances), and families with possible cross-reactions, which call for the doctor instead of excluding the medicine.",
+  "families": {
+    "penicillins": {
+      "label": "pénicillines",
+      "triggers": ["penicilline", "betalactamine", "beta-lactamine", "beta lactamine", "amoxicilline", "ampicilline"],
+      "substances": ["cillin", "amoxicilline", "ampicilline", "bacampicilline", "pivampicilline", "benzylpenicilline",
+                     "phenoxymethylpenicilline", "oxacilline", "cloxacilline", "flucloxacilline", "dicloxacilline",
+                     "piperacilline", "ticarcilline", "temocilline", "mecillinam", "pivmecillinam"],
+      "cross": ["cephalosporins", "carbapenems"]
+    },
+    "cephalosporins": {
+      "label": "céphalosporines",
+      "triggers": ["cephalosporine", "betalactamine", "beta-lactamine", "beta lactamine"],
+      "substances": ["cefa", "cefe", "cefi", "cefo", "cefp", "cefr", "cefs", "ceft", "cefu", "cephal"],
+      "cross": ["penicillins", "carbapenems"]
+    },
+    "carbapenems": {
+      "label": "carbapénèmes",
+      "triggers": ["carbapeneme", "betalactamine", "beta-lactamine", "beta lactamine"],
+      "substances": ["imipeneme", "meropeneme", "ertapeneme", "doripeneme"],
+      "cross": ["penicillins", "cephalosporins"]
+    },
+    "aspirin": {
+      "label": "aspirine",
+      "triggers": ["aspirine", "acetylsalicyl", "aspegic", "kardegic"],
+      "substances": ["acetylsalicyl"],
+      "cross": ["nsaids"]
+    },
+    "nsaids": {
+      "label": "anti-inflammatoires non stéroïdiens",
+      "triggers": ["ains", "anti-inflammatoire", "anti inflammatoire", "antiinflammatoire", "ibuprofen", "diclofenac",
+                   "ketoprofene"],
+      "substances": ["ibuprofen", "ketoprofene", "dexketoprofene", "flurbiprofene", "fenoprofene", "acide tiaprofenique",
+                     "diclofenac", "aceclofenac", "naproxene", "piroxicam", "meloxicam", "tenoxicam", "lornoxicam",
+                     "indometacine", "sulindac", "etodolac", "nimesulide", "acide mefenamique", "acide niflumique",
+                     "morniflumate", "celecoxib", "etoricoxib", "parecoxib"],
+      "cross": ["aspirin"]
+    },
+    "sulfonamides": {
+      "label": "sulfamides antibactériens",
+      "triggers": ["sulfamide", "sulfa", "sulfonamide", "bactrim", "cotrimoxazole"],
+      "substances": ["sulfamethoxazole", "sulfadiazine", "sulfaguanidine", "sulfasalazine", "sulfacetamide",
+                     "sulfadoxine", "cotrimoxazole"],
+      "cross": []
+    },
+    "macrolides": {
+      "label": "macrolides",
+      "triggers": ["macrolide"],
+      "substances": ["erythromycine", "azithromycine", "clarithromycine", "roxithromycine", "spiramycine",
+                     "josamycine"],
+      "cross": []
+    },
+    "quinolones": {
+      "label": "quinolones",
+      "triggers": ["quinolone", "fluoroquinolone"],
+      "substances": ["floxacine", "acide nalidixique", "acide pipemidique"],
+      "cross": []
+    },
+    "paracetamol": {
+      "label": "paracétamol",
+      "triggers": ["paracetamol", "acetaminophene", "doliprane", "efferalgan", "dafalgan"],
+      "substances": ["paracetamol"],
+      "cross": []
+    }
+  }
+}

@@ -5,12 +5,12 @@ import time
 
 import numpy as np
 
-from badil.paths import DATA_PROCESSED, ROOT
+from badil.evaluation.stats import mean, with_interval
+from badil.paths import EVAL_DIR, MEDICINES_FILE
 from badil.retrieval import passages
 from badil.retrieval.names import brand_word, confidence, rank
-from badil.scorer.features import normalize
+from badil.text import normalize
 
-EVAL_DIR = ROOT / "data" / "eval"
 REPORT_FILE = EVAL_DIR / "retrieval_report.json"
 ABSENT_FILE = EVAL_DIR / "absent_names.json"
 SYMPTOM_LANGS = ["fr", "ar"]
@@ -22,7 +22,7 @@ INGREDIENT_SPLIT_RE = re.compile(r"\s*[+/]\s*")
 
 
 def load_medicines() -> dict[str, dict]:
-    with (DATA_PROCESSED / "medicines.jsonl").open(encoding="utf-8") as f:
+    with (MEDICINES_FILE).open(encoding="utf-8") as f:
         return {m["pct_code"]: m for m in map(json.loads, f)}
 
 
@@ -79,17 +79,17 @@ def evaluate_names() -> dict:
         rows.append({"kind": case["kind"], "top1": top1, "hit5": any(name_correct(case, h) for h in hits),
                      "confident_right": confident and top1, "confident_wrong": confident and not top1,
                      "seconds": time.time() - start})
-    summary = {"n": len(rows), "top1": np.mean([r["top1"] for r in rows]),
-               "hit5": np.mean([r["hit5"] for r in rows]), "ms": 1000 * np.mean([r["seconds"] for r in rows]),
-               "confident_wrong": np.mean([r["confident_wrong"] for r in rows])}
+    summary = {"n": len(rows), "ms": round(1000 * float(np.mean([r["seconds"] for r in rows])), 1)}
+    for key in ("top1", "hit5", "confident_wrong"):
+        with_interval(summary, key, [r[key] for r in rows])
     for kind in sorted({r["kind"] for r in rows}):
         sub = [r for r in rows if r["kind"] == kind]
-        summary[f"top1_{kind}"] = np.mean([r["top1"] for r in sub])
-        summary[f"confident_right_{kind}"] = np.mean([r["confident_right"] for r in sub])
+        with_interval(summary, f"top1_{kind}", [r["top1"] for r in sub])
+        summary[f"confident_right_{kind}"] = mean([r["confident_right"] for r in sub])
     absent = json.loads(ABSENT_FILE.read_text(encoding="utf-8"))["names"]
     summary["absent_n"] = len(absent)
-    summary["absent_confident"] = np.mean([confidence(rank(name, TOP_K)[0]) == "confident" for name in absent])
-    return {k: round(float(v), 3) for k, v in summary.items()}
+    with_interval(summary, "absent_confident", [confidence(rank(name, TOP_K)[0]) == "confident" for name in absent])
+    return summary
 
 
 def symptom_relevant(result: dict, pattern: str) -> bool:
@@ -112,8 +112,9 @@ def evaluate_symptoms(use_reranker: bool = False, extract_condition: bool | None
             flags = [symptom_relevant(r, case["relevant"]) for r in out["results"]]
             p5.append(sum(flags) / TOP_K)
             hit5.append(any(flags))
-        summary[lang] = {"n": len(cases), "p5": round(float(np.mean(p5)), 3),
-                         "hit5": round(float(np.mean(hit5)), 3), "seconds": round(float(np.mean(seconds)), 2)}
+        summary[lang] = {"n": len(cases), "seconds": round(float(np.mean(seconds)), 2)}
+        with_interval(summary[lang], "p5", p5)
+        with_interval(summary[lang], "hit5", hit5)
     return summary
 
 

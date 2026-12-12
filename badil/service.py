@@ -1,14 +1,15 @@
+import math
 import re
 from functools import lru_cache
 from typing import Literal
 
-from badil.embedding.chunks import PARAPHARMACY_FILE
 from badil.embedding.model import embed
+from badil.graph.query import get_driver, get_medicine, get_medicines, get_substitutes
 from badil.jsonl import read_jsonl
 from badil.labels import dose_in, dose_key, form_of, short_name
-from badil.graph.query import get_driver, get_medicine, get_medicines, get_substitutes
-from badil.retrieval.names import get_index as get_name_index
+from badil.paths import PARAPHARMACY_FILE
 from badil.retrieval.names import brand_word, other_presentations, resolve
+from badil.retrieval.names import get_index as get_name_index
 from badil.retrieval.passages import (
     get_indication_index,
     get_parapharmacy_index,
@@ -20,7 +21,9 @@ from badil.retrieval.passages import (
     tokenize,
 )
 from badil.safety.patient import PatientProfile
-from badil.tribunal.graph import build_citations, price_change, run as run_tribunal, short_date, stock_label
+from badil.text import normalize
+from badil.tribunal.graph import build_citations, price_change, short_date, stock_label
+from badil.tribunal.graph import run as run_tribunal
 
 Section = Literal["posology", "contraindications", "warnings", "interactions", "pregnancy", "side_effects", "overdose"]
 
@@ -55,6 +58,8 @@ REFERENCE_NOTE = (
 )
 SYMPTOM_POOL = 15
 PARAPHARMACY_LIMIT = 3
+PRODUCT_LIMIT = 6
+PRODUCT_STOP_WORDS = set(["pour", "les", "des", "une", "avec", "sans", "peau", "peaux", "visage", "corps", "produit", "produits", "creme", "cremes", "et", "de", "la", "le", "du", "au", "aux", "en", "sur", "tres", "plus"])
 CHILD_FORMS = {"sirop", "sachet", "suppositoire", "suspension buvable", "solution buvable", "gouttes", "poudre"}
 CHILD_RE = re.compile(r"\b(enf|nour|ped|pédia|bb|bébé)", re.I)
 RANGE_LIMIT = 12
@@ -93,17 +98,58 @@ def parapharmacy_card(product: dict, matched: str) -> dict:
     }
 
 
-def parapharmacy_for(question: str, limit: int = PARAPHARMACY_LIMIT) -> list[dict]:
+def parapharmacy_for(question: str, limit: int = PARAPHARMACY_LIMIT, max_price: float | None = None) -> list[dict]:
     products = parapharmacy_products()
     cards, seen = [], set()
     for passage in search_parapharmacy(question)["results"]:
         for source in passage["sources"]:
             product = products.get(source["url"])
+            if product and max_price is not None and (product.get("price") is None or product["price"] > max_price):
+                continue
             if product and source["url"] not in seen:
                 seen.add(source["url"])
                 cards.append(parapharmacy_card(product, passage["text"]))
     cards.sort(key=lambda c: not c["in_stock"])
     return cards[:limit]
+
+
+def search_terms(text: str | None) -> list[str]:
+    words = re.findall(r"[a-z]+", normalize(text or ""))
+    return sorted({stem(w) for w in words if len(w) >= 3 and w not in PRODUCT_STOP_WORDS})
+
+
+def mentions(text: str, term: str) -> bool:
+    return re.search(rf"(?:\b|anti-?){re.escape(term)}", text) is not None
+
+
+def catalog_text(product: dict) -> str:
+    return normalize(" ".join([product["name"], *(product.get("categories") or []), *(product.get("breadcrumb") or [])]))
+
+
+def find_products(product_type: str, condition: str | None = None, max_price: float | None = None,
+                  limit: int = PRODUCT_LIMIT) -> dict:
+    wanted, need = search_terms(product_type), search_terms(condition)
+    catalog = [(p, catalog_text(p), normalize((p.get("sections") or {}).get("description") or "")) for p in
+               parapharmacy_products().values()]
+    typed = [(p, text, about) for p, text, about in catalog if wanted and all(mentions(text, t) for t in wanted)]
+    fit = {p["url"]: sum(mentions(text, t) or mentions(about, t) for t in need) for p, text, about in typed}
+    matching = [p for p, _, _ in typed if fit[p["url"]] or not need]
+    ranked = sorted(matching, key=lambda p: (-fit[p["url"]], not p.get("in_stock"),
+                                             p.get("price") if p.get("price") is not None else math.inf))
+    affordable = [p for p in ranked if max_price is None or (p.get("price") is not None and p["price"] <= max_price)]
+    in_stock = [p for p in affordable if p.get("in_stock")]
+    chosen = (in_stock + [p for p in affordable if not p.get("in_stock")])[:limit]
+    dates = sorted(p.get("crawled_at") or "" for p in chosen or matching)
+    context = {"product": product_type, "condition": condition, "max_price": max_price, "total": len(affordable),
+               "type_found": bool(typed), "note": PARAPHARMACY_NOTE,
+               "citations": [{"source": "tunisiepara.com", "date": short_date(dates[-1]) if dates else None,
+                              "note": "prix et disponibilité des produits", "url": "https://tunisiepara.com"}]}
+    if chosen:
+        return {"status": "found", **context, "products": [parapharmacy_card(p, "") for p in chosen]}
+    if matching:
+        cheapest = min((p for p in matching if p.get("price") is not None), key=lambda p: p["price"], default=None)
+        return {"status": "over_budget", **context, "cheapest": parapharmacy_card(cheapest, "") if cheapest else None}
+    return {"status": "not_found", **context}
 
 
 def unresolved(query: str, resolution: dict) -> dict:
@@ -250,7 +296,7 @@ def medicines_for_symptom(question: str, limit: int = 5, search_text: str | None
     if for_child:
         ranked = [c for c in ranked if child_friendly(medicines[c])] + [c for c in ranked if not child_friendly(medicines[c])]
     chosen = ranked[:limit]
-    parapharmacy = parapharmacy_for(search_text) if search_text and (chosen or not relevant) else []
+    parapharmacy = parapharmacy_for(search_text, max_price=max_price) if search_text and (chosen or not relevant) else []
     extra = {"parapharmacy": parapharmacy, "parapharmacy_note": PARAPHARMACY_NOTE} if parapharmacy else {}
     context = {"question": question, "understood_as": search_text or found["search_text"], "max_price": max_price,
                "for_child": for_child,

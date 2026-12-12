@@ -22,19 +22,22 @@ Key capabilities exposed by the MCP server include:
 ## Project structure
 
 - `badil/` — application code
-  - `crawl/` — crawlers for medicine data sources
-  - `embedding/` — vector embedding and index creation
-  - `graph/` — Neo4j access and graph queries
-  - `ingestion/` — ingestion and data import logic
-  - `linking/` — matching and linking rules
-  - `retrieval/` — name resolution, indexing, and search
-  - `safety/` — patient safety checks and rules
-  - `scorer/` — equivalence scoring and model logic
-  - `sync/` — scheduled sync tasks
-  - `tribunal/` — safety tribunal, citation generation, and reasoning
+  - `paths.py`, `text.py`, `llm.py`, `jsonl.py` — shared foundations: data file locations, text normalization, the Groq client, JSON lines I/O
+  - `crawl/`, `ingestion/` — collect raw data (CNAM, med.tn, dawi.tn, BDPM, parapharmacy)
+  - `linking/` — join the sources into `medicines.jsonl` and `substitutes.jsonl`
+  - `scorer/` — equivalence model and the dose/form features it uses
+  - `safety/` — substitution rules, patient profile checks, data checks run before each load
+  - `embedding/`, `graph/` — build the Qdrant index and the Neo4j graph
+  - `retrieval/` — name resolution and passage search
+  - `tribunal/` — LangGraph substitution decision
+  - `service.py`, `mcp_server.py`, `api/` — what users call: service functions, MCP tools, chat API
+  - `evaluation/` — benchmarks and their report files
+  - `sync/` — nightly refresh
 - `data/` — prepared data, models, raw sources, and indexes
 - `tests/` — focused regression and safety checks
 - `requirements.txt` — Python dependencies
+
+Dependencies point downward: `api` and `service` use `retrieval`, `tribunal` and `graph`; those use `linking` outputs; everything uses the shared foundations. Lower layers never import from `api`.
 
 ## Requirements
 
@@ -151,7 +154,7 @@ Results on 2026-12-06:
 
 | Benchmark | Result |
 |---|---|
-| Tribunal, 82 cases | 100 % pass, 0 unsafe; refusals stay rare (pregnancy 9/10 and penicillin allergy 8/10 still get a substitute) |
+| Tribunal, 109 cases | 99.1 % pass [95.0, 99.8], 0 unsafe [0, 3.4]; every out-of-stock penicillin (31) and aspirin (6) is tested against an allergy declared by the patient: the same family is refused, a cross-reacting class goes to the doctor. With the former 6-letter stem check, 29 of these 37 patients were offered the molecule they are allergic to |
 | Tribunal latency | median 0.6 to 1.3 s, p95 1.8 to 7.6 s, dominated by round trips to Neo4j AuraDB |
 | Name resolution, 519 queries | 98.5 % top-1 (Arabic script 93.3 %, typos 95.9 %) |
 | Symptoms, 20 intents x FR/AR | precision@5 0.78 FR, 0.77 AR; precision of filtered answers 0.87 FR, 0.88 AR |
@@ -173,12 +176,26 @@ Fine-tuning bge-m3 for medicine names: `python -m badil.embedding.finetune_data`
 
 Parapharmacy products come from a retailer's own descriptions. They are indexed in a separate collection, shown only for symptom questions, always labeled as unverified, and never used for substitution decisions.
 
+## Evaluation
+
+Each benchmark writes a JSON report in `data/eval/`. Rates come with a 95 % interval (`*_ci95`: Wilson for yes/no scores, bootstrap for averages), so small differences can be told apart from noise. Stop the API first: the local Qdrant store allows one process.
+
+```bash
+python -m badil.evaluation.retrieval      # names, symptoms -> retrieval_report.json
+python -m badil.evaluation.leaflets       # leaflet passages -> leaflet_report.json
+python -m badil.evaluation.tribunal       # substitution decisions -> tribunal_report.json
+python -m badil.evaluation.generation     # router and writer -> generation_report.json
+```
+
+The generation benchmark replays the 72 patient messages of `generation_cases.json`. It measures the router (intent and slot accuracy, by language and by intent) and the writer (share of replies whose medicine names, prices and safety warnings are all found in the facts, with the reason for each rejection). Groq's free tier allows 200,000 tokens a day, less than a full run, so progress is saved after every case: run the same command again to resume, `generation fresh` to restart, `generation report` to rebuild the report, and `generation 3` to write each reply three times and measure stability.
+
 ## Testing
 
-Run the project tests with:
+Run the project tests and the linter with:
 
 ```bash
 pytest
+ruff check badil tests
 ```
 
 ## Notes

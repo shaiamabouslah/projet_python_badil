@@ -203,7 +203,7 @@ def send(conversation_id: int, body: Message, user: dict = Depends(current_user)
         content, payload = chat.reply(text, history, body.profile.model_dump() if body.profile else None)
     except Exception as error:
         print(f"chat error: {error!r}", flush=True)
-        raise HTTPException(503, "Service momentanément indisponible, réessayez dans un instant.")
+        raise HTTPException(503, "Service momentanément indisponible, réessayez dans un instant.") from error
     user_message = store.add_message(conversation_id, "user", text)
     assistant_message = store.add_message(conversation_id, "assistant", content, payload)
     if not history and conversation["title"] == store.DEFAULT_TITLE:
@@ -225,7 +225,7 @@ def transcribe(audio: UploadFile = File(...), language: str = Form("fr"), user: 
         text = speech.transcribe(data, audio.filename or "audio.webm", language)
     except Exception as error:
         print(f"transcribe error: {error!r}", flush=True)
-        raise HTTPException(503, "La transcription est indisponible, réessayez.")
+        raise HTTPException(503, "La transcription est indisponible, réessayez.") from error
     if not text:
         raise HTTPException(422, "Je n'ai rien entendu. Parlez un peu plus près du micro.")
     return {"text": text}

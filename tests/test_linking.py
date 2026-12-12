@@ -3,6 +3,7 @@ import pytest
 from badil.crawl.bdpm import same_ingredients, words
 from badil.labels import dose_in, form_of
 from badil.linking.build import dose_and_form, leaflet_fits, name_strength, same_presentation
+from badil.scorer.features import same_strength
 
 DOLIPRANE_SACHET = {"dosage": "125 mg", "form": "Poudre pour solution orale", "indication": "Douleur",
                     "laboratory": "SANOFI"}
@@ -78,3 +79,14 @@ def test_same_ingredients(ingredient, substances, expected):
 ])
 def test_same_ingredients_synonyms(ingredient, substances):
     assert same_ingredients(ingredient, [set().union(*(words(s) for s in link)) for link in substances])
+
+
+@pytest.mark.parametrize("a, b, expected", [
+    ("ADOL 1000 mg Comp Sec Bt 8", "DOLIPRANE Comp Sec 1gr Bt 8", True),
+    ("DIGOXINE NATIVELLE Comp 0.250 MG BT 30", "DIGOXINE NIHFI Comp Sec 0.250 mg Bt 20", True),
+    ("AMOCLAN Pdre P Sus Or 1 GR/125MG BT 24 Sach", "AUGMENTIN Enf. 100 mgr/12.5mg/ml Pdre P Susp Or Fl", False),
+    ("PENAMOX Sirop 250mg Fl 100ml", "CLAMOXYL Sirop 125mg Fl 60ml", False),
+    ("CALMACIDE Comp à Sucer Bt 24", "RENNIE SANS SUCRE Comp à Croquer BT 36", False),
+])
+def test_green_needs_the_same_known_strength(a, b, expected):
+    assert same_strength(a, b) is expected

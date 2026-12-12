@@ -2,10 +2,9 @@ import re
 
 import pandas as pd
 
-from badil.paths import DATA_RAW, DATA_PROCESSED
+from badil.paths import CNAM_FILE, DATA_PROCESSED, DATA_RAW
 
 RAW_FILE = DATA_RAW / "cnam" / "liste_medicaments_vei_2026-06-17.xlsx"
-OUTPUT_FILE = DATA_PROCESSED / "medicines_cnam.csv"
 LIST_DATE = re.search(r"(\d{4}-\d{2}-\d{2})", RAW_FILE.name).group(1)
 
 COLUMN_MAP = {
@@ -36,7 +35,7 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 def run() -> pd.DataFrame:
     df = clean(load_raw())
     DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
-    df.to_csv(OUTPUT_FILE, index=False)
+    df.to_csv(CNAM_FILE, index=False)
     return df
 
 

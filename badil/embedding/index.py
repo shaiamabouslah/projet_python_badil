@@ -11,9 +11,8 @@ from badil.embedding.chunks import (
     dedupe_by_text,
 )
 from badil.embedding.model import embed
-from badil.paths import ROOT
+from badil.paths import QDRANT_PATH
 
-QDRANT_PATH = ROOT / "data" / "qdrant"
 VECTOR_SIZE = 1024
 BATCH_SIZE = 64
 

@@ -6,13 +6,12 @@ import numpy as np
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import roc_auc_score
 
-from badil.paths import ROOT
+from badil.paths import MODELS_DIR
 from badil.scorer.features import FEATURE_NAMES, pair_features
 from badil.scorer.french import build_pairs, load_products
 
-MODEL_DIR = ROOT / "data" / "models"
-MODEL_FILE = MODEL_DIR / "equivalence.joblib"
-METRICS_FILE = MODEL_DIR / "equivalence_metrics.json"
+MODEL_FILE = MODELS_DIR / "equivalence.joblib"
+METRICS_FILE = MODELS_DIR / "equivalence_metrics.json"
 ALPHAS = (0.05, 0.02)
 EQUIVALENT, NOT_EQUIVALENT, UNCERTAIN = "equivalent", "not_equivalent", "uncertain"
 
@@ -56,7 +55,7 @@ def rate(mask: np.ndarray) -> float | None:
 def evaluate(scores: np.ndarray, test: dict, cal_pos: np.ndarray, cal_neg: np.ndarray) -> dict:
     y, rule = test["y"], test["rule"]
     metrics = {
-        "test_pairs": int(len(y)),
+        "test_pairs": len(y),
         "test_positives": int(y.sum()),
         "test_negatives": int((y == 0).sum()),
         "auc": round(float(roc_auc_score(y, scores)), 4),
@@ -87,11 +86,11 @@ def run() -> None:
     test_scores = model.predict_proba(data["test"]["X"])[:, 1]
 
     metrics = {
-        "split_sizes": {name: int(len(part["y"])) for name, part in data.items()},
+        "split_sizes": {name: len(part["y"]) for name, part in data.items()},
         "official_pairs_with_different_ingredient_codes": out_of_domain,
         **evaluate(test_scores, data["test"], cal_pos, cal_neg),
     }
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump({"model": model, "cal_pos": cal_pos, "cal_neg": cal_neg, "features": FEATURE_NAMES}, MODEL_FILE)
     METRICS_FILE.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     print(json.dumps(metrics, indent=2))

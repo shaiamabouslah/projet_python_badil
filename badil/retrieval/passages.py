@@ -9,7 +9,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from badil.embedding.index import CHUNKS_COLLECTION, PARAPHARMACY_COLLECTION, get_client
 from badil.embedding.model import embed
 from badil.retrieval.translate import is_arabic, to_condition, to_french
-from badil.scorer.features import normalize
+from badil.text import normalize
 
 POOL_SIZE = 30
 RRF_K = 60
@@ -20,14 +20,12 @@ STEM_LENGTH = 6
 MIN_STEM_WORD = 4
 RERANKER_NAME = "BAAI/bge-reranker-v2-m3"
 FRENCH_STOP_WORDS = set(
-    "le la les de des du un une pour contre et en au aux mon ma mes je ai a est que qui sur avec trop "
-    "pas plus tres dans par chez ne arrive suis fait faire medicament medicaments traitement truc quoi prendre".split()
+    ["le", "la", "les", "de", "des", "du", "un", "une", "pour", "contre", "et", "en", "au", "aux", "mon", "ma", "mes", "je", "ai", "a", "est", "que", "qui", "sur", "avec", "trop", "pas", "plus", "tres", "dans", "par", "chez", "ne", "arrive", "suis", "fait", "faire", "medicament", "medicaments", "traitement", "truc", "quoi", "prendre"]
 )
 
 
 VAGUE_WORDS = set(
-    "trouble troubles infection infections syndrome affection affections maladie maladies irritation inflammation "
-    "chronique aigue severe severes symptome symptomes probleme problemes crise crises".split()
+    ["trouble", "troubles", "infection", "infections", "syndrome", "affection", "affections", "maladie", "maladies", "irritation", "inflammation", "chronique", "aigue", "severe", "severes", "symptome", "symptomes", "probleme", "problemes", "crise", "crises"]
 )
 
 

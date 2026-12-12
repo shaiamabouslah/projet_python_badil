@@ -1,25 +1,27 @@
 import json
 
 from badil import service
-from badil.api import replies
+from badil.api import replies, writer
+from badil.llm import ask
 from badil.retrieval.names import resolve
-from badil.tribunal.llm import ask
 
-INTENTS = ("substitute", "cheaper", "symptom", "leaflet", "lookup", "range", "compare", "greeting", "thanks", "about",
+INTENTS = ("substitute", "cheaper", "symptom", "product", "leaflet", "lookup", "range", "compare", "greeting", "thanks", "about",
            "other")
 NEEDS_MEDICINE = ("substitute", "cheaper", "leaflet", "lookup", "range", "compare")
 SMALL_TALK = ("greeting", "thanks", "about", "other")
 ROUTE_SYSTEM = (
     "Tu analyses le message d'un patient tunisien (français, arabe, darija ou mélange) adressé à Badil, un assistant "
     "sur les médicaments. Réponds uniquement par un objet JSON avec les clés : "
-    "intent, medicine, medicine2, question, condition, tried, for_child, section, max_price.\n"
+    "intent, medicine, medicine2, question, condition, product, tried, for_child, section, max_price.\n"
     "Tu reçois aussi les derniers échanges (historique). Un message court ou une suite (« et pour un enfant ? », "
     "« je ne sais pas », « il n'a pas marché », « moins cher ? ») continue le même sujet que l'échange précédent : "
     "garde le même intent, le même symptôme, le même médicament et le même budget, sauf si le patient change "
     "clairement de sujet.\n"
     "intent : 'substitute' (médicament en rupture, introuvable, à remplacer, équivalent, générique), "
     "'cheaper' (un médicament nommé, moins cher), 'symptom' (un symptôme ou un besoin sans nom de médicament à "
-    "remplacer, même si le patient veut quelque chose de pas cher), "
+    "remplacer, même si le patient veut quelque chose de pas cher), 'product' (un produit de soin ou de "
+    "parapharmacie d'un type précis : gel nettoyant, crème hydratante, écran solaire, shampooing, sérum, déodorant, "
+    "dentifrice, lait bébé…, y compris où l'acheter et à quel prix), "
     "'leaflet' (question sur un médicament précis : dose, effets indésirables, grossesse, alcool, interactions, "
     "contre-indications), 'lookup' (informations générales sur un médicament : c'est quoi, c koi, à quoi il sert, "
     "son prix, même en écriture SMS), 'range' (les différents types, versions, dosages ou formes d'un même "
@@ -35,7 +37,10 @@ ROUTE_SYSTEM = (
     "medicine2 : pour 'compare' seulement, le second médicament, sinon null.\n"
     "question : pour 'symptom' et 'leaflet', la demande complète reformulée en une phrase française autonome, en "
     "tenant compte de l'historique, sinon null.\n"
-    "condition : pour 'symptom', le problème de santé en 2 à 5 termes médicaux français séparés par des virgules, "
+    "product : pour 'product', le type de produit en 1 à 3 mots français, sans le problème de peau "
+    "(par exemple « gel nettoyant », « écran solaire », « shampooing »), sinon null.\n"
+    "condition : pour 'product', le problème ou le type de peau ou de cheveux en 1 à 4 termes séparés par des "
+    "virgules (par exemple « acné, peau grasse, imperfections »), sinon null. Pour 'symptom', le problème de santé en 2 à 5 termes médicaux français séparés par des virgules, "
     "tels qu'on les lit dans une notice (par exemple « angine, pharyngite, mal de gorge » ou « migraine, céphalée, "
     "maux de tête » ou « insomnie, troubles du sommeil »), sinon null.\n"
     "tried : pour 'symptom', le médicament que le patient a déjà pris sans effet, sinon null.\n"
@@ -48,19 +53,22 @@ ROUTE_SYSTEM = (
     "intent 'lookup' et medicine 'xanaks' ; « des effets secondaires ? » sans médicament précédent donne intent "
     "'leaflet' et medicine null ; « zyrtek ou aerius, lequel choisir ? » donne intent 'compare', medicine 'zyrtek' "
     "et medicine2 'aerius' ; « j'ai la migraine, un médicament pas cher sous 10 dinars » donne intent 'symptom', "
-    "condition 'migraine, céphalée, maux de tête' et max_price 10."
+    "condition 'migraine, céphalée, maux de tête' et max_price 10 ; « un gel nettoyant pour peau acnéique, budget "
+    "45 dinars » donne intent 'product', product 'gel nettoyant', condition 'acné, peau grasse, imperfections' et "
+    "max_price 45."
 )
 ASK_MEDICINE = (
     "Bien sûr ! De quel médicament parlez-vous ? Donnez-moi son nom, et le dosage si vous l'avez "
     "(par exemple « Doliprane 1000 »)."
 )
+ASK_PRODUCT = "Quel type de produit cherchez-vous ? Par exemple un gel nettoyant, une crème hydratante ou un écran solaire."
 ASK_SECOND = "Avec quel autre médicament voulez-vous comparer {medicine} ?"
-TITLES = {"substitute": "Substitut", "cheaper": "Moins cher", "symptom": "Symptôme", "leaflet": "Notice",
+TITLES = {"substitute": "Substitut", "cheaper": "Moins cher", "symptom": "Symptôme", "product": "Produit", "leaflet": "Notice",
           "lookup": "Fiche", "range": "Gamme", "compare": "Comparaison"}
 MAX_TITLE = 60
 HISTORY_TURNS = 6
 HISTORY_CHARS = 240
-ROUTE_MEMORY = ("intent", "medicine", "medicine2", "condition", "tried", "for_child", "max_price")
+ROUTE_MEMORY = ("intent", "medicine", "medicine2", "condition", "product", "tried", "for_child", "max_price")
 
 
 def text_or_none(value) -> str | None:
@@ -79,7 +87,8 @@ def clean_route(raw: dict, previous_medicine: str | None) -> dict:
         "medicine": medicine or (previous_medicine if intent in NEEDS_MEDICINE else None),
         "medicine2": text_or_none(raw.get("medicine2")) if intent == "compare" else None,
         "question": text_or_none(raw.get("question")),
-        "condition": text_or_none(raw.get("condition")) if intent == "symptom" else None,
+        "condition": text_or_none(raw.get("condition")) if intent in ("symptom", "product") else None,
+        "product": text_or_none(raw.get("product")) if intent == "product" else None,
         "tried": text_or_none(raw.get("tried")) if intent == "symptom" else None,
         "for_child": raw.get("for_child") is True,
         "section": section,
@@ -88,7 +97,7 @@ def clean_route(raw: dict, previous_medicine: str | None) -> dict:
 
 
 def fallback_route(text: str) -> dict:
-    empty = {"medicine": None, "medicine2": None, "question": None, "condition": None, "tried": None,
+    empty = {"medicine": None, "medicine2": None, "question": None, "condition": None, "product": None, "tried": None,
              "for_child": False, "section": None, "max_price": None}
     if replies.is_thanks(text):
         return {**empty, "intent": "thanks"}
@@ -99,14 +108,18 @@ def fallback_route(text: str) -> dict:
     return {**empty, "intent": "symptom", "question": text}
 
 
-def route_message(text: str, previous_medicine: str | None = None, history: list[dict] | None = None) -> dict:
+def llm_route(text: str, previous_medicine: str | None = None, history: list[dict] | None = None) -> dict:
     prompt = json.dumps({"historique": history or [], "medicament_precedent": previous_medicine, "message": text},
                         ensure_ascii=False)
+    raw = json.loads(ask(ROUTE_SYSTEM, prompt, json_mode=True, temperature=0))
+    return clean_route(raw if isinstance(raw, dict) else {}, previous_medicine)
+
+
+def route_message(text: str, previous_medicine: str | None = None, history: list[dict] | None = None) -> dict:
     try:
-        raw = json.loads(ask(ROUTE_SYSTEM, prompt, json_mode=True, temperature=0))
+        return llm_route(text, previous_medicine, history)
     except Exception:
         return {**fallback_route(text), "fallback": True}
-    return clean_route(raw if isinstance(raw, dict) else {}, previous_medicine)
 
 
 def small_talk(intent: str, text: str) -> str:
@@ -136,6 +149,11 @@ def answer(route: dict, profile: dict | None, text: str = "") -> tuple[str, dict
                                                max_price=route["max_price"], tried=route.get("tried"),
                                                for_child=route.get("for_child", False))
         return replies.symptom_reply(result, mention_tried=route.get("tried_is_new", True)), result
+    if intent == "product":
+        if not route.get("product"):
+            return ASK_PRODUCT, {}
+        result = service.find_products(route["product"], route.get("condition"), route["max_price"])
+        return replies.product_reply(result), result
     if intent == "leaflet":
         if route["section"] and not route["question"]:
             result = service.leaflet_section(medicine, route["section"])
@@ -156,7 +174,7 @@ def answer(route: dict, profile: dict | None, text: str = "") -> tuple[str, dict
 
 def title_for(route: dict, text: str) -> str:
     label = TITLES.get(route["intent"])
-    subject = route["medicine"] or (route.get("condition") or "").split(",")[0].strip() or route["question"]
+    subject = route["medicine"] or route.get("product") or (route.get("condition") or "").split(",")[0].strip() or route["question"]
     if route["intent"] == "compare" and route.get("medicine2"):
         subject = f"{route['medicine']} / {route['medicine2']}"
     title = f"{label} : {subject}" if label and subject else text
@@ -195,8 +213,12 @@ def recent_turns(history: list[dict]) -> list[dict]:
 
 
 def reply(text: str, history: list[dict], profile: dict | None) -> tuple[str, dict]:
-    route = route_message(text, previous_medicine(history), recent_turns(history))
+    turns = recent_turns(history)
+    route = route_message(text, previous_medicine(history), turns)
     route["tried_is_new"] = bool(route.get("tried")) and route.get("tried") != previous_value(history, "tried")
-    content, result = answer(route, profile if has_profile(profile) else None, text)
-    content = replies.elide(content)
-    return content, {"type": route["intent"], "route": route, "result": result}
+    draft, result = answer(route, profile if has_profile(profile) else None, text)
+    draft = replies.elide(draft)
+    content, written = (writer.write(text, route, result, draft, turns) if result and route["intent"] not in SMALL_TALK
+                        else (draft, False))
+    return content, {"type": route["intent"], "route": route, "result": result,
+                     "written_by": "llm" if written else "template"}

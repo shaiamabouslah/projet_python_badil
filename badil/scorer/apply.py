@@ -3,8 +3,9 @@ import re
 import joblib
 import numpy as np
 
-from badil.scorer.features import form_profile, normalize, pair_features, parse_doses, parse_volumes
+from badil.scorer.features import form_profile, pair_features, parse_doses, parse_volumes
 from badil.scorer.train import MODEL_FILE, conformal_decisions
+from badil.text import normalize
 
 ALPHA = 0.05
 INGREDIENT_SPLIT_RE = re.compile(r"\s*[+/]\s*")

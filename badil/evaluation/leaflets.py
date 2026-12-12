@@ -7,23 +7,23 @@ from collections import defaultdict
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from badil.crawl.bdpm import OUTPUT_FILE as LEAFLETS_FILE
-from badil.embedding.chunks import LEAFLET_SECTIONS, split_text
 from badil.embedding.cache import embed_cached
+from badil.embedding.chunks import LEAFLET_SECTIONS, split_text
 from badil.embedding.index import CHUNKS_COLLECTION, close_client, get_client, point_id
 from badil.embedding.model import embed
+from badil.evaluation.stats import with_interval
 from badil.jsonl import read_jsonl
-from badil.paths import ROOT
+from badil.paths import DATA, EVAL_DIR, LEAFLETS_FILE
 from badil.retrieval.passages import fuse, safe_translate, tokenize
 from badil.retrieval.translate import to_french
 
-REPORT_FILE = ROOT / "data" / "eval" / "leaflet_report.json"
-QUESTIONS_FILE = ROOT / "data" / "eval" / "leaflet_questions.json"
+REPORT_FILE = EVAL_DIR / "leaflet_report.json"
+QUESTIONS_FILE = EVAL_DIR / "leaflet_questions.json"
 SEED = 7
 PER_TEMPLATE = 5
 SIZES = (500, 1000, 1500)
 RETRIEVE_BATCH = 500
-OFFLOAD_DIR = ROOT / "data" / "offload" / "leaflet_eval"
+OFFLOAD_DIR = DATA / "offload" / "leaflet_eval"
 CACHE_DIR = OFFLOAD_DIR / "cache"
 TOP_K = 3
 TEMPLATES = [
@@ -122,10 +122,10 @@ def score(order: list[int], chunks: list[dict], regex: re.Pattern) -> dict:
 
 
 def summarize(rows: list[dict]) -> dict:
-    return {"n": len(rows), "hit@1": round(float(np.mean([r["hit1"] for r in rows])), 3),
-            "hit@3": round(float(np.mean([r["hit3"] for r in rows])), 3),
-            "mrr": round(float(np.mean([r["rr"] for r in rows])), 3),
-            "chars_top3": int(np.mean([r["chars"] for r in rows]))}
+    summary = {"n": len(rows), "chars_top3": int(np.mean([r["chars"] for r in rows]))}
+    for key, field in (("hit@1", "hit1"), ("hit@3", "hit3"), ("mrr", "rr")):
+        with_interval(summary, key, [r[field] for r in rows])
+    return summary
 
 
 def export() -> None:

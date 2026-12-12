@@ -250,6 +250,25 @@ function SymptomCard({ r }) {
   );
 }
 
+function ProductCard({ r }) {
+  const products = r.products || (r.cheapest ? [r.cheapest] : []);
+  return (
+    <View>
+      <Section title={r.status === 'over_budget' ? 'Le moins cher trouvé' : 'Où acheter · tunisiepara.com'}>
+        <View style={[styles.pills, { marginBottom: 6 }]}>
+          <Pill color={colors.amber} icon="information-circle-outline">Produit de soin · non remboursé</Pill>
+        </View>
+        {products.map((p) => (
+          <Row key={p.url} title={p.name} tint={p.in_stock ? colors.mint : colors.danger} detail={p.availability}
+            url={p.url} aside={p.price_dt != null ? `${p.price_dt} DT` : null} />
+        ))}
+        <Text style={styles.small}>Touchez un produit pour ouvrir sa page et l'acheter. Prix et stock relevés à la date indiquée.</Text>
+      </Section>
+      <Sources citations={r.citations} />
+    </View>
+  );
+}
+
 function LeafletCard({ r }) {
   if (r.status === 'no_leaflet') return null;
   return (
@@ -378,7 +397,7 @@ function CompareCard({ r }) {
 
 const CARDS = {
   substitute: SubstituteCard, cheaper: CheaperCard, symptom: SymptomCard, leaflet: LeafletCard, lookup: LookupCard,
-  range: RangeCard, compare: CompareCard,
+  range: RangeCard, compare: CompareCard, product: ProductCard,
 };
 
 export default function ResultCard({ payload, onSuggest }) {

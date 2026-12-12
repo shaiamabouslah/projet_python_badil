@@ -4,10 +4,9 @@ import random
 import sys
 
 from badil.jsonl import read_jsonl
-from badil.linking.build import MEDICINES_FILE, SUBSTITUTES_FILE
-from badil.paths import ROOT
+from badil.paths import EVAL_DIR, MEDICINES_FILE, SUBSTITUTES_FILE
 
-LABEL_DIR = ROOT / "data" / "eval" / "labeling"
+LABEL_DIR = EVAL_DIR / "labeling"
 SHEET_FILE = LABEL_DIR / "pairs_to_label.csv"
 KEY_FILE = LABEL_DIR / "pairs_key.json"
 RESULT_FILE = LABEL_DIR / "labeling_report.json"

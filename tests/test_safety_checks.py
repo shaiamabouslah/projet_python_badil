@@ -1,6 +1,6 @@
 import pytest
 
-from badil.linking.build import MEDICINES_FILE, SUBSTITUTES_FILE
+from badil.paths import MEDICINES_FILE, SUBSTITUTES_FILE
 from badil.safety.checks import run_checks
 
 

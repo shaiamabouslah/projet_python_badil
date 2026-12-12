@@ -1,11 +1,8 @@
 import re
 
 from badil.jsonl import read_jsonl
-from badil.paths import DATA_PROCESSED, DATA_RAW
+from badil.paths import LEAFLETS_FILE, MEDICINES_FILE, PARAPHARMACY_FILE
 
-MEDICINES_FILE = DATA_PROCESSED / "medicines.jsonl"
-LEAFLETS_FILE = DATA_RAW / "bdpm" / "leaflets.jsonl"
-PARAPHARMACY_FILE = DATA_RAW / "parapharmacy" / "tunisiepara" / "products.jsonl"
 PARAPHARMACY_SEARCHED = ("indications", "description")
 MIN_PARAPHARMACY_CHARS = 20
 
@@ -15,7 +12,6 @@ OVERLAP_SENTENCES = 1
 SENTENCE_RE = re.compile(r"(?<=[.!?;])\s+")
 
 
-load_jsonl = read_jsonl
 
 
 def word_windows(sentence: str, size: int = CHUNK_CHARS) -> list[str]:
@@ -39,10 +35,10 @@ def split_text(text: str, size: int = CHUNK_CHARS) -> list[str]:
     units = [part for sentence in SENTENCE_RE.split(text) if sentence.strip() for part in word_windows(sentence, size)]
     chunks, current = [], []
     for unit in units:
-        if current and len(" ".join(current + [unit])) > size:
+        if current and len(" ".join([*current, unit])) > size:
             chunks.append(" ".join(current))
             overlap = current[-OVERLAP_SENTENCES:]
-            current = overlap if len(" ".join(overlap + [unit])) <= size else []
+            current = overlap if len(" ".join([*overlap, unit])) <= size else []
         current.append(unit)
     if current:
         chunks.append(" ".join(current))
@@ -58,7 +54,7 @@ def dedupe_by_text(records: list[dict]) -> list[dict]:
 
 
 def build_name_records() -> list[dict]:
-    medicines = load_jsonl(MEDICINES_FILE)
+    medicines = read_jsonl(MEDICINES_FILE)
     records = []
     for m in medicines:
         text = m["brand_name"]
@@ -77,7 +73,7 @@ def build_name_records() -> list[dict]:
 
 
 def build_indication_records() -> list[dict]:
-    medicines = load_jsonl(MEDICINES_FILE)
+    medicines = read_jsonl(MEDICINES_FILE)
     records = []
     for m in medicines:
         if not m.get("indication"):
@@ -108,8 +104,8 @@ def build_parapharmacy_records() -> list[dict]:
 
 
 def build_leaflet_records() -> list[dict]:
-    medicines = load_jsonl(MEDICINES_FILE)
-    leaflets = {l["key"]: l for l in load_jsonl(LEAFLETS_FILE)}
+    medicines = read_jsonl(MEDICINES_FILE)
+    leaflets = {l["key"]: l for l in read_jsonl(LEAFLETS_FILE)}
 
     representative = {}
     for m in medicines:

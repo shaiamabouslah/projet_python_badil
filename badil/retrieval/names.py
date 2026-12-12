@@ -8,11 +8,10 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 
 from badil.embedding.index import NAMES_COLLECTION, get_client
 from badil.embedding.model import embed
-from badil.paths import DATA_PROCESSED
+from badil.paths import MEDICINES_FILE
 from badil.retrieval.translate import is_arabic, name_to_latin
-from badil.scorer.features import normalize
+from badil.text import normalize
 
-MEDICINES_FILE = DATA_PROCESSED / "medicines.jsonl"
 POOL_SIZE = 20
 RRF_K = 60
 EXACT_BRAND_BONUS = 1.0

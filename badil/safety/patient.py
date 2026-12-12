@@ -1,7 +1,7 @@
 import re
 from typing import TypedDict
 
-from badil.safety.rules import stems
+from badil.safety.allergies import conflicts
 
 SENTENCE_SPLIT_RE = re.compile(r"(?<=[.;!?])\s+")
 STRONG_RE = re.compile(r"contre[- ]indiqu|ne doit pas|ne pas (?:utiliser|administrer|prendre)|déconseill|à éviter|interdit",
@@ -46,11 +46,14 @@ def leaflet_check(leaflet: dict | None, sections: tuple[str, ...], pattern: re.P
 
 
 def allergy_check(candidate: dict, allergies: list[str]) -> Assessment:
-    product = stems(candidate.get("active_ingredient")) | stems(candidate.get("sub_class"))
-    hits = [a for a in allergies if stems(a) & product]
-    if hits:
+    excluded, cross_reactions = conflicts(candidate.get("active_ingredient"), allergies)
+    if excluded:
         return {"blocked": True, "needs_doctor": True,
-                "warnings": [f"allergie déclarée ({', '.join(hits)}) : ce substitut est exclu"]}
+                "warnings": [f"allergie déclarée ({', '.join(excluded)}) : ce substitut est exclu"]}
+    if cross_reactions:
+        return {"blocked": False, "needs_doctor": True,
+                "warnings": [f"allergie déclarée ({allergy}) : réaction croisée possible avec les {', '.join(labels)}, "
+                             "avis du médecin requis" for allergy, labels in cross_reactions]}
     return {"blocked": False, "needs_doctor": False, "warnings": []}
 
 

@@ -3,23 +3,23 @@ import os
 import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from bs4 import BeautifulSoup
 
 from badil.crawl.awake import keep_awake
 from badil.crawl.http import get
 from badil.jsonl import append_jsonl, read_jsonl
-from badil.paths import DATA_PROCESSED, DATA_RAW
+from badil.paths import COMPOSITION_FILE, DATA_RAW, LEAFLETS_FILE, MEDICINES_FILE
 from badil.scorer.apply import route_of
-from badil.scorer.features import normalize, strength_numbers
+from badil.scorer.features import strength_numbers
+from badil.text import normalize
 
 BASE_URL = "https://base-donnees-publique.medicaments.gouv.fr"
 SPECIALTIES_URL = f"{BASE_URL}/download/file/CIS_bdpm.txt"
 DETAIL_URL = BASE_URL + "/medicament/{cis_code}/extrait"
 
 SPECIALTIES_CACHE = DATA_RAW / "bdpm" / "CIS_bdpm.txt"
-COMPOSITION_FILE = DATA_RAW / "bdpm" / "CIS_COMPO_bdpm.txt"
 UPDATED_AT_RE = re.compile(r"Mis à jour le\s*:?\s*(\d{2}/\d{2}/\d{4})")
 STEM_LENGTH = 6
 INGREDIENT_SPLIT_RE = re.compile(r"\s*[+/]\s*")
@@ -32,8 +32,6 @@ GENERIC_WORDS = {
     "chorionique", "biloba",
 }
 SYNONYMS = {"polyvidone": "povidone", "gonadotrophine": "choriogonadotropine"}
-OUTPUT_FILE = DATA_RAW / "bdpm" / "leaflets.jsonl"
-MEDICINES_FILE = DATA_PROCESSED / "medicines.jsonl"
 
 SECTION_KEYS = {
     "4.2": "posology",
@@ -213,13 +211,13 @@ def save_record(key: str, active_ingredient: str, dose: str | None, detail: dict
         "active_ingredient": active_ingredient,
         "dose": dose,
         **detail,
-        "crawled_at": datetime.now(timezone.utc).isoformat(),
+        "crawled_at": datetime.now(UTC).isoformat(),
     }
-    append_jsonl(OUTPUT_FILE, record)
+    append_jsonl(LEAFLETS_FILE, record)
 
 
 def already_done() -> set[str]:
-    return {record["key"] for record in read_jsonl(OUTPUT_FILE)}
+    return {record["key"] for record in read_jsonl(LEAFLETS_FILE)}
 
 
 def run(limit: int) -> None:
@@ -253,16 +251,16 @@ def reparse_one(record: dict) -> tuple[dict, bool]:
     if not sections:
         return record, False
     base = {k: v for k, v in record.items() if k not in SECTION_KEYS.values()}
-    return {**base, **sections, "crawled_at": datetime.now(timezone.utc).isoformat()}, True
+    return {**base, **sections, "crawled_at": datetime.now(UTC).isoformat()}, True
 
 
 def reparse() -> None:
-    records = read_jsonl(OUTPUT_FILE)
+    records = read_jsonl(LEAFLETS_FILE)
     with ThreadPoolExecutor(max_workers=REPARSE_WORKERS) as pool:
         results = list(pool.map(reparse_one, records))
-    partial = OUTPUT_FILE.with_suffix(".partial")
+    partial = LEAFLETS_FILE.with_suffix(".partial")
     partial.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r, _ in results), encoding="utf-8")
-    os.replace(partial, OUTPUT_FILE)
+    os.replace(partial, LEAFLETS_FILE)
     print(f"reparsed {sum(ok for _, ok in results)}/{len(results)} leaflets, others kept unchanged")
 
 

@@ -4,11 +4,11 @@ import json
 import secrets
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
-from badil.paths import ROOT
+from badil.paths import DATA
 
-DB_FILE = ROOT / "data" / "app" / "badil.db"
+DB_FILE = DATA / "app" / "badil.db"
 HASH_ITERATIONS = 200_000
 SESSION_DAYS = 30
 RESET_MINUTES = 15
@@ -35,11 +35,11 @@ CREATE INDEX IF NOT EXISTS messages_by_conversation ON messages(conversation_id,
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def later(**delta) -> str:
-    return (datetime.now(timezone.utc) + timedelta(**delta)).isoformat()
+    return (datetime.now(UTC) + timedelta(**delta)).isoformat()
 
 
 @contextmanager

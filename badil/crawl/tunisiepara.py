@@ -2,7 +2,7 @@ import json
 import os
 import re
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from bs4 import BeautifulSoup
 
@@ -10,7 +10,7 @@ from badil.crawl.awake import keep_awake
 from badil.crawl.http import get
 from badil.jsonl import append_jsonl, read_jsonl
 from badil.paths import DATA_RAW
-from badil.scorer.features import normalize
+from badil.text import normalize
 
 SITE = "https://tunisiepara.com/categorie-produit/"
 OUTPUT_DIR = DATA_RAW / "parapharmacy" / "tunisiepara"
@@ -43,7 +43,7 @@ SKIP_RE = re.compile(r"^(decouvrez|vous pouvez|retrouvez|achetez|commandez)")
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def parse_price(price_tag) -> float | None:
@@ -134,7 +134,7 @@ def product_page(url: str) -> dict | None:
 
 
 def cached_listing() -> dict[str, dict]:
-    day = f"{datetime.now(timezone.utc):%Y-%m-%d}"
+    day = f"{datetime.now(UTC):%Y-%m-%d}"
     path = OUTPUT_DIR / f"listing_{day}.jsonl"
     cached = read_jsonl(path)
     if cached:

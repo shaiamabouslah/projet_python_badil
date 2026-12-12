@@ -1,11 +1,12 @@
 import json
 import sys
 
-from badil.crawl.bdpm import COMPOSITION_FILE, OUTPUT_FILE as LEAFLETS_FILE, load_compositions, same_ingredients
+from badil.crawl.bdpm import load_compositions, same_ingredients
 from badil.jsonl import read_jsonl
-from badil.linking.build import MEDICINES_FILE, SUBSTITUTES_FILE
+from badil.paths import COMPOSITION_FILE, LEAFLETS_FILE, MEDICINES_FILE, SUBSTITUTES_FILE
 from badil.safety.rules import allows_direct_swap
 from badil.scorer.apply import route_of
+from badil.scorer.features import same_strength
 
 STOCK_STATUSES = ("verified", "other_pack")
 MAX_EXAMPLES = 5
@@ -17,7 +18,7 @@ def run_checks() -> dict[str, list]:
     compositions = load_compositions() if COMPOSITION_FILE.exists() else {}
     routes = {code: route_of(m) for code, m in medicines.items()}
     violations = {name: [] for name in (
-        "substitute_route_conflict", "green_not_equivalent", "green_blocked_by_safety_flag",
+        "substitute_route_conflict", "green_not_equivalent", "green_blocked_by_safety_flag", "green_strength_differs",
         "substitute_is_source", "orange_same_ingredient", "leaflet_wrong_route", "leaflet_wrong_ingredient",
         "leaflet_missing", "stock_without_verified_match", "stock_without_date",
     )}
@@ -36,6 +37,8 @@ def run_checks() -> dict[str, list]:
                 violations["green_not_equivalent"].append(pair)
             if edge["tier"] == "green" and not allows_direct_swap(edge.get("safety_flags") or []):
                 violations["green_blocked_by_safety_flag"].append(pair)
+            if edge["tier"] == "green" and not same_strength(source["brand_name"], target["brand_name"]):
+                violations["green_strength_differs"].append(pair)
             if edge["tier"] == "orange" and target["active_ingredient"] == source["active_ingredient"]:
                 violations["orange_same_ingredient"].append(pair)
 

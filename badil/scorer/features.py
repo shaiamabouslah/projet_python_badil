@@ -1,6 +1,7 @@
 import math
 import re
-import unicodedata
+
+from badil.text import normalize
 
 MASS_FACTORS = {
     "mg": 1.0, "g": 1000.0, "gr": 1000.0,
@@ -55,15 +56,6 @@ FEATURE_NAMES = [
     "category_known", "category_equal", "subtype_equal",
     *[f"{flag}_{suffix}" for flag in FLAG_PATTERNS for suffix in ("equal", "any")],
 ]
-
-
-def normalize(text: str | None) -> str:
-    if not text:
-        return ""
-    text = text.replace("µ", "u").replace("μ", "u")
-    text = unicodedata.normalize("NFKD", text)
-    text = "".join(c for c in text if not unicodedata.combining(c))
-    return re.sub(r"\s+", " ", text.lower()).strip()
 
 
 def clean_numbers(text: str | None) -> str:
@@ -168,3 +160,9 @@ def strength_numbers(text: str | None) -> list[float]:
     for pattern in (PACK_COUNT_RE, PACK_ITEM_RE, PACK_VOLUME_RE, PACK_RE, DAWI_PACK_RE):
         cleaned = pattern.sub(" ", cleaned)
     return [float(n) for n in re.findall(r"\d+(?:\.\d+)?", cleaned)]
+
+
+def same_strength(a: str | None, b: str | None) -> bool:
+    first, second = parse_doses(a), parse_doses(b)
+    return bool(first) and len(first) == len(second) and all(
+        ka == kb and abs(va - vb) <= DOSE_TOLERANCE * max(va, vb) for (ka, va), (kb, vb) in zip(first, second))

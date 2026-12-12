@@ -1,10 +1,10 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from badil.crawl import dawi
 from badil.crawl.awake import keep_awake
 from badil.graph import load_neo4j
-from badil.linking import build as linking_build
 from badil.jsonl import read_jsonl
+from badil.linking import build as linking_build
 from badil.linking.dawi_match import MATCHES_FILE
 from badil.safety.checks import assert_safe
 
@@ -21,7 +21,7 @@ def run() -> None:
     assert_safe()
     load_neo4j.run()
     state = "complete" if complete else "partial, older records kept for products not refreshed"
-    print(f"nightly sync done at {datetime.now(timezone.utc).isoformat()} ({state})")
+    print(f"nightly sync done at {datetime.now(UTC).isoformat()} ({state})")
 
 
 if __name__ == "__main__":

@@ -115,7 +115,7 @@ def test_symptom_reply_is_natural_and_uses_context():
     text = replies.symptom_reply(symptom_result(max_price=10.0, tried="MOMENT 200mg Comp Bt 20",
                                                 tried_ingredient="IBUPROFENE"))
     assert "migraine" in text and "moins de 10 DT" in text and "Moment 200 mg (ibuprofene)" in text
-    assert "en cas de" not in text
+    assert "indiqué" not in text
     raw = replies.symptom_reply(symptom_result(understood_as="je ne sais pas j'ai l'habitude de prendre le moment 10"))
     assert "je ne sais pas" not in raw and "ce problème" in raw
 
@@ -156,3 +156,23 @@ def test_partitive_articles():
     assert replies.partitive("CAFEINE") == "de la cafeine"
     assert replies.partitive("IBUPROFENE") == "de l'ibuprofene"
     assert replies.partitive("PARACETAMOL", "de") == "de paracetamol"
+
+
+def product_result(status="found", products=None, **extra):
+    base = {"status": status, "product": "gel nettoyant", "condition": "acné, peau grasse", "max_price": 45.0,
+            "total": 2, "products": products or []}
+    return {**base, **extra}
+
+
+def test_product_reply_names_type_need_and_budget():
+    items = [{"name": "Cytol clean gel nettoyant", "price_dt": 25.0, "in_stock": True},
+             {"name": "HYFAC gel nettoyant", "price_dt": 36.2, "in_stock": False}]
+    text = replies.product_reply(product_result(products=items))
+    assert text.startswith("Voici 2 gels nettoyants pour acné à moins de 45 DT")
+    assert "tunisiepara.com" in text and "1 était en rupture" in text and "efficacité" in text
+
+
+def test_product_reply_over_budget_gives_cheapest():
+    text = replies.product_reply(product_result("over_budget", max_price=5.0,
+                                                cheapest={"name": "HYDRA gel nettoyant", "price_dt": 9.6}))
+    assert "aucun gel nettoyant pour acné à moins de 5 DT" in text and "HYDRA gel nettoyant, à 9.6 DT" in text

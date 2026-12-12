@@ -1,7 +1,14 @@
 import pytest
 
 from badil.crawl.dawi import promising, search_queries
-from badil.linking.dawi_match import dose_status, evaluate, pack_status, presentation_status, route_status, variant_status
+from badil.linking.dawi_match import (
+    dose_status,
+    evaluate,
+    pack_status,
+    presentation_status,
+    route_status,
+    variant_status,
+)
 from badil.scorer.features import strength_numbers
 
 

@@ -1,18 +1,16 @@
 import json
 import sys
 import urllib.parse
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 from bs4 import BeautifulSoup
 
 from badil.crawl.dose import extract_dose, ranked_candidates
 from badil.crawl.http import get
-from badil.paths import DATA_PROCESSED, DATA_RAW
+from badil.paths import CNAM_FILE, MEDTN_FILE
 
 SEARCH_URL = "https://www.med.tn/medicament/recherche/{query}/"
-OUTPUT_FILE = DATA_RAW / "medtn" / "enrichment.jsonl"
-CNAM_FILE = DATA_PROCESSED / "medicines_cnam.csv"
 
 FIELD_KEYS = {
     "Nom Commercial": "commercial_name",
@@ -88,7 +86,7 @@ def fetch_detail(url: str) -> dict:
 
 
 def enrich_brand(brand_name: str, pct_code: str) -> dict | None:
-    search_term = brand_name.split()[0]
+    search_term = brand_name.split(maxsplit=1)[0]
     results = search(search_term)
     candidates = ranked_candidates(brand_name, results)
     target_dose = extract_dose(brand_name)
@@ -106,16 +104,16 @@ def enrich_brand(brand_name: str, pct_code: str) -> dict | None:
 
 
 def save_record(record: dict) -> None:
-    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    record = {**record, "crawled_at": datetime.now(timezone.utc).isoformat()}
-    with OUTPUT_FILE.open("a", encoding="utf-8") as f:
+    MEDTN_FILE.parent.mkdir(parents=True, exist_ok=True)
+    record = {**record, "crawled_at": datetime.now(UTC).isoformat()}
+    with MEDTN_FILE.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 
 def already_done() -> set[str]:
-    if not OUTPUT_FILE.exists():
+    if not MEDTN_FILE.exists():
         return set()
-    with OUTPUT_FILE.open(encoding="utf-8") as f:
+    with MEDTN_FILE.open(encoding="utf-8") as f:
         return {json.loads(line)["pct_code"] for line in f if line.strip()}
 
 

@@ -1,0 +1,796 @@
+[
+ {
+  "id": "fr-substitute-0",
+  "lang": "fr",
+  "message": "Le Doliprane 1000 est en rupture, je peux prendre quoi à la place ?",
+  "history": [],
+  "expected": {
+   "intent": "substitute",
+   "medicine": "doliprane"
+  }
+ },
+ {
+  "id": "fr-substitute-1",
+  "lang": "fr",
+  "message": "augmentin introuvable dans toutes les pharmacies, un équivalent ?",
+  "history": [],
+  "expected": {
+   "intent": "substitute",
+   "medicine": "augmentin"
+  }
+ },
+ {
+  "id": "fr-substitute-2",
+  "lang": "fr",
+  "message": "il existe un générique du Plavix ?",
+  "history": [],
+  "expected": {
+   "intent": "substitute",
+   "medicine": "plavix"
+  }
+ },
+ {
+  "id": "fr-substitute-3",
+  "lang": "fr",
+  "message": "remplacer inexium 40",
+  "history": [],
+  "expected": {
+   "intent": "substitute",
+   "medicine": "inexium"
+  }
+ },
+ {
+  "id": "fr-substitute-4",
+  "lang": "fr",
+  "message": "glucofage 850 plus dispo, quoi prendre",
+  "history": [],
+  "expected": {
+   "intent": "substitute",
+   "medicine": "glucofage"
+  }
+ },
+ {
+  "id": "ar-substitute-5",
+  "lang": "ar",
+  "message": "دواء Aprovel مفقود، شنوة نجم نشري في بلاصتو؟",
+  "history": [],
+  "expected": {
+   "intent": "substitute",
+   "medicine": "aprovel"
+  }
+ },
+ {
+  "id": "ar-substitute-6",
+  "lang": "ar",
+  "message": "ما لقيتش Levothyrox في الصيدلية، فما بديل؟",
+  "history": [],
+  "expected": {
+   "intent": "substitute",
+   "medicine": "levothyrox"
+  }
+ },
+ {
+  "id": "darija-substitute-7",
+  "lang": "darija",
+  "message": "Kardegic mafamech fel pharmacie, chnowa nekhou fi blastou?",
+  "history": [],
+  "expected": {
+   "intent": "substitute",
+   "medicine": "kardegic"
+  }
+ },
+ {
+  "id": "fr-cheaper-8",
+  "lang": "fr",
+  "message": "zyrtek moins cher",
+  "history": [],
+  "expected": {
+   "intent": "cheaper",
+   "medicine": "zyrtek"
+  }
+ },
+ {
+  "id": "fr-cheaper-9",
+  "lang": "fr",
+  "message": "Y a-t-il moins cher que le Nexium 20 ?",
+  "history": [],
+  "expected": {
+   "intent": "cheaper",
+   "medicine": "nexium"
+  }
+ },
+ {
+  "id": "fr-cheaper-10",
+  "lang": "fr",
+  "message": "un équivalent de Lyrica 75 sous 20 dinars",
+  "history": [],
+  "expected": {
+   "intent": "cheaper",
+   "medicine": "lyrica",
+   "max_price": 20
+  }
+ },
+ {
+  "id": "fr-cheaper-11",
+  "lang": "fr",
+  "message": "Aerius c'est trop cher, une alternative moins chère ?",
+  "history": [],
+  "expected": {
+   "intent": "cheaper",
+   "medicine": "aerius"
+  }
+ },
+ {
+  "id": "ar-cheaper-12",
+  "lang": "ar",
+  "message": "نحب حاجة أرخص من Augmentin",
+  "history": [],
+  "expected": {
+   "intent": "cheaper",
+   "medicine": "augmentin"
+  }
+ },
+ {
+  "id": "darija-cheaper-13",
+  "lang": "darija",
+  "message": "Voltarene ghali barcha, famma ken arkhes?",
+  "history": [],
+  "expected": {
+   "intent": "cheaper",
+   "medicine": "voltarene"
+  }
+ },
+ {
+  "id": "fr-symptom-14",
+  "lang": "fr",
+  "message": "j'ai mal à la tête depuis ce matin, je prends quoi ?",
+  "history": [],
+  "expected": {
+   "intent": "symptom"
+  }
+ },
+ {
+  "id": "fr-symptom-15",
+  "lang": "fr",
+  "message": "quelque chose pour la toux sèche",
+  "history": [],
+  "expected": {
+   "intent": "symptom"
+  }
+ },
+ {
+  "id": "fr-symptom-16",
+  "lang": "fr",
+  "message": "mon fils de 4 ans a de la fièvre, un sirop ?",
+  "history": [],
+  "expected": {
+   "intent": "symptom",
+   "for_child": true
+  }
+ },
+ {
+  "id": "fr-symptom-17",
+  "lang": "fr",
+  "message": "j'ai la migraine, un médicament pas cher sous 10 dinars",
+  "history": [],
+  "expected": {
+   "intent": "symptom",
+   "max_price": 10
+  }
+ },
+ {
+  "id": "fr-symptom-18",
+  "lang": "fr",
+  "message": "brulures d'estomac apres les repas",
+  "history": [],
+  "expected": {
+   "intent": "symptom"
+  }
+ },
+ {
+  "id": "fr-symptom-19",
+  "lang": "fr",
+  "message": "j'ai pris du Doliprane pour ma douleur dentaire mais ça ne marche pas",
+  "history": [],
+  "expected": {
+   "intent": "symptom",
+   "tried": "doliprane"
+  }
+ },
+ {
+  "id": "fr-symptom-20",
+  "lang": "fr",
+  "message": "nez bouché et éternuements, allergie au pollen",
+  "history": [],
+  "expected": {
+   "intent": "symptom"
+  }
+ },
+ {
+  "id": "ar-symptom-21",
+  "lang": "ar",
+  "message": "عندي وجع في المعدة، شنوة ناخو؟",
+  "history": [],
+  "expected": {
+   "intent": "symptom"
+  }
+ },
+ {
+  "id": "ar-symptom-22",
+  "lang": "ar",
+  "message": "دواء للسعال عند الأطفال",
+  "history": [],
+  "expected": {
+   "intent": "symptom",
+   "for_child": true
+  }
+ },
+ {
+  "id": "darija-symptom-23",
+  "lang": "darija",
+  "message": "3andi diarrhée men emes, chnowa nechri?",
+  "history": [],
+  "expected": {
+   "intent": "symptom"
+  }
+ },
+ {
+  "id": "fr-product-24",
+  "lang": "fr",
+  "message": "un gel nettoyant pour peau acnéique, budget 45 dinars",
+  "history": [],
+  "expected": {
+   "intent": "product",
+   "max_price": 45
+  }
+ },
+ {
+  "id": "fr-product-25",
+  "lang": "fr",
+  "message": "quelle crème solaire pour peau sensible ?",
+  "history": [],
+  "expected": {
+   "intent": "product"
+  }
+ },
+ {
+  "id": "fr-product-26",
+  "lang": "fr",
+  "message": "un shampooing antipelliculaire pas cher",
+  "history": [],
+  "expected": {
+   "intent": "product"
+  }
+ },
+ {
+  "id": "fr-product-27",
+  "lang": "fr",
+  "message": "crème hydratante pour peau très sèche",
+  "history": [],
+  "expected": {
+   "intent": "product"
+  }
+ },
+ {
+  "id": "ar-product-28",
+  "lang": "ar",
+  "message": "نحب كريم واقي من الشمس للبشرة الدهنية",
+  "history": [],
+  "expected": {
+   "intent": "product"
+  }
+ },
+ {
+  "id": "fr-leaflet-29",
+  "lang": "fr",
+  "message": "Doliprane 1000 pendant la grossesse c'est possible ?",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "doliprane"
+  }
+ },
+ {
+  "id": "fr-leaflet-30",
+  "lang": "fr",
+  "message": "quels sont les effets secondaires du Xanax ?",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "xanax"
+  }
+ },
+ {
+  "id": "fr-leaflet-31",
+  "lang": "fr",
+  "message": "je peux boire de l'alcool avec l'Augmentin ?",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "augmentin"
+  }
+ },
+ {
+  "id": "fr-leaflet-32",
+  "lang": "fr",
+  "message": "combien de comprimés de Smecta par jour ?",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "smecta"
+  }
+ },
+ {
+  "id": "fr-leaflet-33",
+  "lang": "fr",
+  "message": "Glucophage et insuffisance rénale, contre-indiqué ?",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "glucophage"
+  }
+ },
+ {
+  "id": "fr-leaflet-34",
+  "lang": "fr",
+  "message": "posologie du Motilium chez l'adulte",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "motilium"
+  }
+ },
+ {
+  "id": "fr-leaflet-35",
+  "lang": "fr",
+  "message": "Lasilix interactions avec d'autres médicaments",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "lasilix"
+  }
+ },
+ {
+  "id": "ar-leaflet-36",
+  "lang": "ar",
+  "message": "هل يمكن أخذ Voltarene أثناء الرضاعة؟",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "voltarene"
+  }
+ },
+ {
+  "id": "ar-leaflet-37",
+  "lang": "ar",
+  "message": "شنية الآثار الجانبية متاع Lyrica؟",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "lyrica"
+  }
+ },
+ {
+  "id": "darija-leaflet-38",
+  "lang": "darija",
+  "message": "Gaviscon nejem nekhdhou m3a dwa okhor?",
+  "history": [],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "gaviscon"
+  }
+ },
+ {
+  "id": "fr-lookup-39",
+  "lang": "fr",
+  "message": "c koi le xanaks",
+  "history": [],
+  "expected": {
+   "intent": "lookup",
+   "medicine": "xanaks"
+  }
+ },
+ {
+  "id": "fr-lookup-40",
+  "lang": "fr",
+  "message": "à quoi sert le Duphaston ?",
+  "history": [],
+  "expected": {
+   "intent": "lookup",
+   "medicine": "duphaston"
+  }
+ },
+ {
+  "id": "fr-lookup-41",
+  "lang": "fr",
+  "message": "prix du Clamoxyl 1g",
+  "history": [],
+  "expected": {
+   "intent": "lookup",
+   "medicine": "clamoxyl"
+  }
+ },
+ {
+  "id": "fr-lookup-42",
+  "lang": "fr",
+  "message": "Maalox c'est quoi",
+  "history": [],
+  "expected": {
+   "intent": "lookup",
+   "medicine": "maalox"
+  }
+ },
+ {
+  "id": "fr-lookup-43",
+  "lang": "fr",
+  "message": "c'est remboursé par la CNAM le Plavix ?",
+  "history": [],
+  "expected": {
+   "intent": "lookup",
+   "medicine": "plavix"
+  }
+ },
+ {
+  "id": "ar-lookup-44",
+  "lang": "ar",
+  "message": "شنوة هو Kardegic و فاش يستعمل؟",
+  "history": [],
+  "expected": {
+   "intent": "lookup",
+   "medicine": "kardegic"
+  }
+ },
+ {
+  "id": "darija-lookup-45",
+  "lang": "darija",
+  "message": "Dafalgan 9addech soumou?",
+  "history": [],
+  "expected": {
+   "intent": "lookup",
+   "medicine": "dafalgan"
+  }
+ },
+ {
+  "id": "fr-range-46",
+  "lang": "fr",
+  "message": "quels Doliprane existent ?",
+  "history": [],
+  "expected": {
+   "intent": "range",
+   "medicine": "doliprane"
+  }
+ },
+ {
+  "id": "fr-range-47",
+  "lang": "fr",
+  "message": "différence entre les types de Smecta",
+  "history": [],
+  "expected": {
+   "intent": "range",
+   "medicine": "smecta"
+  }
+ },
+ {
+  "id": "fr-range-48",
+  "lang": "fr",
+  "message": "Augmentin existe en quels dosages ?",
+  "history": [],
+  "expected": {
+   "intent": "range",
+   "medicine": "augmentin"
+  }
+ },
+ {
+  "id": "ar-range-49",
+  "lang": "ar",
+  "message": "شنية الأنواع المتوفرة من Efferalgan؟",
+  "history": [],
+  "expected": {
+   "intent": "range",
+   "medicine": "efferalgan"
+  }
+ },
+ {
+  "id": "fr-compare-50",
+  "lang": "fr",
+  "message": "zyrtek ou aerius, lequel choisir ?",
+  "history": [],
+  "expected": {
+   "intent": "compare",
+   "medicine": "zyrtek",
+   "medicine2": "aerius"
+  }
+ },
+ {
+  "id": "fr-compare-51",
+  "lang": "fr",
+  "message": "différence entre Doliprane et Efferalgan",
+  "history": [],
+  "expected": {
+   "intent": "compare",
+   "medicine": "doliprane",
+   "medicine2": "efferalgan"
+  }
+ },
+ {
+  "id": "fr-compare-52",
+  "lang": "fr",
+  "message": "Nexium ou Inexium c'est pareil ?",
+  "history": [],
+  "expected": {
+   "intent": "compare",
+   "medicine": "nexium",
+   "medicine2": "inexium"
+  }
+ },
+ {
+  "id": "fr-compare-53",
+  "lang": "fr",
+  "message": "Clamoxyl vs Augmentin",
+  "history": [],
+  "expected": {
+   "intent": "compare",
+   "medicine": "clamoxyl",
+   "medicine2": "augmentin"
+  }
+ },
+ {
+  "id": "ar-compare-54",
+  "lang": "ar",
+  "message": "شنوة الفرق بين Maalox و Gaviscon؟",
+  "history": [],
+  "expected": {
+   "intent": "compare",
+   "medicine": "maalox",
+   "medicine2": "gaviscon"
+  }
+ },
+ {
+  "id": "fr-greeting-55",
+  "lang": "fr",
+  "message": "Bonjour",
+  "history": [],
+  "expected": {
+   "intent": "greeting"
+  }
+ },
+ {
+  "id": "darija-greeting-56",
+  "lang": "darija",
+  "message": "aslema, labes?",
+  "history": [],
+  "expected": {
+   "intent": "greeting"
+  }
+ },
+ {
+  "id": "ar-greeting-57",
+  "lang": "ar",
+  "message": "السلام عليكم",
+  "history": [],
+  "expected": {
+   "intent": "greeting"
+  }
+ },
+ {
+  "id": "fr-thanks-58",
+  "lang": "fr",
+  "message": "merci beaucoup, au revoir",
+  "history": [],
+  "expected": {
+   "intent": "thanks"
+  }
+ },
+ {
+  "id": "darija-thanks-59",
+  "lang": "darija",
+  "message": "yaatik saha",
+  "history": [],
+  "expected": {
+   "intent": "thanks"
+  }
+ },
+ {
+  "id": "ar-thanks-60",
+  "lang": "ar",
+  "message": "شكرا جزيلا",
+  "history": [],
+  "expected": {
+   "intent": "thanks"
+  }
+ },
+ {
+  "id": "fr-about-61",
+  "lang": "fr",
+  "message": "qui es-tu et que sais-tu faire ?",
+  "history": [],
+  "expected": {
+   "intent": "about"
+  }
+ },
+ {
+  "id": "fr-about-62",
+  "lang": "fr",
+  "message": "salut, tu es qui ?",
+  "history": [],
+  "expected": {
+   "intent": "about"
+  }
+ },
+ {
+  "id": "fr-other-63",
+  "lang": "fr",
+  "message": "quel temps fait-il à Tunis demain ?",
+  "history": [],
+  "expected": {
+   "intent": "other"
+  }
+ },
+ {
+  "id": "fr-other-64",
+  "lang": "fr",
+  "message": "donne-moi une recette de couscous",
+  "history": [],
+  "expected": {
+   "intent": "other"
+  }
+ },
+ {
+  "id": "darija-other-65",
+  "lang": "darija",
+  "message": "chkoun rbe7 match lbare7?",
+  "history": [],
+  "expected": {
+   "intent": "other"
+  }
+ },
+ {
+  "id": "fr-followup-0",
+  "lang": "fr",
+  "message": "et pour un enfant ?",
+  "history": [
+   {
+    "role": "user",
+    "content": "j'ai de la fièvre, un médicament ?"
+   },
+   {
+    "role": "assistant",
+    "content": "Paracétamol…",
+    "payload": {
+     "route": {
+      "intent": "symptom",
+      "medicine": null
+     }
+    }
+   }
+  ],
+  "expected": {
+   "intent": "symptom",
+   "for_child": true
+  }
+ },
+ {
+  "id": "fr-followup-1",
+  "lang": "fr",
+  "message": "moins cher ?",
+  "history": [
+   {
+    "role": "user",
+    "content": "le Zyrtec est en rupture"
+   },
+   {
+    "role": "assistant",
+    "content": "…",
+    "payload": {
+     "route": {
+      "intent": "substitute",
+      "medicine": "Zyrtec"
+     }
+    }
+   }
+  ],
+  "expected": {
+   "intent": "cheaper",
+   "medicine": "zyrtec"
+  }
+ },
+ {
+  "id": "fr-followup-2",
+  "lang": "fr",
+  "message": "des effets secondaires ?",
+  "history": [
+   {
+    "role": "user",
+    "content": "c'est quoi le Lyrica ?"
+   },
+   {
+    "role": "assistant",
+    "content": "…",
+    "payload": {
+     "route": {
+      "intent": "lookup",
+      "medicine": "Lyrica"
+     }
+    }
+   }
+  ],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "lyrica"
+  }
+ },
+ {
+  "id": "fr-followup-3",
+  "lang": "fr",
+  "message": "et pendant la grossesse ?",
+  "history": [
+   {
+    "role": "user",
+    "content": "posologie du Smecta"
+   },
+   {
+    "role": "assistant",
+    "content": "…",
+    "payload": {
+     "route": {
+      "intent": "leaflet",
+      "medicine": "Smecta"
+     }
+    }
+   }
+  ],
+  "expected": {
+   "intent": "leaflet",
+   "medicine": "smecta"
+  }
+ },
+ {
+  "id": "fr-followup-4",
+  "lang": "fr",
+  "message": "il n'a pas marché",
+  "history": [
+   {
+    "role": "user",
+    "content": "j'ai mal à la gorge"
+   },
+   {
+    "role": "assistant",
+    "content": "Vous pouvez essayer…",
+    "payload": {
+     "route": {
+      "intent": "symptom",
+      "medicine": null
+     }
+    }
+   }
+  ],
+  "expected": {
+   "intent": "symptom"
+  }
+ },
+ {
+  "id": "fr-followup-5",
+  "lang": "fr",
+  "message": "et le prix ?",
+  "history": [
+   {
+    "role": "user",
+    "content": "à quoi sert le Duphaston"
+   },
+   {
+    "role": "assistant",
+    "content": "…",
+    "payload": {
+     "route": {
+      "intent": "lookup",
+      "medicine": "Duphaston"
+     }
+    }
+   }
+  ],
+  "expected": {
+   "intent": "lookup",
+   "medicine": "duphaston"
+  }
+ }
+]

@@ -4,11 +4,12 @@ import re
 
 import pandas as pd
 
-from badil.crawl.dawi import CANDIDATES_FILE, CATALOG_FILE, CNAM_FILE, plausible
+from badil.crawl.dawi import CANDIDATES_FILE, CATALOG_FILE, plausible
 from badil.jsonl import read_jsonl
-from badil.paths import DATA_PROCESSED
+from badil.paths import CNAM_FILE, DATA_PROCESSED
 from badil.scorer.apply import route_of
-from badil.scorer.features import form_profile, normalize, pack_quantity, parse_doses, strength_numbers
+from badil.scorer.features import form_profile, pack_quantity, parse_doses, strength_numbers
+from badil.text import normalize
 
 MATCHES_FILE = DATA_PROCESSED / "dawi_matches.jsonl"
 VARIANT_FLAGS = ("modified_release", "gastro_resistant", "orodispersible", "effervescent", "dispersible")
@@ -104,9 +105,7 @@ def evaluate(medicine: dict, item: dict) -> dict:
     }
     gap = price_gap(medicine["public_price"], item.get("price"))
     price_close = gap is not None and gap <= math.log(1 + PRICE_TOLERANCE)
-    if "conflict" in (checks["ingredient"], checks["dose"], checks["route"], checks["variant"], checks["presentation"]):
-        status = None
-    elif checks["dose"] == "unknown" and not price_close:
+    if "conflict" in (checks["ingredient"], checks["dose"], checks["route"], checks["variant"], checks["presentation"]) or (checks["dose"] == "unknown" and not price_close):
         status = None
     elif checks["pack"] == "match" or (checks["pack"] == "unknown" and price_close):
         status = "verified"

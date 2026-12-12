@@ -4,23 +4,25 @@ from collections import defaultdict
 
 import pandas as pd
 
+from badil.crawl.bdpm import medicine_leaflet_key
+from badil.crawl.dawi import latest_stock
 from badil.crawl.dose import extract_dose
 from badil.jsonl import read_jsonl
 from badil.labels import dose_in, dose_key, form_of, tidy_dose
-from badil.paths import DATA_PROCESSED, DATA_RAW
-from badil.crawl.bdpm import medicine_leaflet_key
-from badil.crawl.dawi import latest_stock
 from badil.linking.dawi_match import MATCHES_FILE as DAWI_MATCHES_FILE
+from badil.paths import CNAM_FILE, LEAFLETS_FILE, MEDICINES_FILE, MEDTN_FILE, SUBSTITUTES_FILE
 from badil.safety.rules import allows_direct_swap, safety_flags
 from badil.scorer.apply import route_of, score_pairs
-from badil.scorer.features import (DOSE_TOLERANCE, STRENGTH_RE, clean_numbers, form_profile, pack_quantity,
-                                   parse_doses, strength_numbers)
-
-CNAM_FILE = DATA_PROCESSED / "medicines_cnam.csv"
-MEDTN_FILE = DATA_RAW / "medtn" / "enrichment.jsonl"
-BDPM_FILE = DATA_RAW / "bdpm" / "leaflets.jsonl"
-MEDICINES_FILE = DATA_PROCESSED / "medicines.jsonl"
-SUBSTITUTES_FILE = DATA_PROCESSED / "substitutes.jsonl"
+from badil.scorer.features import (
+    DOSE_TOLERANCE,
+    STRENGTH_RE,
+    clean_numbers,
+    form_profile,
+    pack_quantity,
+    parse_doses,
+    same_strength,
+    strength_numbers,
+)
 
 TIER_GREEN = "green"
 TIER_YELLOW = "yellow"
@@ -31,7 +33,7 @@ STRENGTH_UNITS = {"gr": "g", "mcg": "ug", "microgramme": "ug", "microgrammes": "
 ORAL_FLUIDS = {"oral_liquid", "oral_powder"}
 
 
-def load_jsonl(path) -> dict[str, dict]:
+def by_pct_code(path) -> dict[str, dict]:
     return {record["pct_code"]: record for record in read_jsonl(path)}
 
 
@@ -46,7 +48,7 @@ def to_float(value) -> float | None:
 
 def load_leaflets() -> tuple[dict[str, dict], dict[tuple, list[dict]]]:
     by_key, by_group = {}, defaultdict(list)
-    for record in read_jsonl(BDPM_FILE):
+    for record in read_jsonl(LEAFLETS_FILE):
         by_key[record["key"]] = record
         by_group[(record["active_ingredient"], record.get("route"))].append(record)
     return by_key, by_group
@@ -132,8 +134,8 @@ def link_leaflet(medicine: dict, by_key: dict[str, dict], by_group: dict[tuple, 
 
 def build_medicines() -> list[dict]:
     cnam = pd.read_csv(CNAM_FILE, dtype={"pct_code": str})
-    medtn = load_jsonl(MEDTN_FILE)
-    dawi_matches = load_jsonl(DAWI_MATCHES_FILE)
+    medtn = by_pct_code(MEDTN_FILE)
+    dawi_matches = by_pct_code(DAWI_MATCHES_FILE)
     stock = latest_stock()
     leaflets_by_key, leaflets_by_group = load_leaflets()
 
@@ -246,10 +248,11 @@ def assign_equivalence(medicines: list[dict], collected: dict[str, list[dict]]) 
     by_code = {m["pct_code"]: m for m in medicines}
     slots = [(source, c) for source, candidates in collected.items() for c in candidates if c["tier"] is None]
     results = score_pairs(by_code, [(source, c["pct_code"]) for source, c in slots])
-    for (_, candidate), (score, decision) in zip(slots, results):
+    for (source, candidate), (score, decision) in zip(slots, results):
         candidate["score"] = score
         candidate["equivalence"] = decision
-        direct = decision == "equivalent" and allows_direct_swap(candidate["safety_flags"])
+        direct = (decision == "equivalent" and allows_direct_swap(candidate["safety_flags"])
+                  and same_strength(by_code[source]["brand_name"], candidate["brand_name"]))
         candidate["tier"] = TIER_GREEN if direct else TIER_YELLOW
 
 

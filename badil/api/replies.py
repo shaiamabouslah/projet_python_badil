@@ -144,6 +144,39 @@ def price_text(value: float) -> str:
     return f"{value:g} DT"
 
 
+def plural(words: str) -> str:
+    return " ".join(w if w.endswith(("s", "x")) or w in ("de", "pour", "à") else w + "s" for w in words.split())
+
+
+def product_reply(result: dict) -> str:
+    kind, budget = result["product"].lower(), result.get("max_price")
+    need = (result.get("condition") or "").split(",")[0].strip().lower()
+    suffix = f" pour {need}" if need else ""
+    under = f" à moins de {price_text(budget)}" if budget else ""
+    if result["status"] == "found":
+        count = len(result["products"])
+        out = count - sum(1 for p in result["products"] if p.get("in_stock"))
+        name = plural(kind) if count > 1 else kind
+        text = (f"Voici {count} {name}{suffix}{under}, vendus sur tunisiepara.com : touchez un produit pour voir sa "
+                "page et l'acheter. Je ne peux pas juger de leur efficacité ; je mets en premier ceux qui sont faits "
+                f"pour ce problème, puis les moins chers.")
+        if out == count:
+            text += " Attention : tous étaient en rupture au dernier relevé."
+        elif out:
+            text += f" {out} {'était' if out == 1 else 'étaient'} en rupture au dernier relevé."
+        if result.get("total", 0) > count:
+            text += f" Il y en a {result['total']} dans ce budget ; je vous montre les plus adaptés."
+    elif result["status"] == "over_budget":
+        cheapest = result.get("cheapest")
+        text = f"Je n'ai trouvé aucun {kind}{suffix}{under}."
+        if cheapest:
+            text += f" Le moins cher que je connais est {cheapest['name']}, à {price_text(cheapest['price_dt'])}."
+    else:
+        text = f"Je n'ai pas trouvé de {kind}{suffix} sur tunisiepara.com."
+    return text + (" Si le problème est important ou dure, un dermatologue ou votre pharmacien pourra vous proposer "
+                   "un traitement.")
+
+
 def symptom_reply(result: dict, mention_tried: bool = True) -> str:
     topic, budget = topic_of(result), result.get("max_price")
     tried = ""
@@ -164,12 +197,7 @@ def symptom_reply(result: dict, mention_tried: bool = True) -> str:
                 f"votre pharmacien peut souvent vous conseiller un produit sans ordonnance.{para}")
     count = len(result["medicines"])
     under = f" à moins de {price_text(budget)}" if budget else ""
-    opening = random.choice([
-        f"En cas de {topic}, voici {count} médicament{'s' if count > 1 else ''} remboursé{'s' if count > 1 else ''}"
-        f"{under}.",
-        f"J'ai trouvé {count} médicament{'s' if count > 1 else ''} remboursé{'s' if count > 1 else ''}{under} indiqué"
-        f"{'s' if count > 1 else ''} en cas de {topic}.",
-    ])
+    opening = f"En cas de {topic}, voici {count} médicament{'s' if count > 1 else ''} remboursé{'s' if count > 1 else ''}{under}."
     child = (" Pour un enfant, j'ai mis en premier les formes adaptées (sirop, sachet, suppositoire) ; la dose dépend "
              "de son âge et de son poids.") if result.get("for_child") else ""
     return (f"{tried}{opening}{child} Sous chaque nom, j'indique ce que dit sa fiche officielle. Certains demandent "

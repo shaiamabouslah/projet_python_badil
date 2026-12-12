@@ -1,36 +1,34 @@
-import json
 import os
 import re
 import sys
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import pandas as pd
 
 from badil.crawl.awake import keep_awake
 from badil.crawl.http import get
 from badil.jsonl import append_jsonl, read_jsonl
-from badil.paths import DATA_PROCESSED, DATA_RAW
-from badil.scorer.features import normalize, strength_numbers
+from badil.paths import CNAM_FILE, DATA_RAW
+from badil.scorer.features import strength_numbers
+from badil.text import normalize
 
 API_URL = "https://www.dawi.tn/json/medicament/"
 DAWI_DIR = DATA_RAW / "dawi"
 CANDIDATES_FILE = DAWI_DIR / "candidates.jsonl"
 CATALOG_FILE = DAWI_DIR / "catalog.jsonl"
 SNAPSHOT_DIR = DAWI_DIR / "snapshots"
-CNAM_FILE = DATA_PROCESSED / "medicines_cnam.csv"
 COMPLETE_SHARE = 0.95
 WORKERS = 3
 WORD_RE = re.compile(r"[a-z0-9][a-z0-9\-]*")
 FORM_WORDS = set(
-    "comp cp cps gel gelule gelules caps capsule sol solution susp sirop inj amp creme pde pommade collyre gttes "
-    "gouttes pdre poudre ad enf nour fl bt lp lm retard sec pell orodisp eff efferv suppo spray lotion".split()
+    ["comp", "cp", "cps", "gel", "gelule", "gelules", "caps", "capsule", "sol", "solution", "susp", "sirop", "inj", "amp", "creme", "pde", "pommade", "collyre", "gttes", "gouttes", "pdre", "poudre", "ad", "enf", "nour", "fl", "bt", "lp", "lm", "retard", "sec", "pell", "orodisp", "eff", "efferv", "suppo", "spray", "lotion"]
 )
 
 
 def now() -> str:
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def search(term: str) -> list[dict]:
@@ -116,7 +114,7 @@ def fetch_catalog() -> None:
         brand_name = cnam.loc[record["pct_code"], "brand_name"]
         wanted += [c["id"] for c in record["candidates"] if plausible(brand_name, c["designation"])]
     todo = [i for i in dict.fromkeys(wanted) if i not in known]
-    snapshot = SNAPSHOT_DIR / f"{datetime.now(timezone.utc):%Y-%m-%d}.partial.jsonl"
+    snapshot = SNAPSHOT_DIR / f"{datetime.now(UTC):%Y-%m-%d}.partial.jsonl"
     with ThreadPoolExecutor(max_workers=WORKERS) as pool:
         futures = {pool.submit(fetch_detail, dawi_id): dawi_id for dawi_id in todo}
         for position, future in enumerate(as_completed(futures), start=1):
@@ -136,7 +134,7 @@ def fetch_catalog() -> None:
 
 
 def refresh_snapshot(dawi_ids: list[str]) -> bool:
-    day = f"{datetime.now(timezone.utc):%Y-%m-%d}"
+    day = f"{datetime.now(UTC):%Y-%m-%d}"
     partial = SNAPSHOT_DIR / f"{day}.partial.jsonl"
     done = {r["dawi_id"] for r in read_jsonl(partial)}
     todo = [i for i in dawi_ids if i not in done]

@@ -8,11 +8,8 @@ from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
 from badil.jsonl import read_jsonl
-from badil.paths import DATA_PROCESSED, DATA_RAW
+from badil.paths import LEAFLETS_FILE, MEDICINES_FILE, SUBSTITUTES_FILE
 
-MEDICINES_FILE = DATA_PROCESSED / "medicines.jsonl"
-SUBSTITUTES_FILE = DATA_PROCESSED / "substitutes.jsonl"
-LEAFLETS_FILE = DATA_RAW / "bdpm" / "leaflets.jsonl"
 BATCH_SIZE = 500
 LEAFLET_BATCH_SIZE = 20
 
@@ -31,7 +28,6 @@ LEAFLET_PROPERTIES = [
 ]
 
 
-load_jsonl = read_jsonl
 
 
 def batched(records: list, size: int):
@@ -116,9 +112,9 @@ def load_edges(session, substitutes: list[dict]) -> None:
 
 
 def run() -> None:
-    medicines = load_jsonl(MEDICINES_FILE)
-    substitutes = load_jsonl(SUBSTITUTES_FILE)
-    leaflets = load_jsonl(LEAFLETS_FILE)
+    medicines = read_jsonl(MEDICINES_FILE)
+    substitutes = read_jsonl(SUBSTITUTES_FILE)
+    leaflets = read_jsonl(LEAFLETS_FILE)
     driver = connect()
     with driver.session() as session:
         create_constraint(session)

@@ -5,12 +5,12 @@ from collections import defaultdict
 
 from badil.embedding.chunks import build_name_records
 from badil.evaluation.retrieval import DOSE_RE, EVAL_DIR, load_medicines, make_typo, name_cases
-from badil.paths import ROOT
+from badil.llm import ask
+from badil.paths import DATA
 from badil.retrieval.names import WORD_RE, brand_word
-from badil.scorer.features import normalize
-from badil.tribunal.llm import ask
+from badil.text import normalize
 
-OUT_DIR = ROOT / "data" / "finetune"
+OUT_DIR = DATA / "finetune"
 SPELLINGS_FILE = OUT_DIR / "arabic_spellings.json"
 SEED = 13
 HELD_OUT_SHARE = 0.15

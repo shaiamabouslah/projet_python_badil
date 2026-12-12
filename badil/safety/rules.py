@@ -2,11 +2,11 @@ import json
 import re
 from functools import lru_cache
 
-from badil.paths import ROOT
-from badil.scorer.features import normalize
+from badil.paths import DATA
 from badil.scorer.french import load_groups, read_rows
+from badil.text import normalize
 
-RULES_FILE = ROOT / "data" / "reference" / "substitution_rules.json"
+RULES_FILE = DATA / "reference" / "substitution_rules.json"
 STEM_LENGTH = 6
 WORD_RE = re.compile(r"[a-z]{5,}")
 PART_SPLIT_RE = re.compile(r"\s*[+/]\s*")

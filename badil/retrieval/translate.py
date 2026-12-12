@@ -1,7 +1,7 @@
 import re
 from functools import lru_cache
 
-from badil.tribunal.llm import ask
+from badil.llm import ask
 
 ARABIC_RE = re.compile(r"[؀-ۿ]")
 TRANSLATION_MODEL = "openai/gpt-oss-120b"

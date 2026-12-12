@@ -1,6 +1,6 @@
 import re
 
-from badil.tribunal.llm import get_client
+from badil.llm import get_client
 
 MODEL = "whisper-large-v3-turbo"
 MAX_BYTES = 10 * 1024 * 1024

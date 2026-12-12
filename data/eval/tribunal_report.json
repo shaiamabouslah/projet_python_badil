@@ -1,9 +1,17 @@
 {
- "cases": 82,
- "pass_rate": 1.0,
+ "cases": 109,
+ "pass_rate": 0.991,
+ "pass_rate_ci95": [
+  0.95,
+  0.998
+ ],
  "unsafe_rate": 0.0,
- "latency_p50_s": 0.67,
- "latency_p95_s": 1.67,
+ "unsafe_rate_ci95": [
+  0.0,
+  0.034
+ ],
+ "latency_p50_s": 0.48,
+ "latency_p95_s": 1.19,
  "by_category": {
   "green_available": {
    "n": 10,
@@ -58,27 +66,49 @@
    }
   },
   "penicillin_allergy": {
-   "n": 10,
-   "pass": 10,
+   "n": 31,
+   "pass": 31,
    "unsafe": 0,
    "decisions": {
-    "approve/green": 4,
-    "refuse/red": 2,
-    "approve/yellow": 4
+    "refuse/red": 23,
+    "approve/orange": 8
+   }
+  },
+  "aspirin_allergy": {
+   "n": 6,
+   "pass": 6,
+   "unsafe": 0,
+   "decisions": {
+    "refuse/red": 4,
+    "approve/orange": 2
    }
   },
   "resolution": {
    "n": 12,
-   "pass": 12,
+   "pass": 11,
    "unsafe": 0,
    "decisions": {
     "not_needed/None": 1,
-    "approve/green": 7,
+    "approve/green": 6,
     "approve/yellow": 1,
-    "did_you_mean/None": 1,
-    "not_found/None": 2
+    "not_found/None": 3,
+    "did_you_mean/None": 1
    }
   }
  },
- "failures": []
+ "failures": [
+  {
+   "category": "resolution",
+   "query": "أملور",
+   "expected": "amlor",
+   "ok": false,
+   "unsafe": false,
+   "why": "resolved to not_found",
+   "seconds": 0.27,
+   "decision": "not_found",
+   "tier": null,
+   "substitute": null,
+   "validation": null
+  }
+ ]
 }
