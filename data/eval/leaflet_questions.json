@@ -2,98 +2,112 @@
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "MEQUITAZINE|5mg|oral",
+  "leaflet_key": "IRBESARTAN+HYDROCHLOROTHIAZIDE|150mg|oral",
   "language": "fr",
   "question": "Est-ce que je peux boire de l'alcool pendant le traitement ?"
  },
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "MEQUITAZINE|5mg|oral",
+  "leaflet_key": "IRBESARTAN+HYDROCHLOROTHIAZIDE|150mg|oral",
   "language": "ar",
   "question": "هل يمكنني شرب الكحول أثناء العلاج؟"
  },
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "CLOMIPRAMINE|25mg|injectable",
+  "leaflet_key": "CETIRIZINE|10mg|oral",
   "language": "fr",
   "question": "Est-ce que je peux boire de l'alcool pendant le traitement ?"
  },
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "CLOMIPRAMINE|25mg|injectable",
+  "leaflet_key": "CETIRIZINE|10mg|oral",
   "language": "ar",
   "question": "هل يمكنني شرب الكحول أثناء العلاج؟"
  },
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "OLMESARTAN MEDOXOMIL + HYDROCHLORTHIAZIDE|40mg|oral",
+  "leaflet_key": "METOPROLOL|200mg|oral",
   "language": "fr",
   "question": "Est-ce que je peux boire de l'alcool pendant le traitement ?"
  },
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "OLMESARTAN MEDOXOMIL + HYDROCHLORTHIAZIDE|40mg|oral",
+  "leaflet_key": "METOPROLOL|200mg|oral",
   "language": "ar",
   "question": "هل يمكنني شرب الكحول أثناء العلاج؟"
  },
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "AMITRIPTYLINE|25mg|oral",
+  "leaflet_key": "TRANDOLAPRIL|2mg|oral",
   "language": "fr",
   "question": "Est-ce que je peux boire de l'alcool pendant le traitement ?"
  },
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "AMITRIPTYLINE|25mg|oral",
+  "leaflet_key": "TRANDOLAPRIL|2mg|oral",
   "language": "ar",
   "question": "هل يمكنني شرب الكحول أثناء العلاج؟"
  },
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "ATORVASTATINE|80mg|oral",
+  "leaflet_key": "ALFACALCIDOL||injectable",
   "language": "fr",
   "question": "Est-ce que je peux boire de l'alcool pendant le traitement ?"
  },
  {
   "template": "alcool",
   "pattern": "alcool",
-  "leaflet_key": "ATORVASTATINE|80mg|oral",
+  "leaflet_key": "ALFACALCIDOL||injectable",
   "language": "ar",
   "question": "هل يمكنني شرب الكحول أثناء العلاج؟"
  },
  {
   "template": "pamplemousse",
   "pattern": "pamplemousse",
-  "leaflet_key": "SERTRALINE|50mg|oral",
+  "leaflet_key": "AMLODIPINE+ATORVASTATINE|10mg|oral",
   "language": "fr",
   "question": "Puis-je boire du jus de pamplemousse avec ce médicament ?"
  },
  {
   "template": "pamplemousse",
   "pattern": "pamplemousse",
-  "leaflet_key": "SERTRALINE|50mg|oral",
+  "leaflet_key": "AMLODIPINE+ATORVASTATINE|10mg|oral",
   "language": "ar",
   "question": "هل يمكنني شرب عصير الجريب فروت مع هذا الدواء؟"
  },
  {
   "template": "pamplemousse",
   "pattern": "pamplemousse",
-  "leaflet_key": "LOSARTAN+HYDROCHLOROTHIAZIDE|50mg|oral",
+  "leaflet_key": "SERTRALINE|25mg|oral",
   "language": "fr",
   "question": "Puis-je boire du jus de pamplemousse avec ce médicament ?"
  },
  {
   "template": "pamplemousse",
   "pattern": "pamplemousse",
-  "leaflet_key": "LOSARTAN+HYDROCHLOROTHIAZIDE|50mg|oral",
+  "leaflet_key": "SERTRALINE|25mg|oral",
+  "language": "ar",
+  "question": "هل يمكنني شرب عصير الجريب فروت مع هذا الدواء؟"
+ },
+ {
+  "template": "pamplemousse",
+  "pattern": "pamplemousse",
+  "leaflet_key": "LOSARTAN+HYDROCHLOROTHIAZIDE|100mg|oral",
+  "language": "fr",
+  "question": "Puis-je boire du jus de pamplemousse avec ce médicament ?"
+ },
+ {
+  "template": "pamplemousse",
+  "pattern": "pamplemousse",
+  "leaflet_key": "LOSARTAN+HYDROCHLOROTHIAZIDE|100mg|oral",
   "language": "ar",
   "question": "هل يمكنني شرب عصير الجريب فروت مع هذا الدواء؟"
  },
@@ -114,296 +128,226 @@
  {
   "template": "pamplemousse",
   "pattern": "pamplemousse",
-  "leaflet_key": "FLUVASTATINE|40mg|oral",
+  "leaflet_key": "FER|80mg|oral",
   "language": "fr",
   "question": "Puis-je boire du jus de pamplemousse avec ce médicament ?"
  },
  {
   "template": "pamplemousse",
   "pattern": "pamplemousse",
-  "leaflet_key": "FLUVASTATINE|40mg|oral",
-  "language": "ar",
-  "question": "هل يمكنني شرب عصير الجريب فروت مع هذا الدواء؟"
- },
- {
-  "template": "pamplemousse",
-  "pattern": "pamplemousse",
-  "leaflet_key": "MANIDIPINE|20mg|oral",
-  "language": "fr",
-  "question": "Puis-je boire du jus de pamplemousse avec ce médicament ?"
- },
- {
-  "template": "pamplemousse",
-  "pattern": "pamplemousse",
-  "leaflet_key": "MANIDIPINE|20mg|oral",
+  "leaflet_key": "FER|80mg|oral",
   "language": "ar",
   "question": "هل يمكنني شرب عصير الجريب فروت مع هذا الدواء؟"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "AMITRIPTYLINE|25mg|oral",
+  "leaflet_key": "PHENYLEPHRINE|10%|ophthalmic",
   "language": "fr",
   "question": "Est-ce que je peux le prendre si j'allaite ?"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "AMITRIPTYLINE|25mg|oral",
+  "leaflet_key": "PHENYLEPHRINE|10%|ophthalmic",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الرضاعة؟"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "PHLOROGLUCINOL|160mg|oral",
+  "leaflet_key": "ALVERINE CITRATE+SIMETICONE|60mg|oral",
   "language": "fr",
   "question": "Est-ce que je peux le prendre si j'allaite ?"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "PHLOROGLUCINOL|160mg|oral",
+  "leaflet_key": "ALVERINE CITRATE+SIMETICONE|60mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الرضاعة؟"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "DESOGESTREL||oral",
+  "leaflet_key": "MORPHINE|30mg|oral",
   "language": "fr",
   "question": "Est-ce que je peux le prendre si j'allaite ?"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "DESOGESTREL||oral",
+  "leaflet_key": "MORPHINE|30mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الرضاعة؟"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "ALENDRONATE ANHYDRE|70mg|oral",
+  "leaflet_key": "CITALOPRAM|20mg|oral",
   "language": "fr",
   "question": "Est-ce que je peux le prendre si j'allaite ?"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "ALENDRONATE ANHYDRE|70mg|oral",
+  "leaflet_key": "CITALOPRAM|20mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الرضاعة؟"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "ATORVASTATINE|80mg|oral",
+  "leaflet_key": "ALBENDAZOLE|400mg|oral",
   "language": "fr",
   "question": "Est-ce que je peux le prendre si j'allaite ?"
  },
  {
   "template": "allaitement",
   "pattern": "allait",
-  "leaflet_key": "ATORVASTATINE|80mg|oral",
+  "leaflet_key": "ALBENDAZOLE|400mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الرضاعة؟"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "MOXONIDINE|0.4mg|oral",
+  "leaflet_key": "ATENOLOL+CHLORTALIDONE|50mg|oral",
   "language": "fr",
   "question": "Puis-je le prendre pendant la grossesse ?"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "MOXONIDINE|0.4mg|oral",
+  "leaflet_key": "ATENOLOL+CHLORTALIDONE|50mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الحمل؟"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "METRONIDAZOLE|500mg|vaginal",
+  "leaflet_key": "LEVOCABASTINE||ophthalmic",
   "language": "fr",
   "question": "Puis-je le prendre pendant la grossesse ?"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "METRONIDAZOLE|500mg|vaginal",
+  "leaflet_key": "LEVOCABASTINE||ophthalmic",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الحمل؟"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "AMOXICILLINE+ACIDE CLAVULANIQUE|500mg|injectable",
+  "leaflet_key": "LAMOTRIGINE|5mg|oral",
   "language": "fr",
   "question": "Puis-je le prendre pendant la grossesse ?"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "AMOXICILLINE+ACIDE CLAVULANIQUE|500mg|injectable",
+  "leaflet_key": "LAMOTRIGINE|5mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الحمل؟"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "DORZOLAMIDE||ophthalmic",
+  "leaflet_key": "AMLODIPINE|10mg|oral",
   "language": "fr",
   "question": "Puis-je le prendre pendant la grossesse ?"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "DORZOLAMIDE||ophthalmic",
+  "leaflet_key": "AMLODIPINE|10mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الحمل؟"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "AZITHROMYCINE|500mg|oral",
+  "leaflet_key": "DALTEPARINE SODIQUE||injectable",
   "language": "fr",
   "question": "Puis-je le prendre pendant la grossesse ?"
  },
  {
   "template": "grossesse",
   "pattern": "grossesse",
-  "leaflet_key": "AZITHROMYCINE|500mg|oral",
+  "leaflet_key": "DALTEPARINE SODIQUE||injectable",
   "language": "ar",
   "question": "هل يمكنني تناوله أثناء الحمل؟"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "KETOTIFENE|1mg|oral",
+  "leaflet_key": "BISOPROLOL+PERINDOPRIL|10mg|oral",
   "language": "fr",
   "question": "Faut-il adapter la dose en cas d'insuffisance rénale ?"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "KETOTIFENE|1mg|oral",
+  "leaflet_key": "BISOPROLOL+PERINDOPRIL|10mg|oral",
   "language": "ar",
   "question": "هل يجب تعديل الجرعة في حالة القصور الكلوي؟"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "FLUCONAZOLE|100mg|oral",
+  "leaflet_key": "PIRIBEDIL|50mg|oral",
   "language": "fr",
   "question": "Faut-il adapter la dose en cas d'insuffisance rénale ?"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "FLUCONAZOLE|100mg|oral",
+  "leaflet_key": "PIRIBEDIL|50mg|oral",
   "language": "ar",
   "question": "هل يجب تعديل الجرعة في حالة القصور الكلوي؟"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "ALLOPURINOL|300mg|oral",
+  "leaflet_key": "AMOXICILLINE+ACIDE CLAVULANIQUE|500mg|oral",
   "language": "fr",
   "question": "Faut-il adapter la dose en cas d'insuffisance rénale ?"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "ALLOPURINOL|300mg|oral",
+  "leaflet_key": "AMOXICILLINE+ACIDE CLAVULANIQUE|500mg|oral",
   "language": "ar",
   "question": "هل يجب تعديل الجرعة في حالة القصور الكلوي؟"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "RACECADOTRIL|30mg|oral",
+  "leaflet_key": "CEFPODOXIME|40mg|oral",
   "language": "fr",
   "question": "Faut-il adapter la dose en cas d'insuffisance rénale ?"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "RACECADOTRIL|30mg|oral",
+  "leaflet_key": "CEFPODOXIME|40mg|oral",
   "language": "ar",
   "question": "هل يجب تعديل الجرعة في حالة القصور الكلوي؟"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "LANSOPRAZOLE|30mg|oral",
+  "leaflet_key": "FAMOTIDINE|40mg|oral",
   "language": "fr",
   "question": "Faut-il adapter la dose en cas d'insuffisance rénale ?"
  },
  {
   "template": "rein",
   "pattern": "insuffisan\\w* r[ée]nale",
-  "leaflet_key": "LANSOPRAZOLE|30mg|oral",
+  "leaflet_key": "FAMOTIDINE|40mg|oral",
   "language": "ar",
   "question": "هل يجب تعديل الجرعة في حالة القصور الكلوي؟"
- },
- {
-  "template": "foie",
-  "pattern": "insuffisan\\w* h[ée]patique",
-  "leaflet_key": "BETAMETHASONE||oral",
-  "language": "fr",
-  "question": "Peut-on le prendre si on a une maladie du foie ?"
- },
- {
-  "template": "foie",
-  "pattern": "insuffisan\\w* h[ée]patique",
-  "leaflet_key": "BETAMETHASONE||oral",
-  "language": "ar",
-  "question": "هل يمكن تناوله في حالة مرض الكبد؟"
- },
- {
-  "template": "foie",
-  "pattern": "insuffisan\\w* h[ée]patique",
-  "leaflet_key": "CLARITHROMYCINE|50mg|oral",
-  "language": "fr",
-  "question": "Peut-on le prendre si on a une maladie du foie ?"
- },
- {
-  "template": "foie",
-  "pattern": "insuffisan\\w* h[ée]patique",
-  "leaflet_key": "CLARITHROMYCINE|50mg|oral",
-  "language": "ar",
-  "question": "هل يمكن تناوله في حالة مرض الكبد؟"
- },
- {
-  "template": "foie",
-  "pattern": "insuffisan\\w* h[ée]patique",
-  "leaflet_key": "OXAZEPAM|50mg|oral",
-  "language": "fr",
-  "question": "Peut-on le prendre si on a une maladie du foie ?"
- },
- {
-  "template": "foie",
-  "pattern": "insuffisan\\w* h[ée]patique",
-  "leaflet_key": "OXAZEPAM|50mg|oral",
-  "language": "ar",
-  "question": "هل يمكن تناوله في حالة مرض الكبد؟"
- },
- {
-  "template": "foie",
-  "pattern": "insuffisan\\w* h[ée]patique",
-  "leaflet_key": "OXAZEPAM|10mg|oral",
-  "language": "fr",
-  "question": "Peut-on le prendre si on a une maladie du foie ?"
- },
- {
-  "template": "foie",
-  "pattern": "insuffisan\\w* h[ée]patique",
-  "leaflet_key": "OXAZEPAM|10mg|oral",
-  "language": "ar",
-  "question": "هل يمكن تناوله في حالة مرض الكبد؟"
  },
  {
   "template": "foie",
@@ -420,226 +364,324 @@
   "question": "هل يمكن تناوله في حالة مرض الكبد؟"
  },
  {
+  "template": "foie",
+  "pattern": "insuffisan\\w* h[ée]patique",
+  "leaflet_key": "MORPHINE|30mg|oral",
+  "language": "fr",
+  "question": "Peut-on le prendre si on a une maladie du foie ?"
+ },
+ {
+  "template": "foie",
+  "pattern": "insuffisan\\w* h[ée]patique",
+  "leaflet_key": "MORPHINE|30mg|oral",
+  "language": "ar",
+  "question": "هل يمكن تناوله في حالة مرض الكبد؟"
+ },
+ {
+  "template": "foie",
+  "pattern": "insuffisan\\w* h[ée]patique",
+  "leaflet_key": "METFORMINE|700mg|oral",
+  "language": "fr",
+  "question": "Peut-on le prendre si on a une maladie du foie ?"
+ },
+ {
+  "template": "foie",
+  "pattern": "insuffisan\\w* h[ée]patique",
+  "leaflet_key": "METFORMINE|700mg|oral",
+  "language": "ar",
+  "question": "هل يمكن تناوله في حالة مرض الكبد؟"
+ },
+ {
+  "template": "foie",
+  "pattern": "insuffisan\\w* h[ée]patique",
+  "leaflet_key": "VALPROMIDE|300mg|oral",
+  "language": "fr",
+  "question": "Peut-on le prendre si on a une maladie du foie ?"
+ },
+ {
+  "template": "foie",
+  "pattern": "insuffisan\\w* h[ée]patique",
+  "leaflet_key": "VALPROMIDE|300mg|oral",
+  "language": "ar",
+  "question": "هل يمكن تناوله في حالة مرض الكبد؟"
+ },
+ {
+  "template": "foie",
+  "pattern": "insuffisan\\w* h[ée]patique",
+  "leaflet_key": "AMLODIPINE+OLMESARTAN|40mg|oral",
+  "language": "fr",
+  "question": "Peut-on le prendre si on a une maladie du foie ?"
+ },
+ {
+  "template": "foie",
+  "pattern": "insuffisan\\w* h[ée]patique",
+  "leaflet_key": "AMLODIPINE+OLMESARTAN|40mg|oral",
+  "language": "ar",
+  "question": "هل يمكن تناوله في حالة مرض الكبد؟"
+ },
+ {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "AMILORIDE+HYDROCHLOROTHIAZIDE||oral",
+  "leaflet_key": "PERINDOPRIL+INDAPAMIDE+AMLODIPINE|5mg|oral",
   "language": "fr",
   "question": "Puis-je prendre de l'ibuprofène en même temps ?"
  },
  {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "AMILORIDE+HYDROCHLOROTHIAZIDE||oral",
+  "leaflet_key": "PERINDOPRIL+INDAPAMIDE+AMLODIPINE|5mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناول الإيبوبروفين في نفس الوقت؟"
  },
  {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "NADROPARINE CALCIQUE|0.3ml|injectable",
+  "leaflet_key": "BETAMETHASONE|0.5mg|oral",
   "language": "fr",
   "question": "Puis-je prendre de l'ibuprofène en même temps ?"
  },
  {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "NADROPARINE CALCIQUE|0.3ml|injectable",
+  "leaflet_key": "BETAMETHASONE|0.5mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناول الإيبوبروفين في نفس الوقت؟"
  },
  {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "NADROPARINE CALCIQUE||injectable",
+  "leaflet_key": "GLIBENCLAMIDE|2.5mg|oral",
   "language": "fr",
   "question": "Puis-je prendre de l'ibuprofène en même temps ?"
  },
  {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "NADROPARINE CALCIQUE||injectable",
+  "leaflet_key": "GLIBENCLAMIDE|2.5mg|oral",
   "language": "ar",
   "question": "هل يمكنني تناول الإيبوبروفين في نفس الوقت؟"
  },
  {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "GLICLAZIDE|30mg|oral",
+  "leaflet_key": "BETAMETHASONE+ACIDE SALICYLIQUE|30g|topical",
   "language": "fr",
   "question": "Puis-je prendre de l'ibuprofène en même temps ?"
  },
  {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "GLICLAZIDE|30mg|oral",
+  "leaflet_key": "BETAMETHASONE+ACIDE SALICYLIQUE|30g|topical",
   "language": "ar",
   "question": "هل يمكنني تناول الإيبوبروفين في نفس الوقت؟"
  },
  {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "ALENDRONATE ANHYDRE|70mg|oral",
+  "leaflet_key": "DICLOFENAC|0.3mg|ophthalmic",
   "language": "fr",
   "question": "Puis-je prendre de l'ibuprofène en même temps ?"
  },
  {
   "template": "ains",
   "pattern": "anti-inflammatoire|\\bAINS\\b|ibuprof",
-  "leaflet_key": "ALENDRONATE ANHYDRE|70mg|oral",
+  "leaflet_key": "DICLOFENAC|0.3mg|ophthalmic",
   "language": "ar",
   "question": "هل يمكنني تناول الإيبوبروفين في نفس الوقت؟"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "CLARITHROMYCINE|500mg|oral",
+  "leaflet_key": "DESOGESTREL|75ug|oral",
   "language": "fr",
   "question": "Puis-je m'exposer au soleil pendant le traitement ?"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "CLARITHROMYCINE|500mg|oral",
+  "leaflet_key": "DESOGESTREL|75ug|oral",
   "language": "ar",
   "question": "هل يمكنني التعرض للشمس أثناء العلاج؟"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "AMISULPRIDE|200mg|oral",
+  "leaflet_key": "FLUCONAZOLE|50mg|oral",
   "language": "fr",
   "question": "Puis-je m'exposer au soleil pendant le traitement ?"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "AMISULPRIDE|200mg|oral",
+  "leaflet_key": "FLUCONAZOLE|50mg|oral",
   "language": "ar",
   "question": "هل يمكنني التعرض للشمس أثناء العلاج؟"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "LAMOTRIGINE|50mg|oral",
+  "leaflet_key": "BIMATOPROST|0.1mg|ophthalmic",
   "language": "fr",
   "question": "Puis-je m'exposer au soleil pendant le traitement ?"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "LAMOTRIGINE|50mg|oral",
+  "leaflet_key": "BIMATOPROST|0.1mg|ophthalmic",
   "language": "ar",
   "question": "هل يمكنني التعرض للشمس أثناء العلاج؟"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "BISOPROLOL+PERINDOPRIL|5mg|oral",
+  "leaflet_key": "IRBESARTAN +AMLODIPINE|300mg|oral",
   "language": "fr",
   "question": "Puis-je m'exposer au soleil pendant le traitement ?"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "BISOPROLOL+PERINDOPRIL|5mg|oral",
+  "leaflet_key": "IRBESARTAN +AMLODIPINE|300mg|oral",
   "language": "ar",
   "question": "هل يمكنني التعرض للشمس أثناء العلاج؟"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "DICLOFENAC|75mg|injectable",
+  "leaflet_key": "AZATHIOPRINE|50mg|oral",
   "language": "fr",
   "question": "Puis-je m'exposer au soleil pendant le traitement ?"
  },
  {
   "template": "soleil",
   "pattern": "soleil|photosensib|solaire|\\bUV",
-  "leaflet_key": "DICLOFENAC|75mg|injectable",
+  "leaflet_key": "AZATHIOPRINE|50mg|oral",
   "language": "ar",
   "question": "هل يمكنني التعرض للشمس أثناء العلاج؟"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "GLIMEPIRIDE|3mg|oral",
+  "leaflet_key": "LATANOPROST + TIMOLOL|50ug|ophthalmic",
   "language": "fr",
   "question": "Que faire si j'oublie de prendre une dose ?"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "GLIMEPIRIDE|3mg|oral",
+  "leaflet_key": "LATANOPROST + TIMOLOL|50ug|ophthalmic",
   "language": "ar",
   "question": "ماذا أفعل إذا نسيت جرعة؟"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "CLOPIDOGREL|75mg|oral",
+  "leaflet_key": "ESTRADIOL|1mg|oral",
   "language": "fr",
   "question": "Que faire si j'oublie de prendre une dose ?"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "CLOPIDOGREL|75mg|oral",
+  "leaflet_key": "ESTRADIOL|1mg|oral",
   "language": "ar",
   "question": "ماذا أفعل إذا نسيت جرعة؟"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "SERTRALINE|25mg|oral",
+  "leaflet_key": "HALOPERIDOL|5mg|oral",
   "language": "fr",
   "question": "Que faire si j'oublie de prendre une dose ?"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "SERTRALINE|25mg|oral",
+  "leaflet_key": "HALOPERIDOL|5mg|oral",
   "language": "ar",
   "question": "ماذا أفعل إذا نسيت جرعة؟"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "CITALOPRAM|20mg|oral",
+  "leaflet_key": "VENLAFAXINE|75mg|oral",
   "language": "fr",
   "question": "Que faire si j'oublie de prendre une dose ?"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "CITALOPRAM|20mg|oral",
+  "leaflet_key": "VENLAFAXINE|75mg|oral",
   "language": "ar",
   "question": "ماذا أفعل إذا نسيت جرعة؟"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "SIMVASTATINE|10mg|oral",
+  "leaflet_key": "SERTRALINE|50mg|oral",
   "language": "fr",
   "question": "Que faire si j'oublie de prendre une dose ?"
  },
  {
   "template": "oubli",
   "pattern": "oubli",
-  "leaflet_key": "SIMVASTATINE|10mg|oral",
+  "leaflet_key": "SERTRALINE|50mg|oral",
   "language": "ar",
   "question": "ماذا أفعل إذا نسيت جرعة؟"
  },
  {
   "template": "surdose",
   "pattern": "surdosage|dose excessive",
-  "leaflet_key": "INSULINE ANALOGUE:GLULISINE||injectable",
+  "leaflet_key": "CLARITHROMYCINE|50mg|oral",
   "language": "fr",
   "question": "Que faire si j'en ai pris trop ?"
  },
  {
   "template": "surdose",
   "pattern": "surdosage|dose excessive",
-  "leaflet_key": "INSULINE ANALOGUE:GLULISINE||injectable",
+  "leaflet_key": "CLARITHROMYCINE|50mg|oral",
+  "language": "ar",
+  "question": "ماذا أفعل إذا تناولت جرعة زائدة؟"
+ },
+ {
+  "template": "surdose",
+  "pattern": "surdosage|dose excessive",
+  "leaflet_key": "BETAMETHASONE|2mg|oral",
+  "language": "fr",
+  "question": "Que faire si j'en ai pris trop ?"
+ },
+ {
+  "template": "surdose",
+  "pattern": "surdosage|dose excessive",
+  "leaflet_key": "BETAMETHASONE|2mg|oral",
+  "language": "ar",
+  "question": "ماذا أفعل إذا تناولت جرعة زائدة؟"
+ },
+ {
+  "template": "surdose",
+  "pattern": "surdosage|dose excessive",
+  "leaflet_key": "REPAGLINIDE|2mg|oral",
+  "language": "fr",
+  "question": "Que faire si j'en ai pris trop ?"
+ },
+ {
+  "template": "surdose",
+  "pattern": "surdosage|dose excessive",
+  "leaflet_key": "REPAGLINIDE|2mg|oral",
+  "language": "ar",
+  "question": "ماذا أفعل إذا تناولت جرعة زائدة؟"
+ },
+ {
+  "template": "surdose",
+  "pattern": "surdosage|dose excessive",
+  "leaflet_key": "QUETIAPINE|300mg|oral",
+  "language": "fr",
+  "question": "Que faire si j'en ai pris trop ?"
+ },
+ {
+  "template": "surdose",
+  "pattern": "surdosage|dose excessive",
+  "leaflet_key": "QUETIAPINE|300mg|oral",
   "language": "ar",
   "question": "ماذا أفعل إذا تناولت جرعة زائدة؟"
  },
@@ -658,394 +700,352 @@
   "question": "ماذا أفعل إذا تناولت جرعة زائدة؟"
  },
  {
-  "template": "surdose",
-  "pattern": "surdosage|dose excessive",
-  "leaflet_key": "CYCLOPENTOLATE||ophthalmic",
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "CITALOPRAM|40mg|oral",
   "language": "fr",
-  "question": "Que faire si j'en ai pris trop ?"
+  "question": "Peut-on le donner à un enfant ?"
  },
  {
-  "template": "surdose",
-  "pattern": "surdosage|dose excessive",
-  "leaflet_key": "CYCLOPENTOLATE||ophthalmic",
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "CITALOPRAM|40mg|oral",
   "language": "ar",
-  "question": "ماذا أفعل إذا تناولت جرعة زائدة؟"
+  "question": "هل يمكن إعطاؤه لطفل؟"
  },
  {
-  "template": "surdose",
-  "pattern": "surdosage|dose excessive",
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "LAMOTRIGINE|100mg|oral",
+  "language": "fr",
+  "question": "Peut-on le donner à un enfant ?"
+ },
+ {
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "LAMOTRIGINE|100mg|oral",
+  "language": "ar",
+  "question": "هل يمكن إعطاؤه لطفل؟"
+ },
+ {
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "BACLOFENE|10mg|oral",
+  "language": "fr",
+  "question": "Peut-on le donner à un enfant ?"
+ },
+ {
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "BACLOFENE|10mg|oral",
+  "language": "ar",
+  "question": "هل يمكن إعطاؤه لطفل؟"
+ },
+ {
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "PREDNISONE|20mg|oral",
+  "language": "fr",
+  "question": "Peut-on le donner à un enfant ?"
+ },
+ {
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "PREDNISONE|20mg|oral",
+  "language": "ar",
+  "question": "هل يمكن إعطاؤه لطفل؟"
+ },
+ {
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "AMLODIPINE+ATORVASTATINE|10mg|oral",
+  "language": "fr",
+  "question": "Peut-on le donner à un enfant ?"
+ },
+ {
+  "template": "enfant",
+  "pattern": "enfant",
+  "leaflet_key": "AMLODIPINE+ATORVASTATINE|10mg|oral",
+  "language": "ar",
+  "question": "هل يمكن إعطاؤه لطفل؟"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "SIMVASTATINE|20mg|oral",
+  "language": "fr",
+  "question": "Est-ce compatible avec un anticoagulant ?"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "SIMVASTATINE|20mg|oral",
+  "language": "ar",
+  "question": "هل يتوافق مع مميعات الدم؟"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "AMOXICILLINE||oral",
+  "language": "fr",
+  "question": "Est-ce compatible avec un anticoagulant ?"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "AMOXICILLINE||oral",
+  "language": "ar",
+  "question": "هل يتوافق مع مميعات الدم؟"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "VALSARTAN|160mg|oral",
+  "language": "fr",
+  "question": "Est-ce compatible avec un anticoagulant ?"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "VALSARTAN|160mg|oral",
+  "language": "ar",
+  "question": "هل يتوافق مع مميعات الدم؟"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "ECONAZOLE|150mg|vaginal",
+  "language": "fr",
+  "question": "Est-ce compatible avec un anticoagulant ?"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "ECONAZOLE|150mg|vaginal",
+  "language": "ar",
+  "question": "هل يتوافق مع مميعات الدم؟"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "PHENOBARBITAL|100mg|oral",
+  "language": "fr",
+  "question": "Est-ce compatible avec un anticoagulant ?"
+ },
+ {
+  "template": "anticoagulant",
+  "pattern": "anticoagul|warfarine|\\bAVK\\b",
+  "leaflet_key": "PHENOBARBITAL|100mg|oral",
+  "language": "ar",
+  "question": "هل يتوافق مع مميعات الدم؟"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "TINZAPARINE|2500UI|injectable",
+  "language": "fr",
+  "question": "Faut-il une précaution chez la personne âgée ?"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "TINZAPARINE|2500UI|injectable",
+  "language": "ar",
+  "question": "هل هناك احتياطات لكبار السن؟"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "PERINDOPRIL+ INDAPAMIDE|10mg|oral",
+  "language": "fr",
+  "question": "Faut-il une précaution chez la personne âgée ?"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "PERINDOPRIL+ INDAPAMIDE|10mg|oral",
+  "language": "ar",
+  "question": "هل هناك احتياطات لكبار السن؟"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "LERCANIDIPINE|10mg|oral",
+  "language": "fr",
+  "question": "Faut-il une précaution chez la personne âgée ?"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "LERCANIDIPINE|10mg|oral",
+  "language": "ar",
+  "question": "هل هناك احتياطات لكبار السن؟"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "QUETIAPINE|50mg|oral",
+  "language": "fr",
+  "question": "Faut-il une précaution chez la personne âgée ?"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "QUETIAPINE|50mg|oral",
+  "language": "ar",
+  "question": "هل هناك احتياطات لكبار السن؟"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "PREDNISOLONE|20mg|oral",
+  "language": "fr",
+  "question": "Faut-il une précaution chez la personne âgée ?"
+ },
+ {
+  "template": "age",
+  "pattern": "(sujets?|personnes?|patients?) âgé",
+  "leaflet_key": "PREDNISOLONE|20mg|oral",
+  "language": "ar",
+  "question": "هل هناك احتياطات لكبار السن؟"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "MORPHINE|100mg|oral",
+  "language": "fr",
+  "question": "Est-ce que ça peut donner des nausées ?"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "MORPHINE|100mg|oral",
+  "language": "ar",
+  "question": "هل يمكن أن يسبب الغثيان؟"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "LAMOTRIGINE|50mg|oral",
+  "language": "fr",
+  "question": "Est-ce que ça peut donner des nausées ?"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "LAMOTRIGINE|50mg|oral",
+  "language": "ar",
+  "question": "هل يمكن أن يسبب الغثيان؟"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "GLIBENCLAMIDE|5mg|oral",
+  "language": "fr",
+  "question": "Est-ce que ça peut donner des nausées ?"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "GLIBENCLAMIDE|5mg|oral",
+  "language": "ar",
+  "question": "هل يمكن أن يسبب الغثيان؟"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "DIGOXINE|0.250mg|oral",
+  "language": "fr",
+  "question": "Est-ce que ça peut donner des nausées ?"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "DIGOXINE|0.250mg|oral",
+  "language": "ar",
+  "question": "هل يمكن أن يسبب الغثيان؟"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "FUROSEMIDE|500mg|oral",
+  "language": "fr",
+  "question": "Est-ce que ça peut donner des nausées ?"
+ },
+ {
+  "template": "nausee",
+  "pattern": "naus[ée]e",
+  "leaflet_key": "FUROSEMIDE|500mg|oral",
+  "language": "ar",
+  "question": "هل يمكن أن يسبب الغثيان؟"
+ },
+ {
+  "template": "cephalee",
+  "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
   "leaflet_key": "BISOPROLOL|5mg|oral",
   "language": "fr",
-  "question": "Que faire si j'en ai pris trop ?"
+  "question": "Est-ce que ça peut donner mal à la tête ?"
  },
  {
-  "template": "surdose",
-  "pattern": "surdosage|dose excessive",
+  "template": "cephalee",
+  "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
   "leaflet_key": "BISOPROLOL|5mg|oral",
   "language": "ar",
-  "question": "ماذا أفعل إذا تناولت جرعة زائدة؟"
- },
- {
-  "template": "surdose",
-  "pattern": "surdosage|dose excessive",
-  "leaflet_key": "TRIMIPRAMINE|25mg|oral",
-  "language": "fr",
-  "question": "Que faire si j'en ai pris trop ?"
- },
- {
-  "template": "surdose",
-  "pattern": "surdosage|dose excessive",
-  "leaflet_key": "TRIMIPRAMINE|25mg|oral",
-  "language": "ar",
-  "question": "ماذا أفعل إذا تناولت جرعة زائدة؟"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "TRIMEBUTINE|4.8mg|oral",
-  "language": "fr",
-  "question": "Peut-on le donner à un enfant ?"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "TRIMEBUTINE|4.8mg|oral",
-  "language": "ar",
-  "question": "هل يمكن إعطاؤه لطفل؟"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "DESOGESTREL||oral",
-  "language": "fr",
-  "question": "Peut-on le donner à un enfant ?"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "DESOGESTREL||oral",
-  "language": "ar",
-  "question": "هل يمكن إعطاؤه لطفل؟"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "METRONIDAZOLE+SPIRAMYCINE|250mg|oral",
-  "language": "fr",
-  "question": "Peut-on le donner à un enfant ?"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "METRONIDAZOLE+SPIRAMYCINE|250mg|oral",
-  "language": "ar",
-  "question": "هل يمكن إعطاؤه لطفل؟"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "BETAMETHASONE||oral",
-  "language": "fr",
-  "question": "Peut-on le donner à un enfant ?"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "BETAMETHASONE||oral",
-  "language": "ar",
-  "question": "هل يمكن إعطاؤه لطفل؟"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "TIANEPTINE|12.5mg|oral",
-  "language": "fr",
-  "question": "Peut-on le donner à un enfant ?"
- },
- {
-  "template": "enfant",
-  "pattern": "enfant",
-  "leaflet_key": "TIANEPTINE|12.5mg|oral",
-  "language": "ar",
-  "question": "هل يمكن إعطاؤه لطفل؟"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "ARIPIPRAZOLE|15mg|oral",
-  "language": "fr",
-  "question": "Est-ce compatible avec un anticoagulant ?"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "ARIPIPRAZOLE|15mg|oral",
-  "language": "ar",
-  "question": "هل يتوافق مع مميعات الدم؟"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "VALSARTAN|80mg|oral",
-  "language": "fr",
-  "question": "Est-ce compatible avec un anticoagulant ?"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "VALSARTAN|80mg|oral",
-  "language": "ar",
-  "question": "هل يتوافق مع مميعات الدم؟"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "AMOXICILLINE|500mg|oral",
-  "language": "fr",
-  "question": "Est-ce compatible avec un anticoagulant ?"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "AMOXICILLINE|500mg|oral",
-  "language": "ar",
-  "question": "هل يتوافق مع مميعات الدم؟"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "ENOXAPARINE|0.8ml|injectable",
-  "language": "fr",
-  "question": "Est-ce compatible avec un anticoagulant ?"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "ENOXAPARINE|0.8ml|injectable",
-  "language": "ar",
-  "question": "هل يتوافق مع مميعات الدم؟"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "REPAGLINIDE|2mg|oral",
-  "language": "fr",
-  "question": "Est-ce compatible avec un anticoagulant ?"
- },
- {
-  "template": "anticoagulant",
-  "pattern": "anticoagul|warfarine|\\bAVK\\b",
-  "leaflet_key": "REPAGLINIDE|2mg|oral",
-  "language": "ar",
-  "question": "هل يتوافق مع مميعات الدم؟"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "RISPERIDONE|1mg|oral",
-  "language": "fr",
-  "question": "Faut-il une précaution chez la personne âgée ?"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "RISPERIDONE|1mg|oral",
-  "language": "ar",
-  "question": "هل هناك احتياطات لكبار السن؟"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "METHYLPREDNISOLONE|16mg|oral",
-  "language": "fr",
-  "question": "Faut-il une précaution chez la personne âgée ?"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "METHYLPREDNISOLONE|16mg|oral",
-  "language": "ar",
-  "question": "هل هناك احتياطات لكبار السن؟"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "THIAMAZOLE|5mg|oral",
-  "language": "fr",
-  "question": "Faut-il une précaution chez la personne âgée ?"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "THIAMAZOLE|5mg|oral",
-  "language": "ar",
-  "question": "هل هناك احتياطات لكبار السن؟"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "SUMATRIPTANE|50mg|oral",
-  "language": "fr",
-  "question": "Faut-il une précaution chez la personne âgée ?"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "SUMATRIPTANE|50mg|oral",
-  "language": "ar",
-  "question": "هل هناك احتياطات لكبار السن؟"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "OXAZEPAM|10mg|oral",
-  "language": "fr",
-  "question": "Faut-il une précaution chez la personne âgée ?"
- },
- {
-  "template": "age",
-  "pattern": "(sujets?|personnes?|patients?) âgé",
-  "leaflet_key": "OXAZEPAM|10mg|oral",
-  "language": "ar",
-  "question": "هل هناك احتياطات لكبار السن؟"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "MELOXICAM|15mg|oral",
-  "language": "fr",
-  "question": "Est-ce que ça peut donner des nausées ?"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "MELOXICAM|15mg|oral",
-  "language": "ar",
-  "question": "هل يمكن أن يسبب الغثيان؟"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "IOPAMIDOL|300mg|injectable",
-  "language": "fr",
-  "question": "Est-ce que ça peut donner des nausées ?"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "IOPAMIDOL|300mg|injectable",
-  "language": "ar",
-  "question": "هل يمكن أن يسبب الغثيان؟"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "ERYTHROMYCINE|500mg|oral",
-  "language": "fr",
-  "question": "Est-ce que ça peut donner des nausées ?"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "ERYTHROMYCINE|500mg|oral",
-  "language": "ar",
-  "question": "هل يمكن أن يسبب الغثيان؟"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "INDAPAMIDE|2.500mg|oral",
-  "language": "fr",
-  "question": "Est-ce que ça peut donner des nausées ?"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "INDAPAMIDE|2.500mg|oral",
-  "language": "ar",
-  "question": "هل يمكن أن يسبب الغثيان؟"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "BRIMONIDINE +TIMOLOL|5ml|ophthalmic",
-  "language": "fr",
-  "question": "Est-ce que ça peut donner des nausées ?"
- },
- {
-  "template": "nausee",
-  "pattern": "naus[ée]e",
-  "leaflet_key": "BRIMONIDINE +TIMOLOL|5ml|ophthalmic",
-  "language": "ar",
-  "question": "هل يمكن أن يسبب الغثيان؟"
+  "question": "هل يمكن أن يسبب الصداع؟"
  },
  {
   "template": "cephalee",
   "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "LOSARTAN+HYDROCHLOROTHIAZIDE|50mg|oral",
+  "leaflet_key": "LANSOPRAZOLE|30mg|oral",
   "language": "fr",
   "question": "Est-ce que ça peut donner mal à la tête ?"
  },
  {
   "template": "cephalee",
   "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "LOSARTAN+HYDROCHLOROTHIAZIDE|50mg|oral",
+  "leaflet_key": "LANSOPRAZOLE|30mg|oral",
   "language": "ar",
   "question": "هل يمكن أن يسبب الصداع؟"
  },
  {
   "template": "cephalee",
   "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "DICLOFENAC|75mg|oral",
+  "leaflet_key": "VALSARTAN / HYDROCHLOROTHIAZIDE|160mg|oral",
   "language": "fr",
   "question": "Est-ce que ça peut donner mal à la tête ?"
  },
  {
   "template": "cephalee",
   "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "DICLOFENAC|75mg|oral",
+  "leaflet_key": "VALSARTAN / HYDROCHLOROTHIAZIDE|160mg|oral",
   "language": "ar",
   "question": "هل يمكن أن يسبب الصداع؟"
  },
  {
   "template": "cephalee",
   "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "KETOTIFENE|1mg|oral",
+  "leaflet_key": "TERBUTALINE|5mg|inhaled",
   "language": "fr",
   "question": "Est-ce que ça peut donner mal à la tête ?"
  },
  {
   "template": "cephalee",
   "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "KETOTIFENE|1mg|oral",
+  "leaflet_key": "TERBUTALINE|5mg|inhaled",
   "language": "ar",
   "question": "هل يمكن أن يسبب الصداع؟"
  },
  {
   "template": "cephalee",
   "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "IRBESARTAN|150mg|oral",
+  "leaflet_key": "METHYLTHIONINIUM+NAPHAZOLINE NITRATE|10ml|ophthalmic",
   "language": "fr",
   "question": "Est-ce que ça peut donner mal à la tête ?"
  },
  {
   "template": "cephalee",
   "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "IRBESARTAN|150mg|oral",
-  "language": "ar",
-  "question": "هل يمكن أن يسبب الصداع؟"
- },
- {
-  "template": "cephalee",
-  "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "TERBINAFINE||topical",
-  "language": "fr",
-  "question": "Est-ce que ça peut donner mal à la tête ?"
- },
- {
-  "template": "cephalee",
-  "pattern": "c[ée]phal[ée]e|maux de t[êe]te",
-  "leaflet_key": "TERBINAFINE||topical",
+  "leaflet_key": "METHYLTHIONINIUM+NAPHAZOLINE NITRATE|10ml|ophthalmic",
   "language": "ar",
   "question": "هل يمكن أن يسبب الصداع؟"
  }

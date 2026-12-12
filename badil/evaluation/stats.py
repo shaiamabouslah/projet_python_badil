@@ -37,3 +37,13 @@ def interval(values) -> list[float]:
 def with_interval(summary: dict, key: str, values) -> None:
     summary[key] = mean(values)
     summary[f"{key}_ci95"] = interval(values)
+
+
+def mcnemar(first, second) -> float:
+    only_first = sum(bool(a) and not bool(b) for a, b in zip(first, second))
+    only_second = sum(bool(b) and not bool(a) for a, b in zip(first, second))
+    n = only_first + only_second
+    if not n:
+        return 1.0
+    tail = sum(math.comb(n, k) for k in range(min(only_first, only_second) + 1)) / 2**n
+    return round(min(1.0, 2 * tail), DIGITS)

@@ -1,6 +1,6 @@
 from badil.api import writer
 from badil.evaluation.generation import slot_correct
-from badil.evaluation.stats import bootstrap, interval, wilson
+from badil.evaluation.stats import bootstrap, interval, mcnemar, wilson
 
 
 def test_wilson_bounds_perfect_and_empty_scores():
@@ -28,3 +28,9 @@ def test_grounding_issues_name_the_reason():
     issues = writer.grounding_issues("Algesic coûte 9 DT.", facts, "migraine", {"intent": "symptom"}, {})
     assert issues == ["unknown_price:9"]
     assert writer.grounding_issues("", facts, "x", {}, {}) == ["empty"]
+
+
+def test_mcnemar_counts_only_disagreements():
+    assert mcnemar([1, 0, 1], [1, 0, 1]) == 1.0
+    assert mcnemar([1] * 10 + [0] * 5, [0] * 10 + [0] * 5) == 0.002
+    assert mcnemar([1, 0] * 4, [0, 1] * 4) == 1.0

@@ -11,10 +11,10 @@ from badil.embedding.cache import embed_cached
 from badil.embedding.chunks import LEAFLET_SECTIONS, split_text
 from badil.embedding.index import CHUNKS_COLLECTION, close_client, get_client, point_id
 from badil.embedding.model import embed
-from badil.evaluation.stats import with_interval
+from badil.evaluation.stats import mcnemar, with_interval
 from badil.jsonl import read_jsonl
 from badil.paths import DATA, EVAL_DIR, LEAFLETS_FILE
-from badil.retrieval.passages import fuse, safe_translate, tokenize
+from badil.retrieval.passages import fuse, tokenize
 from badil.retrieval.translate import to_french
 
 REPORT_FILE = EVAL_DIR / "leaflet_report.json"
@@ -26,6 +26,7 @@ RETRIEVE_BATCH = 500
 OFFLOAD_DIR = DATA / "offload" / "leaflet_eval"
 CACHE_DIR = OFFLOAD_DIR / "cache"
 TOP_K = 3
+KEPT_SIZE = 1000
 TEMPLATES = [
     ("alcool", r"alcool", "Est-ce que je peux boire de l'alcool pendant le traitement ?",
      "هل يمكنني شرب الكحول أثناء العلاج؟"),
@@ -146,9 +147,10 @@ def main() -> None:
     questions = build_questions(list(leaflets.values()))
     QUESTIONS_FILE.write_text(json.dumps(questions, ensure_ascii=False, indent=1), encoding="utf-8")
     for q in questions:
-        q["search_text"] = safe_translate(to_french, q["question"]) if q["language"] == "ar" else q["question"]
+        q["search_text"] = to_french(q["question"]) if q["language"] == "ar" else q["question"]
     keys = {q["leaflet_key"] for q in questions}
     report = {"questions": len(questions), "leaflets": len(keys), "configs": {}}
+    dense_hits = {}
     for size in SIZES:
         start = time.time()
         chunks = chunk_corpus(leaflets, keys, size)
@@ -167,7 +169,10 @@ def main() -> None:
             "chunks": len(chunks), "embed_seconds": round(time.time() - start),
             **{f"{method}_{lang}": summarize(r) for (method, lang), r in rows.items()},
         }
+        dense_hits[size] = [r["hit1"] for r in rows[("dense", "all")]]
         print(name, json.dumps(report["configs"][name], ensure_ascii=False), flush=True)
+    report["mcnemar_dense_hit1_vs_kept"] = {
+        f"{size}_chars": mcnemar(dense_hits[size], dense_hits[KEPT_SIZE]) for size in SIZES if size != KEPT_SIZE}
     REPORT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
