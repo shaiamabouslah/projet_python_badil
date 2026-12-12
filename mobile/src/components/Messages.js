@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors, fonts, nativeDriver } from '../theme';
@@ -13,8 +13,34 @@ function useAppear() {
   return { opacity: value, transform: [{ translateY: value.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] };
 }
 
+const REVEAL_TICK = 30;
+const REVEAL_TICKS = 55;
+
+function useReveal(text, active) {
+  const parts = useRef(text.split(/(\s+)/)).current;
+  const [shown, setShown] = useState(active ? 0 : parts.length);
+  useEffect(() => {
+    if (!active) return undefined;
+    const step = Math.max(2, Math.ceil(parts.length / REVEAL_TICKS));
+    const timer = setInterval(() => {
+      setShown((n) => {
+        if (n + step >= parts.length) clearInterval(timer);
+        return Math.min(parts.length, n + step);
+      });
+    }, REVEAL_TICK);
+    return () => clearInterval(timer);
+  }, [active, parts]);
+  return { text: parts.slice(0, shown).join(''), done: shown >= parts.length };
+}
+
+function FadeIn({ children }) {
+  const appear = useAppear();
+  return <Animated.View style={appear}>{children}</Animated.View>;
+}
+
 export function MessageBubble({ message, onSuggest }) {
   const appear = useAppear();
+  const reveal = useReveal(message.content, message.role === 'assistant' && message.fresh);
   if (message.role === 'user') {
     return (
       <Animated.View style={[styles.userRow, appear]}>
@@ -29,8 +55,11 @@ export function MessageBubble({ message, onSuggest }) {
     <Animated.View style={[styles.assistantRow, appear]}>
       <View style={styles.avatar}><Logo size={22} /></View>
       <View style={styles.assistantBubble}>
-        <Text style={styles.assistantText}>{message.content}</Text>
-        <ResultCard payload={message.payload} onSuggest={onSuggest} />
+        <Text style={styles.assistantText}>{reveal.text}</Text>
+        {reveal.done ? (
+          message.fresh ? <FadeIn><ResultCard payload={message.payload} onSuggest={onSuggest} /></FadeIn>
+            : <ResultCard payload={message.payload} onSuggest={onSuggest} />
+        ) : null}
       </View>
     </Animated.View>
   );

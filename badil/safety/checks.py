@@ -1,7 +1,7 @@
 import json
 import sys
 
-from badil.crawl.bdpm import OUTPUT_FILE as LEAFLETS_FILE
+from badil.crawl.bdpm import COMPOSITION_FILE, OUTPUT_FILE as LEAFLETS_FILE, load_compositions, same_ingredients
 from badil.jsonl import read_jsonl
 from badil.linking.build import MEDICINES_FILE, SUBSTITUTES_FILE
 from badil.safety.rules import allows_direct_swap
@@ -14,6 +14,7 @@ MAX_EXAMPLES = 5
 def run_checks() -> dict[str, list]:
     medicines = {m["pct_code"]: m for m in read_jsonl(MEDICINES_FILE)}
     leaflets = {l["key"]: l for l in read_jsonl(LEAFLETS_FILE)} if LEAFLETS_FILE.exists() else {}
+    compositions = load_compositions() if COMPOSITION_FILE.exists() else {}
     routes = {code: route_of(m) for code, m in medicines.items()}
     violations = {name: [] for name in (
         "substitute_route_conflict", "green_not_equivalent", "green_blocked_by_safety_flag",
@@ -47,7 +48,9 @@ def run_checks() -> dict[str, list]:
             else:
                 if leaflet.get("route") != routes[medicine["pct_code"]]:
                     violations["leaflet_wrong_route"].append((medicine["brand_name"], leaflet.get("denomination")))
-                if leaflet.get("active_ingredient") != medicine["active_ingredient"]:
+                composition = compositions.get(leaflet.get("cis_code"), [])
+                if leaflet.get("active_ingredient") != medicine["active_ingredient"] or (
+                        compositions and not same_ingredients(medicine["active_ingredient"], composition)):
                     violations["leaflet_wrong_ingredient"].append((medicine["brand_name"], leaflet.get("denomination")))
         if medicine.get("out_of_stock") is not None:
             if medicine.get("stock_match") not in STOCK_STATUSES:

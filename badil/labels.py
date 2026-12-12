@@ -35,7 +35,7 @@ def dose_of(tokens: list[str]) -> str | None:
         parts = [token[digit.start():]]
         for following in tokens[i + 1:]:
             unit = UNIT_RE.match(following)
-            if re.fullmatch(r"\d{3}", following) and parts[-1].isdigit():
+            if re.fullmatch(r"\d{3}", following) and parts[-1].isdigit() and following != parts[-1]:
                 parts[-1] += following
             elif following.startswith("/") or (unit and "/" in following):
                 parts.append(following)
@@ -86,6 +86,7 @@ FORMS = [
     ("orodisp", "comprimé orodispersible"),
     ("suppo", "suppositoire"),
     ("sirop", "sirop"),
+    ("sirorp", "sirop"),
     ("collyre", "collyre"),
     ("spray", "spray"),
     ("inhal", "inhalation"),
@@ -109,11 +110,15 @@ FORMS = [
 ]
 
 
+TOPICAL_GEL_RE = re.compile(r"\bgel\b\.?\s*(?:der|oph|bucc|ging|nas|vag|cut)")
+
+
 def form_of(name: str) -> str | None:
-    words = re.findall(r"[a-zéèàçû]+", name.lower())
+    lowered = name.lower()
+    words = re.findall(r"[a-zéèàçû]+", lowered)
     for key, label in FORMS:
         if any(word.startswith(key) for word in words):
-            return label
+            return "gel" if label == "gélule" and TOPICAL_GEL_RE.search(lowered) else label
     return None
 
 
@@ -127,6 +132,6 @@ def dose_key(dose: str | None) -> str | None:
         return None
     match = re.match(r"([\d.,]+) (mg|g|µg)$", dose)
     if not match:
-        return dose
+        return dose.replace(",", ".")
     value = float(match.group(1).replace(",", "."))
     return f"{value * {'g': 1000, 'mg': 1, 'µg': 0.001}[match.group(2)]:g} mg"

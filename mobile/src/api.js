@@ -41,6 +41,33 @@ async function request(path, { method = 'GET', body, token } = {}) {
   return data;
 }
 
+async function audioForm(uri, language) {
+  const form = new FormData();
+  if (Platform.OS === 'web') {
+    const blob = await (await fetch(uri)).blob();
+    const ext = (blob.type.split('/')[1] || 'webm').split(';')[0];
+    form.append('audio', blob, `voice.${ext}`);
+  } else {
+    form.append('audio', { uri, name: 'voice.m4a', type: 'audio/m4a' });
+  }
+  form.append('language', language);
+  return form;
+}
+
+async function upload(path, form, token) {
+  let response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      method: 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${token}` }, body: form,
+    });
+  } catch {
+    throw new ApiError(OFFLINE, 0);
+  }
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw new ApiError(errorMessage(data, response.status), response.status);
+  return data;
+}
+
 export const api = {
   health: () => request('/health'),
   register: (email, name, password) => request('/auth/register', { method: 'POST', body: { email, name, password } }),
@@ -56,4 +83,5 @@ export const api = {
   messages: (token, id) => request(`/conversations/${id}/messages`, { token }),
   send: (token, id, text, profile) =>
     request(`/conversations/${id}/messages`, { method: 'POST', body: { text, profile }, token }),
+  transcribe: async (token, uri, language) => upload('/transcribe', await audioForm(uri, language), token),
 };

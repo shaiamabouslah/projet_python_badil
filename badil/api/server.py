@@ -3,11 +3,11 @@ import re
 import threading
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from badil.api import chat, store
+from badil.api import chat, speech, store
 
 MIN_PASSWORD = 8
 MAX_TITLE = 80
@@ -194,21 +194,13 @@ def messages(conversation_id: int, user: dict = Depends(current_user)) -> list[d
     return store.list_messages(conversation_id)
 
 
-def previous_medicine(history: list[dict]) -> str | None:
-    for message in reversed(history):
-        route = (message.get("payload") or {}).get("route") or {}
-        if message["role"] == "assistant" and route.get("medicine"):
-            return route["medicine"]
-    return None
-
-
 @app.post("/conversations/{conversation_id}/messages")
 def send(conversation_id: int, body: Message, user: dict = Depends(current_user)) -> dict:
     conversation = owned(conversation_id, user)
     history = store.list_messages(conversation_id)
     text = body.text.strip()
     try:
-        content, payload = chat.reply(text, previous_medicine(history), body.profile.model_dump() if body.profile else None)
+        content, payload = chat.reply(text, history, body.profile.model_dump() if body.profile else None)
     except Exception as error:
         print(f"chat error: {error!r}", flush=True)
         raise HTTPException(503, "Service momentanément indisponible, réessayez dans un instant.")
@@ -218,3 +210,22 @@ def send(conversation_id: int, body: Message, user: dict = Depends(current_user)
         store.rename_conversation(user["id"], conversation_id, chat.title_for(payload["route"], text))
     return {"user_message": user_message, "assistant_message": assistant_message,
             "conversation": store.get_conversation(user["id"], conversation_id)}
+
+
+@app.post("/transcribe")
+def transcribe(audio: UploadFile = File(...), language: str = Form("fr"), user: dict = Depends(current_user)) -> dict:
+    if language not in speech.PROMPTS:
+        raise HTTPException(422, "Langue non prise en charge (fr ou en).")
+    data = audio.file.read(speech.MAX_BYTES + 1)
+    if len(data) > speech.MAX_BYTES:
+        raise HTTPException(413, "Enregistrement trop long, gardez-le sous une minute.")
+    if not data:
+        raise HTTPException(422, "Aucun son reçu.")
+    try:
+        text = speech.transcribe(data, audio.filename or "audio.webm", language)
+    except Exception as error:
+        print(f"transcribe error: {error!r}", flush=True)
+        raise HTTPException(503, "La transcription est indisponible, réessayez.")
+    if not text:
+        raise HTTPException(422, "Je n'ai rien entendu. Parlez un peu plus près du micro.")
+    return {"text": text}

@@ -1,10 +1,11 @@
+import re
 from functools import lru_cache
 from typing import Literal
 
 from badil.embedding.chunks import PARAPHARMACY_FILE
 from badil.embedding.model import embed
 from badil.jsonl import read_jsonl
-from badil.labels import dose_in, dose_key, form_of
+from badil.labels import dose_in, dose_key, form_of, short_name
 from badil.graph.query import get_driver, get_medicine, get_medicines, get_substitutes
 from badil.retrieval.names import get_index as get_name_index
 from badil.retrieval.names import brand_word, other_presentations, resolve
@@ -54,6 +55,8 @@ REFERENCE_NOTE = (
 )
 SYMPTOM_POOL = 15
 PARAPHARMACY_LIMIT = 3
+CHILD_FORMS = {"sirop", "sachet", "suppositoire", "suspension buvable", "solution buvable", "gouttes", "poudre"}
+CHILD_RE = re.compile(r"\b(enf|nour|ped|pédia|bb|bébé)", re.I)
 RANGE_LIMIT = 12
 PARAPHARMACY_NOTE = (
     "Produits de parapharmacie et compléments alimentaires : description fournie par le vendeur (tunisiepara.com), "
@@ -124,7 +127,8 @@ def resolve_medicine(query: str, with_leaflet: bool = False) -> tuple[dict | Non
 
 def medtn_citation(medicine: dict) -> dict:
     return {"source": "med.tn", "date": short_date(medicine.get("medtn_checked_at")),
-            "note": f"indication for {medicine['brand_name']}", "url": medicine.get("medtn_url")}
+            "note": f"indication de {medicine['brand_name']}", "label": short_name(medicine["brand_name"]),
+            "url": medicine.get("medtn_url")}
 
 
 def above_reference(record: dict) -> float | None:
@@ -207,8 +211,26 @@ def cheaper_alternatives(query: str, max_price_dt: float | None = None, limit: i
     }
 
 
-def medicines_for_symptom(question: str, limit: int = 5) -> dict:
-    found = search_indications(question, top_k=SYMPTOM_POOL, only_relevant=True)
+def self_administered(medicine: dict) -> bool:
+    return form_of(medicine["brand_name"]) != "injectable"
+
+
+def tried_ingredient(tried: str | None) -> tuple[str | None, str | None]:
+    if not tried:
+        return None, None
+    record, failure = resolve_record(tried)
+    if failure:
+        return tried, None
+    return record["brand_name"], record["active_ingredient"]
+
+
+def child_friendly(medicine: dict) -> bool:
+    return form_of(medicine["brand_name"]) in CHILD_FORMS or bool(CHILD_RE.search(medicine["brand_name"]))
+
+
+def medicines_for_symptom(question: str, limit: int = 5, search_text: str | None = None,
+                          max_price: float | None = None, tried: str | None = None, for_child: bool = False) -> dict:
+    found = search_indications(search_text or question, top_k=SYMPTOM_POOL, only_relevant=True)
     ordered_codes, passages_by_code = [], {}
     for passage in found["results"]:
         for source in passage["sources"]:
@@ -217,24 +239,36 @@ def medicines_for_symptom(question: str, limit: int = 5) -> dict:
                 ordered_codes.append(code)
                 passages_by_code[code] = passage["text"]
     medicines = get_medicines(ordered_codes)
-    relevant = [c for c in ordered_codes if c in medicines][:limit * 2]
-    in_stock = [c for c in relevant if medicines[c].get("out_of_stock") is False]
-    chosen = (in_stock + [c for c in relevant if c not in in_stock])[:limit]
-    parapharmacy = parapharmacy_for(question)
+    tried_name, tried_molecule = tried_ingredient(tried)
+    relevant = [c for c in ordered_codes if c in medicines and self_administered(medicines[c])
+                and not (tried_molecule and same_text(medicines[c]["active_ingredient"], tried_molecule))]
+    affordable = [c for c in relevant if max_price is None
+                  or (medicines[c].get("public_price") is not None and medicines[c]["public_price"] <= max_price)]
+    pool = affordable[:limit * 2]
+    in_stock = [c for c in pool if medicines[c].get("out_of_stock") is False]
+    ranked = in_stock + [c for c in pool if c not in in_stock]
+    if for_child:
+        ranked = [c for c in ranked if child_friendly(medicines[c])] + [c for c in ranked if not child_friendly(medicines[c])]
+    chosen = ranked[:limit]
+    parapharmacy = parapharmacy_for(search_text) if search_text and (chosen or not relevant) else []
     extra = {"parapharmacy": parapharmacy, "parapharmacy_note": PARAPHARMACY_NOTE} if parapharmacy else {}
+    context = {"question": question, "understood_as": search_text or found["search_text"], "max_price": max_price,
+               "for_child": for_child,
+               "tried": tried_name, "tried_ingredient": tried_molecule}
     if not chosen:
+        cheapest = min((medicines[c] for c in relevant if medicines[c].get("public_price") is not None),
+                       key=lambda m: m["public_price"], default=None)
         return {
-            "status": "not_covered",
-            "question": question,
-            "understood_as": found["search_text"],
+            "status": "over_budget" if relevant else "not_covered",
+            **context,
+            "cheapest": medicine_card(cheapest) if cheapest else None,
             "message": "Aucun médicament remboursé par la CNAM ne correspond à cette demande dans notre base. "
                        "Demandez conseil à votre pharmacien.",
             **extra,
         }
     return {
         "status": "found",
-        "question": question,
-        "understood_as": found["search_text"],
+        **context,
         "medicines": [{**medicine_card(medicines[c]), "matched_indication": passages_by_code[c]} for c in chosen],
         "disclaimer": DISCLAIMER + " Ne prenez pas un médicament sur prescription sans ordonnance.",
         "citations": [medtn_citation(medicines[c]) for c in chosen],
@@ -323,6 +357,14 @@ def resolve_record(query: str) -> tuple[dict | None, dict | None]:
     return get_name_index().by_code[resolution["match"]["pct_code"]], None
 
 
+def range_citations(record: dict) -> list[dict]:
+    citations = build_citations(record)
+    for citation in citations:
+        if citation["source"] == "dawi.tn":
+            citation["note"] = "ruptures signalées par les pharmacies pour chaque présentation"
+    return citations
+
+
 def medicine_range(query: str) -> dict:
     record, failure = resolve_record(query)
     if failure:
@@ -337,8 +379,12 @@ def medicine_range(query: str) -> dict:
         "ingredients": sorted({p["active_ingredient"] for p in items}),
         "presentations": items[:RANGE_LIMIT],
         "total": len(items),
-        "citations": build_citations(record),
+        "citations": range_citations(record),
     }
+
+
+def molecules(ingredient: str | None) -> set[str]:
+    return {part.strip().lower() for part in re.split(r"\s*[+/]\s*", ingredient or "") if part.strip()}
 
 
 def same_text(a: str | None, b: str | None) -> bool:
@@ -360,17 +406,22 @@ def compare_medicines(first: str, second: str) -> dict:
         return failure
     a, b = presentation_card(a_record), presentation_card(b_record)
     tier = next((c["tier"] for c in get_substitutes(a["pct_code"]) if c["pct_code"] == b["pct_code"]), None)
-    same_unit = a["pack_unit"] == b["pack_unit"]
+    same_ingredient = same_text(a["active_ingredient"], b["active_ingredient"])
+    a_parts, b_parts = molecules(a["active_ingredient"]), molecules(b["active_ingredient"])
+    comparable = same_ingredient and a["pack_unit"] == b["pack_unit"]
     a_unit, b_unit = unit_price(a), unit_price(b)
     return {
         "status": "found",
         "medicines": [a, b],
         "same_medicine": a["pct_code"] == b["pct_code"],
-        "same_ingredient": same_text(a["active_ingredient"], b["active_ingredient"]),
+        "same_ingredient": same_ingredient,
+        "shared_ingredients": sorted(a_parts & b_parts),
+        "only_first": sorted(a_parts - b_parts),
+        "only_second": sorted(b_parts - a_parts),
         "same_dose": bool(a["dose"]) and dose_key(a["dose"]) == dose_key(b["dose"]),
         "same_form": same_text(a["form"], b["form"]),
         "tier": tier,
-        "cheaper": None if not (same_unit and a_unit and b_unit) or a_unit == b_unit
+        "cheaper": None if not (comparable and a_unit and b_unit) or a_unit == b_unit
         else (a["brand_name"] if a_unit < b_unit else b["brand_name"]),
         "citations": build_citations(a_record, b_record),
         "disclaimer": DISCLAIMER,

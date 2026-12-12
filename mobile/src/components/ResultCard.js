@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, tierColors } from '../theme';
 
@@ -13,12 +13,14 @@ const VALIDATION_LABELS = {
   pharmacist: 'À faire valider par le pharmacien',
   doctor: 'À faire valider par le médecin',
 };
-const SOURCE_NAMES = { 'CNAM reimbursed-medicines list': 'CNAM', 'BDPM (ANSM)': 'BDPM' };
+const MAX_SOURCES = 8;
 
 function followUp(type, suggestion, route) {
   if (type === 'cheaper') return `${suggestion} moins cher`;
   if (type === 'leaflet') return `${suggestion} : ${route?.question || 'notice'}`;
   if (type === 'lookup') return `C'est quoi ${suggestion} ?`;
+  if (type === 'range') return `Quels sont les types de ${suggestion} ?`;
+  if (type === 'compare') return `C'est quoi ${suggestion} ?`;
   return `${suggestion} est en rupture`;
 }
 
@@ -77,32 +79,61 @@ function Bullet({ icon, color, children }) {
   );
 }
 
+function sourceIcon(name) {
+  if (/notice/i.test(name)) return 'document-text-outline';
+  if (/dawi/i.test(name)) return 'storefront-outline';
+  if (/CNAM/i.test(name)) return 'shield-checkmark-outline';
+  return 'link-outline';
+}
+
 function Sources({ citations, disclaimer }) {
   const seen = new Map();
   for (const c of citations || []) {
-    const name = SOURCE_NAMES[c.source] || c.source;
-    if (!seen.has(name)) seen.set(name, c.date);
+    const key = `${c.source}|${c.label || c.note || ''}`;
+    if (!seen.has(key)) seen.set(key, c);
   }
-  if (!seen.size && !disclaimer) return null;
-  const list = [...seen].map(([name, date]) => (date ? `${name} (${date})` : name)).join(' · ');
+  const list = [...seen.values()].slice(0, MAX_SOURCES);
+  if (!list.length && !disclaimer) return null;
   return (
     <View style={styles.sources}>
-      {seen.size ? <Text style={styles.sourcesText}>Sources : {list}</Text> : null}
+      {list.length ? <Text style={styles.sectionTitle}>Sources</Text> : null}
+      <View style={styles.sourceChips}>
+        {list.map((c) => (
+          <Pressable key={`${c.source}${c.label || c.note}`} disabled={!c.url} onPress={() => Linking.openURL(c.url)}
+            accessibilityRole={c.url ? 'link' : 'text'} accessibilityLabel={[c.source, c.note, c.date].filter(Boolean).join(', ')}
+            style={({ pressed, hovered }) => [styles.sourceChip, c.url && styles.sourceChipLink,
+              (pressed || hovered) && c.url && { backgroundColor: `${colors.mint}22` }]}>
+            <Ionicons name={sourceIcon(c.source)} size={14} color={colors.mint} />
+            <Text style={styles.sourceChipText} numberOfLines={1}>
+              {c.label ? `${c.source} · ${c.label}` : c.source}
+              {c.date ? <Text style={styles.sourceDate}>{`  ${c.date}`}</Text> : null}
+            </Text>
+            {c.url ? <Ionicons name="open-outline" size={13} color={colors.mint} /> : null}
+          </Pressable>
+        ))}
+      </View>
+      {list.some((c) => c.url) ? <Text style={styles.sourcesText}>Touchez une source pour ouvrir la page d'origine.</Text> : null}
       {disclaimer ? <Text style={styles.sourcesText}>{disclaimer}</Text> : null}
     </View>
   );
 }
 
-function Row({ title, detail, aside, asideColor = colors.text, tint }) {
+function Row({ title, detail, aside, asideColor = colors.text, tint, url }) {
+  const Wrapper = url ? Pressable : View;
+  const link = url ? {
+    onPress: () => Linking.openURL(url), accessibilityRole: 'link',
+    style: ({ pressed }) => [styles.row, pressed && { opacity: 0.7 }],
+  } : { style: styles.row };
   return (
-    <View style={styles.row}>
+    <Wrapper {...link}>
       {tint ? <View style={[styles.rowDot, { backgroundColor: tint }]} /> : null}
       <View style={{ flex: 1 }}>
         <Text style={styles.rowTitle}>{title}</Text>
         {detail ? <Text style={styles.rowDetail}>{detail}</Text> : null}
       </View>
       {aside ? <Text style={[styles.rowAside, { color: asideColor }]}>{aside}</Text> : null}
-    </View>
+      {url ? <Ionicons name="open-outline" size={14} color={colors.muted} style={{ marginTop: 3 }} /> : null}
+    </Wrapper>
   );
 }
 
@@ -186,18 +217,30 @@ function SymptomCard({ r }) {
       {r.medicines?.length ? (
         <Section title="Médicaments remboursés">
           {r.medicines.map((m) => (
-            <Row key={m.pct_code} title={m.brand_name} tint={colors.mint}
-              detail={[m.active_ingredient, m.matched_indication && `« ${m.matched_indication.slice(0, 110)}… »`]
-                .filter(Boolean).join('\n')}
+            <Row key={m.pct_code} title={m.brand_name} tint={m.out_of_stock ? colors.danger : colors.mint}
+              detail={[m.active_ingredient.toLowerCase(), m.matched_indication && `« ${m.matched_indication.slice(0, 120).trim()}… »`,
+                m.out_of_stock && 'signalé en rupture'].filter(Boolean).join('\n')}
               aside={m.public_price_dt != null ? `${m.public_price_dt} DT` : null} />
           ))}
         </Section>
       ) : null}
+      {r.status === 'over_budget' && r.cheapest ? (
+        <Section title="Le moins cher trouvé">
+          <Row title={r.cheapest.brand_name} tint={colors.amber} detail={r.cheapest.active_ingredient.toLowerCase()}
+            aside={r.cheapest.public_price_dt != null ? `${r.cheapest.public_price_dt} DT` : null} />
+        </Section>
+      ) : null}
       {r.parapharmacy?.length ? (
-        <Section title="Parapharmacie · non vérifié">
-          {r.parapharmacy_note ? <Text style={[styles.small, { marginBottom: 6 }]}>{r.parapharmacy_note}</Text> : null}
+        <Section title="Sans ordonnance · parapharmacie">
+          <View style={[styles.pills, { marginBottom: 6 }]}>
+            <Pill color={colors.amber} icon="information-circle-outline">Non remboursé · non vérifié</Pill>
+          </View>
+          <Text style={[styles.small, { marginTop: 0, marginBottom: 4 }]}>
+            Produits en vente libre sur tunisiepara.com. Leur description vient du vendeur : demandez conseil au pharmacien,
+            surtout pour un enfant, une grossesse ou avec un autre traitement.
+          </Text>
           {r.parapharmacy.map((p) => (
-            <Row key={p.url} title={p.name} tint={colors.amber} detail={p.availability}
+            <Row key={p.url} title={p.name} tint={colors.amber} detail={p.availability} url={p.url}
               aside={p.price_dt != null ? `${p.price_dt} DT` : null} />
           ))}
         </Section>
@@ -255,7 +298,88 @@ function LookupCard({ r }) {
   );
 }
 
-const CARDS = { substitute: SubstituteCard, cheaper: CheaperCard, symptom: SymptomCard, leaflet: LeafletCard, lookup: LookupCard };
+const SWAP_LABELS = {
+  green: 'Interchangeables',
+  yellow: 'Échange avec avis du pharmacien',
+  orange: 'Échange avec avis du médecin',
+};
+
+function packLabel(m) {
+  if (!m.pack_amount) return null;
+  return !m.pack_unit || m.pack_unit === 'unit' ? `boîte de ${m.pack_amount}` : `${m.pack_amount} ${m.pack_unit}`;
+}
+
+function details(m) {
+  return [m.dose, m.form, packLabel(m)].filter(Boolean).join(' · ');
+}
+
+function RangeCard({ r }) {
+  const main = r.presentations?.[0]?.active_ingredient;
+  return (
+    <View>
+      <View style={styles.pills}>
+        <Pill color={colors.mint} icon="layers-outline">{`${r.total} présentation${r.total > 1 ? 's' : ''}`}</Pill>
+        {r.ingredients?.length > 1 ? <Pill color={colors.amber} icon="alert-circle-outline">Molécules différentes</Pill> : null}
+      </View>
+      <Section title="Présentations">
+        {r.presentations.map((p) => (
+          <Row key={p.pct_code} title={p.brand_name}
+            tint={p.out_of_stock ? colors.danger : p.active_ingredient === main ? colors.mint : colors.amber}
+            detail={[details(p), p.active_ingredient !== main && p.active_ingredient.toLowerCase(),
+              p.out_of_stock && 'signalé en rupture'].filter(Boolean).join('\n')}
+            aside={p.public_price_dt != null ? `${p.public_price_dt} DT` : null} />
+        ))}
+      </Section>
+      <Sources citations={r.citations} />
+    </View>
+  );
+}
+
+function CompareCard({ r }) {
+  const [a, b] = r.medicines;
+  const rows = [
+    ['Principe actif', a.active_ingredient, b.active_ingredient, r.same_ingredient],
+    ['Dosage', a.dose, b.dose, r.same_dose],
+    ['Forme', a.form, b.form, r.same_form],
+    ['Boîte', packLabel(a), packLabel(b)],
+    ['Prix public', a.public_price_dt != null && `${a.public_price_dt} DT`, b.public_price_dt != null && `${b.public_price_dt} DT`],
+    ['Laboratoire', a.laboratory, b.laboratory],
+  ].filter(([, x, y]) => x || y);
+  const tier = r.tier ? tierColors[r.tier] : null;
+  return (
+    <View>
+      <View style={styles.pills}>
+        <Pill color={r.same_ingredient ? colors.mint : colors.amber}
+          icon={r.same_ingredient ? 'checkmark-circle' : 'swap-horizontal'}>
+          {r.same_ingredient ? 'Même molécule' : 'Molécules différentes'}
+        </Pill>
+        {tier && SWAP_LABELS[r.tier] ? <Pill color={tier}>{SWAP_LABELS[r.tier]}</Pill> : null}
+      </View>
+      <View style={styles.compareHead}>
+        <Text style={[styles.compareName, r.cheaper === a.brand_name && { color: tierColors.green }]} numberOfLines={3}>{a.brand_name}</Text>
+        <Text style={[styles.compareName, r.cheaper === b.brand_name && { color: tierColors.green }]} numberOfLines={3}>{b.brand_name}</Text>
+      </View>
+      {rows.map(([label, x, y, same]) => (
+        <View key={label} style={styles.compareRow}>
+          <View style={styles.compareLabelRow}>
+            <Text style={styles.factLabel}>{label}</Text>
+            {same === false ? <Ionicons name="alert-circle" size={13} color={colors.amber} /> : null}
+          </View>
+          <View style={styles.compareValues}>
+            <Text style={[styles.compareValue, !x && styles.compareMissing]}>{x || 'non précisé'}</Text>
+            <Text style={[styles.compareValue, !y && styles.compareMissing]}>{y || 'non précisé'}</Text>
+          </View>
+        </View>
+      ))}
+      <Sources citations={r.citations} disclaimer={r.disclaimer} />
+    </View>
+  );
+}
+
+const CARDS = {
+  substitute: SubstituteCard, cheaper: CheaperCard, symptom: SymptomCard, leaflet: LeafletCard, lookup: LookupCard,
+  range: RangeCard, compare: CompareCard,
+};
 
 export default function ResultCard({ payload, onSuggest }) {
   const result = payload?.result;
@@ -306,8 +430,25 @@ const styles = StyleSheet.create({
   fact: { backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8, minWidth: '46%', flexGrow: 1 },
   factLabel: { color: colors.muted, fontFamily: fonts.medium, fontSize: 11.5 },
   factValue: { color: colors.text, fontFamily: fonts.bold, fontSize: 14, marginTop: 2 },
-  sources: { marginTop: 12, gap: 4 },
+  sourceChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 },
+  sourceChip: { flexDirection: 'row', alignItems: 'center', gap: 6, maxWidth: '100%', borderWidth: 1,
+    borderColor: colors.border, borderRadius: 999, paddingHorizontal: 11, paddingVertical: 6 },
+  sourceChipLink: { borderColor: `${colors.mint}55`, backgroundColor: `${colors.mint}0D` },
+  sourceChipText: { flexShrink: 1, color: colors.text, fontFamily: fonts.semi, fontSize: 12.5 },
+  sources: { marginTop: 14, paddingTop: 10, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.06)', gap: 2 },
+  source: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 10 },
+  sourceIndex: { color: colors.faint, fontFamily: fonts.bold, fontSize: 11.5, width: 12, marginTop: 2 },
+  sourceName: { color: colors.text, fontFamily: fonts.semi, fontSize: 12.5 },
+  sourceDate: { color: colors.muted, fontFamily: fonts.medium, fontSize: 11.5 },
+  sourceNote: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17, marginTop: 1 },
   sourcesText: { color: colors.faint, fontFamily: fonts.medium, fontSize: 11.5, lineHeight: 16 },
+  compareHead: { flexDirection: 'row', gap: 12, marginTop: 14, marginBottom: 4 },
+  compareName: { flex: 1, color: colors.text, fontFamily: fonts.heavy, fontSize: 14, lineHeight: 19 },
+  compareRow: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.05)' },
+  compareLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: 3 },
+  compareValues: { flexDirection: 'row', gap: 12 },
+  compareMissing: { color: colors.faint, fontFamily: fonts.medium },
+  compareValue: { flex: 1, color: colors.text, fontFamily: fonts.semi, fontSize: 13.5, lineHeight: 19 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   chip: { borderWidth: 1, borderColor: `${colors.mint}66`, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
   chipText: { color: colors.mint, fontFamily: fonts.semi, fontSize: 13.5 },

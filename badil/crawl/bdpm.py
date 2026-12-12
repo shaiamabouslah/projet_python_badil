@@ -24,6 +24,14 @@ UPDATED_AT_RE = re.compile(r"Mis à jour le\s*:?\s*(\d{2}/\d{2}/\d{4})")
 STEM_LENGTH = 6
 INGREDIENT_SPLIT_RE = re.compile(r"\s*[+/]\s*")
 WORD_RE = re.compile(r"[a-z]{4,}")
+GENERIC_WORDS = {
+    "acide", "chlorhydrate", "bromhydrate", "sodium", "sodique", "potassium", "potassique", "calcium", "calcique",
+    "magnesium", "lysine", "hydrate", "monohydrate", "dihydrate", "trihydrate", "hemihydrate", "sesquihydrate",
+    "anhydre", "base", "sulfate", "maleate", "mesilate", "mesylate", "tartrate", "citrate", "fumarate", "succinate",
+    "acetate", "phosphate", "besilate", "besylate", "bromure", "bromide", "chlorure", "beta", "alpha", "analogue",
+    "chorionique", "biloba",
+}
+SYNONYMS = {"polyvidone": "povidone", "gonadotrophine": "choriogonadotropine"}
 OUTPUT_FILE = DATA_RAW / "bdpm" / "leaflets.jsonl"
 MEDICINES_FILE = DATA_PROCESSED / "medicines.jsonl"
 
@@ -87,8 +95,17 @@ def load_specialties() -> list[dict]:
     return specialties
 
 
-def stems(text: str) -> set[str]:
-    return {word[:STEM_LENGTH] for word in WORD_RE.findall(normalize(text))}
+def words(text: str) -> set[str]:
+    return {SYNONYMS.get(word, word) for word in WORD_RE.findall(normalize(text))}
+
+
+def word_matches(word: str, other: str) -> bool:
+    return word[:STEM_LENGTH] == other[:STEM_LENGTH] and (other not in GENERIC_WORDS or word == other)
+
+
+def part_matches(part: set[str], link: set[str]) -> bool:
+    significant = {w for w in part if w not in GENERIC_WORDS} or part
+    return all(any(word_matches(w, other) for other in link) for w in significant)
 
 
 def load_compositions() -> dict[str, list[set[str]]]:
@@ -97,17 +114,17 @@ def load_compositions() -> dict[str, list[set[str]]]:
         columns = line.split("	")
         if len(columns) < 8:
             continue
-        by_link.setdefault(columns[0], {}).setdefault(columns[7], set()).update(stems(columns[3]))
+        by_link.setdefault(columns[0], {}).setdefault(columns[7], set()).update(words(columns[3]))
     return {cis: list(links.values()) for cis, links in by_link.items()}
 
 
 def same_ingredients(active_ingredient: str, composition: list[set[str]]) -> bool:
-    parts = [stems(part) for part in INGREDIENT_SPLIT_RE.split(active_ingredient) if stems(part)]
+    parts = [words(part) for part in INGREDIENT_SPLIT_RE.split(active_ingredient) if words(part)]
     if len(parts) != len(composition):
         return False
     remaining = list(composition)
     for part in parts:
-        hit = next((link for link in remaining if part & link), None)
+        hit = next((link for link in remaining if part_matches(part, link)), None)
         if hit is None:
             return False
         remaining.remove(hit)

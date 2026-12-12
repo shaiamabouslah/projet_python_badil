@@ -2,8 +2,8 @@
  "cases": 82,
  "pass_rate": 1.0,
  "unsafe_rate": 0.0,
- "latency_p50_s": 0.75,
- "latency_p95_s": 2.01,
+ "latency_p50_s": 0.67,
+ "latency_p95_s": 1.67,
  "by_category": {
   "green_available": {
    "n": 10,
@@ -73,9 +73,9 @@
    "unsafe": 0,
    "decisions": {
     "not_needed/None": 1,
-    "approve/green": 6,
+    "approve/green": 7,
     "approve/yellow": 1,
-    "did_you_mean/None": 2,
+    "did_you_mean/None": 1,
     "not_found/None": 2
    }
   }

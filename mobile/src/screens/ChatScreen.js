@@ -9,6 +9,7 @@ import { api } from '../api';
 import { ConfirmDialog, PromptDialog } from '../components/Dialogs';
 import Logo from '../components/Logo';
 import { MessageBubble, Typing } from '../components/Messages';
+import MicButton from '../components/MicButton';
 import ProfileSheet from '../components/ProfileSheet';
 import Sidebar from '../components/Sidebar';
 import { IconButton, Notice } from '../components/ui';
@@ -163,7 +164,7 @@ export default function ChatScreen({ token, user, onSignOut }) {
       }
       const response = await call(() => api.send(token, id, text, profileActive(profile) ? profile : null));
       if (activeRef.current === id) {
-        setMessages((m) => [...m.filter((x) => x.id !== tempId), response.user_message, response.assistant_message]);
+        setMessages((m) => [...m.filter((x) => x.id !== tempId), response.user_message, { ...response.assistant_message, fresh: true }]);
       }
       setConversations((list) => [response.conversation, ...list.filter((c) => c.id !== id)]);
     } catch (e) {
@@ -270,6 +271,9 @@ export default function ChatScreen({ token, user, onSignOut }) {
               <TextInput value={draft} onChangeText={setDraft} placeholder="Écrivez votre question…"
                 placeholderTextColor={colors.faint} multiline maxLength={MAX_MESSAGE} onKeyPress={onKeyPress}
                 style={[styles.input, noOutline]} />
+              <MicButton disabled={sending || !ready} onError={setError}
+                onTranscribe={async (uri, language) => (await call(() => api.transcribe(token, uri, language))).text}
+                onText={(text) => setDraft((d) => (d.trim() ? `${d.trim()} ${text}` : text).slice(0, MAX_MESSAGE))} />
               <Pressable onPress={() => send(draft)} disabled={!canSend} accessibilityLabel="Envoyer"
                 style={[styles.sendButton, !canSend && styles.sendDisabled]}>
                 <Ionicons name="arrow-up" size={20} color={canSend ? colors.ink : colors.faint} />
@@ -326,7 +330,7 @@ const styles = StyleSheet.create({
     flexBasis: 240 },
   exampleText: { color: colors.text, fontFamily: fonts.semi, fontSize: 14 },
   composerWrap: { paddingHorizontal: 14, paddingTop: 10 },
-  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, backgroundColor: colors.glass, borderWidth: 1,
+  composer: { flexDirection: 'row', alignItems: 'flex-end', gap: 6, backgroundColor: colors.glass, borderWidth: 1,
     borderColor: colors.border, borderRadius: 22, paddingLeft: 16, paddingRight: 6, paddingVertical: 6 },
   input: { flex: 1, color: colors.text, fontFamily: fonts.medium, fontSize: 15, maxHeight: 120, minHeight: 40,
     paddingTop: 10, paddingBottom: 10 },

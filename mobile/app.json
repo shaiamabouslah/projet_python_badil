@@ -23,7 +23,8 @@
       "backgroundColor": "#03141A"
     },
     "plugins": [
-      "expo-font"
+      "expo-font",
+      "expo-audio"
     ],
     "backgroundColor": "#03141A"
   }

@@ -19,8 +19,12 @@ EXACT_BRAND_BONUS = 1.0
 SKELETON_BONUS = 0.8
 MIN_SKELETON_LENGTH = 3
 DOSE_BONUS = 0.5
-CONFIDENT_LEXICAL = 0.43
-CONFIDENT_DENSE = 0.50
+MIN_TYPO_LENGTH = 4
+LONG_WORD_LENGTH = 9
+MIN_INGREDIENT_WORD = 5
+GENERIC_WORDS = {"acide", "sodium", "sodique", "potassium", "calcium", "magnesium", "chlorhydrate", "sulfate",
+                 "phosphate", "citrate", "acetate", "maleate", "fumarate", "succinate", "tartrate", "hydrate",
+                 "monohydrate", "dihydrate", "vitamine", "chlorure", "carbonate", "oxyde"}
 POSSIBLE_LEXICAL = 0.25
 POSSIBLE_DENSE = 0.47
 MAX_SUGGESTIONS = 3
@@ -39,6 +43,25 @@ def skeleton(word: str) -> str:
     for old, new in SKELETON_RULES:
         word = word.replace(old, new)
     return re.sub(r"(.)+", r"", VOWELS_RE.sub("", word))
+
+
+def edit_distance(a: str, b: str) -> int:
+    rows = [list(range(len(b) + 1))] + [[i] + [0] * len(b) for i in range(1, len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            rows[i][j] = min(rows[i - 1][j] + 1, rows[i][j - 1] + 1, rows[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]:
+                rows[i][j] = min(rows[i][j], rows[i - 2][j - 2] + 1)
+    return rows[-1][-1]
+
+
+def close_brand(words: list[str], brand: str) -> bool:
+    return any(edit_distance(w, brand) <= (2 if len(w) >= LONG_WORD_LENGTH else 1)
+               for w in words if len(w) >= MIN_TYPO_LENGTH)
+
+
+def ingredient_words(text: str) -> set[str]:
+    return {w for w in WORD_RE.findall(normalize(text)) if len(w) >= MIN_INGREDIENT_WORD and w not in GENERIC_WORDS}
 
 
 def numbers(text: str) -> set[str]:
@@ -118,17 +141,20 @@ def rank(query: str, top_k: int = 5) -> list[dict]:
         for code, score in ranking:
             best_dense[code] = max(best_dense.get(code, 0.0), score)
     ordered = sorted(scores, key=lambda c: -scores[c])[:top_k]
+    words = WORD_RE.findall(normalize(lexical_query))
     return [
         {**index.by_code[code], "match_score": round(scores[code], 4), "exact_brand": code in exact,
          "skeleton_brand": code in similar, "arabic_query": lexical_query != query,
+         "close_brand": close_brand(words, brand_word(index.by_code[code]["brand_name"])),
+         "ingredient_word": bool(ingredient_words(lexical_query) & ingredient_words(index.by_code[code]["active_ingredient"])),
          "lexical_score": round(best_lexical.get(code, 0.0), 4), "dense_score": round(best_dense.get(code, 0.0), 4)}
         for code in ordered
     ]
 
 
 def confidence(match: dict) -> str:
-    strong = match["lexical_score"] >= CONFIDENT_LEXICAL or match["dense_score"] >= CONFIDENT_DENSE
-    if match["exact_brand"] or strong or (match["skeleton_brand"] and match["arabic_query"]):
+    named = match["exact_brand"] or match["close_brand"] or match["ingredient_word"]
+    if named or (match["skeleton_brand"] and match["arabic_query"]):
         return "confident"
     if match["skeleton_brand"] or match["lexical_score"] >= POSSIBLE_LEXICAL or match["dense_score"] >= POSSIBLE_DENSE:
         return "uncertain"

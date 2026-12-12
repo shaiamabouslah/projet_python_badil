@@ -5,6 +5,7 @@ from typing import TypedDict
 
 from langgraph.graph import END, StateGraph
 
+from badil.crawl.bdpm import DETAIL_URL, OUTPUT_FILE as LEAFLETS_FILE
 from badil.graph.query import get_leaflets, get_medicine, get_substitutes
 from badil.ingestion.cnam import LIST_DATE as CNAM_LIST_DATE
 from badil.retrieval.names import other_presentations
@@ -46,8 +47,22 @@ def short_date(value: str | None) -> str | None:
     return value[:10] if value else None
 
 
+@lru_cache(maxsize=1)
+def leaflet_pages() -> dict[str, dict]:
+    if not LEAFLETS_FILE.exists():
+        return {}
+    pages = {}
+    with LEAFLETS_FILE.open(encoding="utf-8") as f:
+        for line in f:
+            if line.strip():
+                record = json.loads(line)
+                pages[record["key"]] = {"cis_code": record.get("cis_code"), "denomination": record.get("denomination")}
+    return pages
+
+
 def build_citations(*records: dict | None) -> list[dict]:
-    citations = [{"source": "CNAM reimbursed-medicines list", "date": CNAM_LIST_DATE, "note": "brand, DCI, price"}]
+    citations = [{"source": "Liste CNAM des médicaments remboursés", "date": CNAM_LIST_DATE,
+                  "note": "nom, molécule, dosage et prix public"}]
     for record in records:
         if record is None:
             continue
@@ -55,14 +70,19 @@ def build_citations(*records: dict | None) -> list[dict]:
             citations.append({
                 "source": "dawi.tn",
                 "date": short_date(record["dawi_checked_at"]),
-                "note": f"stock check for {record.get('brand_name')}",
+                "note": f"disponibilité de {record.get('brand_name')} dans les pharmacies",
+                "url": "https://www.dawi.tn",
             })
         leaflet = record.get("leaflet")
         if leaflet:
+            page = leaflet_pages().get(leaflet.get("key"), {})
+            denomination = page.get("denomination")
             citations.append({
-                "source": "BDPM (ANSM)",
+                "source": "Notice officielle (BDPM, France)",
                 "date": leaflet.get("official_updated_at") or short_date(leaflet.get("crawled_at")),
-                "note": f"posology/safety data for {record.get('brand_name')}",
+                "note": f"posologie et sécurité, notice consultée : {denomination}" if denomination
+                else "posologie et sécurité, notice de la même molécule",
+                "url": DETAIL_URL.format(cis_code=page["cis_code"]) if page.get("cis_code") else None,
             })
     return citations
 

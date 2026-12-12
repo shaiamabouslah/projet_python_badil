@@ -25,6 +25,12 @@ FRENCH_STOP_WORDS = set(
 )
 
 
+VAGUE_WORDS = set(
+    "trouble troubles infection infections syndrome affection affections maladie maladies irritation inflammation "
+    "chronique aigue severe severes symptome symptomes probleme problemes crise crises".split()
+)
+
+
 def tokenize(text: str) -> list[str]:
     return [t for t in re.findall(r"[a-z]+", normalize(text)) if t not in FRENCH_STOP_WORDS and len(t) > 2]
 
@@ -37,11 +43,11 @@ def stem(word: str) -> str:
 
 
 def stems(text: str) -> set[str]:
-    return {stem(t) for t in tokenize(text) if len(t) >= MIN_STEM_WORD}
+    return {stem(t) for t in tokenize(text) if len(t) >= MIN_STEM_WORD and t not in VAGUE_WORDS}
 
 
 def is_relevant(passage: str, query_stems: set[str], lexical_hit: bool, dense_score: float) -> bool:
-    if lexical_hit or query_stems & stems(passage):
+    if query_stems & stems(passage):
         return True
     return dense_score >= RELEVANT_DENSE and len(passage) >= MIN_DENSE_ONLY_CHARS
 

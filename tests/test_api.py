@@ -3,7 +3,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from badil.api import chat, server, store
+from badil.api import chat, replies, server, store
 
 
 @pytest.fixture
@@ -79,13 +79,14 @@ def test_conversations_crud_and_isolation(client):
     assert client.get("/conversations", headers=amel).json() == []
 
 
-def route(intent, medicine=None, question=None, section=None, max_price=None):
-    return {"intent": intent, "medicine": medicine, "question": question, "section": section, "max_price": max_price}
+def route(intent, medicine=None, question=None, section=None, max_price=None, medicine2=None):
+    return {"intent": intent, "medicine": medicine, "medicine2": medicine2, "question": question, "condition": None,
+            "tried": None, "for_child": False, "section": section, "max_price": max_price}
 
 
 def test_chat_answers_saves_and_titles(client, monkeypatch):
     seen = []
-    monkeypatch.setattr(chat, "route_message", lambda text, previous: seen.append(previous) or (
+    monkeypatch.setattr(chat, "route_message", lambda text, previous, history: seen.append((previous, len(history))) or (
         route("substitute", "Aprovel 150") if "rupture" in text else route("leaflet", previous, "alcool ?")))
     monkeypatch.setattr(chat.service, "find_substitute", lambda medicine, profile: {
         "decision": "approve", "tier": "green", "reason": "out_of_stock", "medicine": "APROVEL Comp Pell 150 MG BT 90",
@@ -100,14 +101,14 @@ def test_chat_answers_saves_and_titles(client, monkeypatch):
     assert first["assistant_message"]["payload"]["result"]["tier"] == "green"
     assert first["conversation"]["title"] == "Substitut : Aprovel 150"
     client.post(f"/conversations/{conversation['id']}/messages", json={"text": "et avec l'alcool ?"}, headers=headers)
-    assert seen == [None, "Aprovel 150"]
+    assert seen == [(None, 0), ("Aprovel 150", 2)]
     history = client.get(f"/conversations/{conversation['id']}/messages", headers=headers).json()
     assert [m["role"] for m in history] == ["user", "assistant", "user", "assistant"]
     assert client.get("/conversations", headers=headers).json()[0]["title"] == "Substitut : Aprovel 150"
 
 
 def test_chat_failure_saves_nothing(client, monkeypatch):
-    monkeypatch.setattr(chat, "route_message", lambda text, previous: route("substitute", "Aprovel"))
+    monkeypatch.setattr(chat, "route_message", lambda text, previous, history: route("substitute", "Aprovel"))
     monkeypatch.setattr(chat.service, "find_substitute", lambda *a: (_ for _ in ()).throw(RuntimeError("neo4j down")))
     headers = register(client)
     conversation = client.post("/conversations", json={}, headers=headers).json()
@@ -117,13 +118,27 @@ def test_chat_failure_saves_nothing(client, monkeypatch):
 
 
 def test_answer_handles_missing_medicine_help_and_suggestions(monkeypatch):
-    assert chat.answer(route("other"), None)[0] == chat.HELP
+    assert chat.answer(route("other"), None)[0] == replies.OFF_TOPIC
     assert chat.answer(route("cheaper"), None)[0] == chat.ASK_MEDICINE
     monkeypatch.setattr(chat.service, "cheaper_alternatives",
                         lambda medicine, price: {"status": "did_you_mean", "suggestions": ["APROVEL 150", "APROZAR 150"]})
     content, result = chat.answer(route("cheaper", "aproval"), None)
     assert "« aproval »" in content and result["suggestions"] == ["APROVEL 150", "APROZAR 150"]
-    assert chat.answer(route("other"), None, "merci beaucoup")[0] == chat.THANKS_REPLY
+    assert chat.answer(route("thanks"), None, "merci beaucoup")[0] in replies.THANKS_REPLIES
+    assert chat.answer(route("about"), None, "qui es-tu ?")[0] == replies.ABOUT
+    assert "Badil" in chat.answer(route("greeting"), None, "bonjour")[0]
+    assert chat.answer(route("compare", "Doliprane"), None)[0] == chat.ASK_SECOND.format(medicine="Doliprane")
+
+
+def test_fallback_route_small_talk():
+    assert chat.fallback_route("merci beaucoup")["intent"] == "thanks"
+    assert chat.fallback_route("bonjour")["intent"] == "greeting"
+
+
+def test_clean_route_keeps_second_medicine_only_for_compare():
+    raw = {"intent": "compare", "medicine": "zyrtek", "medicine2": " aerius "}
+    assert chat.clean_route(raw, None)["medicine2"] == "aerius"
+    assert chat.clean_route({**raw, "intent": "lookup"}, None)["medicine2"] is None
 
 
 def test_clean_route_rejects_bad_llm_output():
@@ -136,3 +151,34 @@ def test_clean_route_rejects_bad_llm_output():
 
 def test_price_limit_means_cheaper():
     assert chat.clean_route({"intent": "substitute", "medicine": "Augmentin", "max_price": 10}, None)["intent"] == "cheaper"
+
+
+def test_transcribe_checks_auth_language_and_silence(client, monkeypatch):
+    from badil.api import speech
+    files = {"audio": ("voice.webm", b"fake-audio", "audio/webm")}
+    assert client.post("/transcribe", files=files, data={"language": "fr"}).status_code == 401
+    headers = register(client)
+    assert client.post("/transcribe", files=files, data={"language": "de"}, headers=headers).status_code == 422
+    seen = []
+    monkeypatch.setattr(speech, "transcribe", lambda data, name, language: seen.append(language) or "Doliprane en rupture")
+    response = client.post("/transcribe", files=files, data={"language": "en"}, headers=headers)
+    assert response.json() == {"text": "Doliprane en rupture"} and seen == ["en"]
+    monkeypatch.setattr(speech, "transcribe", lambda data, name, language: "")
+    assert client.post("/transcribe", files=files, data={"language": "fr"}, headers=headers).status_code == 422
+
+
+def test_silence_hallucinations_are_dropped():
+    from badil.api import speech
+    assert speech.SILENCE_RE.search("Sous-titrage ST' 501")
+    assert not speech.SILENCE_RE.search("Le Doliprane est en rupture")
+
+
+def test_recent_turns_carry_the_topic():
+    history = [{"role": "user", "content": "j'ai la migraine, pas cher sous 10 dinars", "payload": None},
+               {"role": "assistant", "content": "Pour la migraine...", "payload": {"route": {
+                   "intent": "symptom", "medicine": None, "condition": "migraine, céphalée", "max_price": 10.0,
+                   "question": "x", "section": None}}}]
+    turns = chat.recent_turns(history)
+    assert turns[0]["role"] == "patient" and "sujet" not in turns[0]
+    assert turns[1]["sujet"] == {"intent": "symptom", "condition": "migraine, céphalée", "max_price": 10.0}
+    assert chat.previous_medicine(history) is None

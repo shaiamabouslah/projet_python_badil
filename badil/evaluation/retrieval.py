@@ -7,11 +7,12 @@ import numpy as np
 
 from badil.paths import DATA_PROCESSED, ROOT
 from badil.retrieval import passages
-from badil.retrieval.names import brand_word, rank
+from badil.retrieval.names import brand_word, confidence, rank
 from badil.scorer.features import normalize
 
 EVAL_DIR = ROOT / "data" / "eval"
 REPORT_FILE = EVAL_DIR / "retrieval_report.json"
+ABSENT_FILE = EVAL_DIR / "absent_names.json"
 SYMPTOM_LANGS = ["fr", "ar"]
 TOP_K = 5
 SEED = 7
@@ -73,13 +74,21 @@ def evaluate_names() -> dict:
     for case in name_cases(medicines):
         start = time.time()
         hits = rank(case["query"], TOP_K)
-        rows.append({"kind": case["kind"], "top1": name_correct(case, hits[0]),
-                     "hit5": any(name_correct(case, h) for h in hits), "seconds": time.time() - start})
+        top1 = name_correct(case, hits[0])
+        confident = confidence(hits[0]) == "confident"
+        rows.append({"kind": case["kind"], "top1": top1, "hit5": any(name_correct(case, h) for h in hits),
+                     "confident_right": confident and top1, "confident_wrong": confident and not top1,
+                     "seconds": time.time() - start})
     summary = {"n": len(rows), "top1": np.mean([r["top1"] for r in rows]),
-               "hit5": np.mean([r["hit5"] for r in rows]), "ms": 1000 * np.mean([r["seconds"] for r in rows])}
+               "hit5": np.mean([r["hit5"] for r in rows]), "ms": 1000 * np.mean([r["seconds"] for r in rows]),
+               "confident_wrong": np.mean([r["confident_wrong"] for r in rows])}
     for kind in sorted({r["kind"] for r in rows}):
         sub = [r for r in rows if r["kind"] == kind]
         summary[f"top1_{kind}"] = np.mean([r["top1"] for r in sub])
+        summary[f"confident_right_{kind}"] = np.mean([r["confident_right"] for r in sub])
+    absent = json.loads(ABSENT_FILE.read_text(encoding="utf-8"))["names"]
+    summary["absent_n"] = len(absent)
+    summary["absent_confident"] = np.mean([confidence(rank(name, TOP_K)[0]) == "confident" for name in absent])
     return {k: round(float(v), 3) for k, v in summary.items()}
 
 
@@ -106,6 +115,25 @@ def evaluate_symptoms(use_reranker: bool = False, extract_condition: bool | None
         summary[lang] = {"n": len(cases), "p5": round(float(np.mean(p5)), 3),
                          "hit5": round(float(np.mean(hit5)), 3), "seconds": round(float(np.mean(seconds)), 2)}
     return summary
+
+
+def evaluate_patient_symptoms() -> dict:
+    from badil.api.chat import route_message
+    cases = json.loads((EVAL_DIR / "symptom_queries.json").read_text(encoding="utf-8"))
+    shown, relevant, empty, raw_shown, raw_relevant = 0, 0, 0, 0, 0
+    for case in cases:
+        query = case["queries"]["fr_patient"]
+        raw = passages.search_indications(query, TOP_K, only_relevant=True)["results"]
+        raw_shown += len(raw)
+        raw_relevant += sum(symptom_relevant(r, case["relevant"]) for r in raw)
+        route = route_message(query)
+        results = passages.search_indications(route.get("condition") or query, TOP_K, only_relevant=True)["results"]
+        shown += len(results)
+        relevant += sum(symptom_relevant(r, case["relevant"]) for r in results)
+        empty += not results
+    return {"n": len(cases), "raw_precision_of_shown": round(raw_relevant / max(raw_shown, 1), 3),
+            "routed_precision_of_shown": round(relevant / max(shown, 1), 3), "routed_shown": shown,
+            "routed_empty": empty}
 
 
 def evaluate_answers() -> dict:
@@ -137,6 +165,7 @@ def main() -> None:
         "symptoms_condition_for_french": evaluate_symptoms(extract_condition=True),
         "symptoms_with_reranker": evaluate_symptoms(use_reranker=True),
         "symptom_answers_filtered": evaluate_answers(),
+        "symptoms_patient_phrasing": evaluate_patient_symptoms(),
         "note": "seconds exclude the cached Groq translation call (about 0.5 s when not cached)",
     }
     REPORT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=1), encoding="utf-8")

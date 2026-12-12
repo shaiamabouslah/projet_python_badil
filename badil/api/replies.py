@@ -9,7 +9,8 @@ DARIJA_HELLO = ("aslema", "asslema", "ahla", "salam", "sba7", "sbah", "labes", "
 GREETINGS = (
     "Bonjour ! Je suis Badil. Comment puis-je vous aider aujourd'hui : un médicament introuvable, trop cher, ou une "
     "question sur sa notice ?",
-    "Bonjour et bienvenue ! Dites-moi quel médicament vous cherchez ou ce qui vous inquiète, et je regarde ça avec vous.",
+    "Bonjour et bienvenue ! Ici Badil, votre assistant médicaments. Dites-moi quel médicament vous cherchez ou ce qui "
+    "vous inquiète, et je regarde ça avec vous.",
 )
 THANKS_REPLIES = (
     "Avec plaisir ! N'hésitez pas si vous avez une autre question sur un médicament.",
@@ -33,7 +34,9 @@ OFF_TOPIC = (
     "peux trouver un remplaçant à un médicament en rupture, un équivalent moins cher, comparer deux médicaments ou "
     "répondre à une question sur une notice."
 )
+HELLO_WORDS = ("bonjour", "bonsoir", "salut", "hello", "hi", "coucou", "slt")
 MAX_INDICATION = 160
+MAX_TOPIC = 40
 
 
 def join_words(words: list[str]) -> str:
@@ -51,7 +54,9 @@ def after_colon(note: str) -> str:
 def unresolved_reply(result: dict, query: str | None) -> str | None:
     asked = result.get("query") or query or "ce nom"
     if result.get("status") == "did_you_mean" or result.get("decision") == "did_you_mean":
-        return f"Je ne suis pas sûr d'avoir reconnu « {asked} ». Vous pensiez à l'un de ceux-ci ?"
+        return (f"Je ne trouve pas « {asked} » tel quel parmi les médicaments remboursés en Tunisie : il n'y est "
+                "peut-être pas vendu sous ce nom. S'il s'agit d'une faute de frappe, vous pensiez peut-être à l'un "
+                "de ceux-ci (vérifiez bien, ce sont des médicaments différents) :")
     if result.get("status") == "not_found" or result.get("decision") == "not_found":
         return (f"Je ne trouve pas « {asked} » parmi les médicaments remboursés en Tunisie. Pouvez-vous vérifier "
                 "l'orthographe, ou me donner le nom exact écrit sur la boîte ?")
@@ -123,16 +128,53 @@ def cheaper_reply(result: dict, max_price: float | None) -> str:
     return text + " Demandez-le simplement à votre pharmacien."
 
 
-def symptom_reply(result: dict) -> str:
-    extra = " J'ajoute quelques produits de parapharmacie, mais leur description vient du vendeur." \
+def topic_of(result: dict) -> str:
+    understood = (result.get("understood_as") or "").split(",")[0].strip()
+    return lower_first(understood) if understood and len(understood) <= MAX_TOPIC else "ce problème"
+
+
+ELISION_RE = re.compile(r"\b([dD]e|[lL]e|[qQ]ue) ([aeiouyéèêàâAEIOUYÉÈÊÀÂ])")
+
+
+def elide(text: str) -> str:
+    return ELISION_RE.sub(lambda m: f"{m.group(1)[:-1]}'{m.group(2)}", text)
+
+
+def price_text(value: float) -> str:
+    return f"{value:g} DT"
+
+
+def symptom_reply(result: dict, mention_tried: bool = True) -> str:
+    topic, budget = topic_of(result), result.get("max_price")
+    tried = ""
+    if result.get("tried") and mention_tried:
+        molecule = f" ({result['tried_ingredient'].lower()})" if result.get("tried_ingredient") else ""
+        tried = (f"Comme {short_name(result['tried'])}{molecule} ne vous a pas soulagé, je ne vous propose rien "
+                 "avec la même molécule. ")
+    para = " Plus bas, quelques produits de parapharmacie en vente libre (non remboursés)." \
         if result.get("parapharmacy") else ""
-    topic = result.get("understood_as") or result.get("question")
+    if result["status"] == "over_budget":
+        cheapest = result.get("cheapest")
+        cheapest_text = (f" Le moins cher que j'ai trouvé est {short_name(cheapest['brand_name'])} à "
+                         f"{price_text(cheapest['public_price_dt'])}.") if cheapest else ""
+        return (f"{tried}Je n'ai pas trouvé de médicament remboursé en cas de {topic} à moins de {price_text(budget)}."
+                f"{cheapest_text} Votre pharmacien pourra aussi vous conseiller un produit sans ordonnance moins cher.{para}")
     if result["status"] != "found":
-        return (f"Je n'ai pas trouvé de médicament remboursé qui corresponde à « {topic} ». Le plus sûr est d'en "
-                f"parler à votre pharmacien.{extra}")
-    return (f"Voici des médicaments remboursés indiqués en cas de {topic}. Ce n'est pas une prescription : certains "
-            "demandent une ordonnance, et votre pharmacien vous dira lequel vous convient. Consultez un médecin si "
-            f"ça dure ou s'aggrave.{extra}")
+        return (f"{tried}Je n'ai trouvé aucun médicament remboursé par la CNAM en cas de {topic}. Pour ce genre de problème, "
+                f"votre pharmacien peut souvent vous conseiller un produit sans ordonnance.{para}")
+    count = len(result["medicines"])
+    under = f" à moins de {price_text(budget)}" if budget else ""
+    opening = random.choice([
+        f"En cas de {topic}, voici {count} médicament{'s' if count > 1 else ''} remboursé{'s' if count > 1 else ''}"
+        f"{under}.",
+        f"J'ai trouvé {count} médicament{'s' if count > 1 else ''} remboursé{'s' if count > 1 else ''}{under} indiqué"
+        f"{'s' if count > 1 else ''} en cas de {topic}.",
+    ])
+    child = (" Pour un enfant, j'ai mis en premier les formes adaptées (sirop, sachet, suppositoire) ; la dose dépend "
+             "de son âge et de son poids.") if result.get("for_child") else ""
+    return (f"{tried}{opening}{child} Sous chaque nom, j'indique ce que dit sa fiche officielle. Certains demandent "
+            "une ordonnance : votre pharmacien vous dira lequel vous convient. Si ça dure ou s'aggrave, consultez un "
+            f"médecin.{para}")
 
 
 def leaflet_reply(result: dict) -> str:
@@ -183,7 +225,7 @@ def is_thanks(text: str) -> bool:
 def is_greeting(text: str) -> bool:
     words = text.lower().replace("!", " ").replace(",", " ").split()
     return bool(words) and len(words) <= 4 and (
-        any(w in DARIJA_HELLO for w in words) or words[0] in ("bonjour", "bonsoir", "salut", "hello", "coucou", "slt"))
+        any(w in DARIJA_HELLO for w in words) or words[0] in HELLO_WORDS)
 
 
 def greeting_reply(text: str) -> str:
@@ -193,12 +235,27 @@ def greeting_reply(text: str) -> str:
     return random.choice(GREETINGS)
 
 
+def about_reply(text: str) -> str:
+    first = text.lower().replace(",", " ").replace("!", " ").split()[:1]
+    if first and (first[0] in HELLO_WORDS or first[0] in DARIJA_HELLO):
+        return ("Aslema ! " if first[0] in DARIJA_HELLO else "Bonjour ! ") + ABOUT
+    return ABOUT
+
+
 def thanks_reply() -> str:
     return random.choice(THANKS_REPLIES)
 
 
-def ordered(values: list[str], key=None) -> list[str]:
-    return sorted(dict.fromkeys(v for v in values if v), key=key)
+def ordered(values: list[str], key=None, same=lambda v: v) -> list[str]:
+    unique = {}
+    for value in values:
+        if value:
+            unique.setdefault(same(value), value)
+    return sorted(unique.values(), key=key)
+
+
+def based_on(ingredient: str) -> str:
+    return f"d'{ingredient}" if ingredient[:1] in "aeiouyéèh" else f"de {ingredient}"
 
 
 def dose_order(dose: str) -> float:
@@ -215,19 +272,21 @@ def range_reply(result: dict) -> str:
     plural = "s" if total > 1 else ""
     text = f"{brand} existe en {total} présentation{plural} remboursée{plural}"
     ingredients = [i.lower() for i in result["ingredients"]]
+    counts = {i: sum(p["active_ingredient"].lower() == i for p in items) for i in ingredients}
+    main = max(counts, key=counts.get)
     if len(ingredients) == 1:
-        text += f", toutes à base de {ingredients[0]}."
+        text += f", toutes à base {based_on(main)}."
     else:
-        counts = {i: sum(p["active_ingredient"].lower() == i for p in items) for i in ingredients}
-        main = max(counts, key=counts.get)
         others = [i for i in ingredients if i != main]
-        text += (f". La plupart sont à base de {main}, mais certaines contiennent d'autres molécules "
+        text += (f". La plupart sont à base {based_on(main)}, mais certaines contiennent d'autres molécules "
                  f"({join_words(others)}) : ce ne sont pas les mêmes médicaments.")
-    doses = ordered([p["dose"] for p in items], key=dose_order)
+    same_molecule = [p for p in items if p["active_ingredient"].lower() == main]
+    doses = ordered([p["dose"] for p in same_molecule], key=dose_order, same=dose_key)
     forms = ordered([p["form"] for p in items])
     changes = []
     if len(doses) > 1:
-        changes.append(f"le dosage ({join_words(doses)})")
+        label = "le dosage" if len(ingredients) == 1 else f"le dosage en {main}"
+        changes.append(f"{label} ({join_words(doses)})")
     if len(forms) > 1:
         changes.append(f"la forme ({join_words(forms)})")
     if changes:
@@ -238,6 +297,17 @@ def range_reply(result: dict) -> str:
     if total > len(items):
         text += f" Je vous montre les {len(items)} premières ci-dessous."
     return text + " Le bon choix dépend de l'âge, du poids et de la prescription : votre pharmacien vous dira laquelle prendre."
+
+
+def partitive(ingredient: str, word: str = "") -> str:
+    name = ingredient.lower()
+    if name[:1] in "aeiouyéèh":
+        article = "d'" if word == "de" else "de l'"
+    elif name.startswith("vitamine") or name.endswith("e"):
+        article = "de " if word == "de" else "de la "
+    else:
+        article = "de " if word == "de" else "du "
+    return f"{article}{name}"
 
 
 def compare_reply(result: dict) -> str:
@@ -259,9 +329,18 @@ def compare_reply(result: dict) -> str:
             text += " Ils peuvent se remplacer, mais avec l'avis du pharmacien car la posologie peut changer."
         elif differences:
             text += " Ils ne s'échangent pas directement : demandez à votre pharmacien."
+        text += " Ne les prenez pas ensemble : ce serait une double dose."
+    elif result.get("shared_ingredients"):
+        shared = join_words([partitive(i) for i in result["shared_ingredients"]])
+        extras = [(name, result[key]) for name, key in ((first, "only_first"), (second, "only_second")) if result.get(key)]
+        added = " et ".join(f"{name} contient en plus {join_words([partitive(i) for i in items])}" for name, items in extras)
+        text = (f"Les deux contiennent {shared}, mais {added} : ce n'est donc pas exactement le même médicament. "
+                f"Surtout, ne les prenez jamais ensemble, car vous doubleriez la dose {partitive(result['shared_ingredients'][0], 'de')}. "
+                "Demandez à votre pharmacien lequel vous convient.")
     else:
         text = (f"Ce ne sont pas les mêmes médicaments : {first} contient {a['active_ingredient'].lower()} et "
                 f"{second} contient {b['active_ingredient'].lower()}.")
+    if not result["same_ingredient"] and not result.get("shared_ingredients"):
         text += (" Ils sont de la même famille, mais on ne remplace pas l'un par l'autre sans l'avis du médecin."
                  if result["tier"] == "orange" else " Ne remplacez pas l'un par l'autre sans avis médical.")
     if result.get("cheaper"):
