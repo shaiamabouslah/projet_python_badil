@@ -198,6 +198,14 @@ def symptom_reply(result: dict, mention_tried: bool = True) -> str:
     count = len(result["medicines"])
     under = f" à moins de {price_text(budget)}" if budget else ""
     opening = f"En cas de {topic}, voici {count} médicament{'s' if count > 1 else ''} remboursé{'s' if count > 1 else ''}{under}."
+    doctor = [short_name(m["brand_name"]) for m in result["medicines"] if m.get("needs_doctor")]
+    if doctor and len(doctor) == count:
+        opening = (f"En cas de {topic}, les médicaments remboursés que j'ai trouvés{under} sont des anti-infectieux "
+                   "(antibiotiques, antifongiques ou antiviraux) : ils se prennent uniquement sur ordonnance, après "
+                   "avis d'un médecin.")
+    elif doctor:
+        opening += (f" {join_words(list(dict.fromkeys(doctor)))} : anti-infectieux, uniquement sur ordonnance, après avis "
+                    "d'un médecin ; je les ai mis en dernier.")
     child = (" Pour un enfant, j'ai mis en premier les formes adaptées (sirop, sachet, suppositoire) ; la dose dépend "
              "de son âge et de son poids.") if result.get("for_child") else ""
     return (f"{tried}{opening}{child} Sous chaque nom, j'indique ce que dit sa fiche officielle. Certains demandent "

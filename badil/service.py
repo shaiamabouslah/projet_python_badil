@@ -57,6 +57,7 @@ REFERENCE_NOTE = (
     "auprès de la CNAM."
 )
 SYMPTOM_POOL = 15
+DOCTOR_CLASSES = ("INFECTIOLOGIE", "ANTIINFECTIEUX GENERAUX A USAGE SYSTEMIQUE")
 PARAPHARMACY_LIMIT = 3
 PRODUCT_LIMIT = 6
 PRODUCT_STOP_WORDS = set(["pour", "les", "des", "une", "avec", "sans", "peau", "peaux", "visage", "corps", "produit", "produits", "creme", "cremes", "et", "de", "la", "le", "du", "au", "aux", "en", "sur", "tres", "plus"])
@@ -257,6 +258,10 @@ def cheaper_alternatives(query: str, max_price_dt: float | None = None, limit: i
     }
 
 
+def needs_doctor(medicine: dict) -> bool:
+    return medicine.get("therapeutic_class") in DOCTOR_CLASSES
+
+
 def self_administered(medicine: dict) -> bool:
     return form_of(medicine["brand_name"]) != "injectable"
 
@@ -295,6 +300,7 @@ def medicines_for_symptom(question: str, limit: int = 5, search_text: str | None
     ranked = in_stock + [c for c in pool if c not in in_stock]
     if for_child:
         ranked = [c for c in ranked if child_friendly(medicines[c])] + [c for c in ranked if not child_friendly(medicines[c])]
+    ranked = [c for c in ranked if not needs_doctor(medicines[c])] + [c for c in ranked if needs_doctor(medicines[c])]
     chosen = ranked[:limit]
     parapharmacy = parapharmacy_for(search_text, max_price=max_price) if search_text and (chosen or not relevant) else []
     extra = {"parapharmacy": parapharmacy, "parapharmacy_note": PARAPHARMACY_NOTE} if parapharmacy else {}
@@ -315,7 +321,8 @@ def medicines_for_symptom(question: str, limit: int = 5, search_text: str | None
     return {
         "status": "found",
         **context,
-        "medicines": [{**medicine_card(medicines[c]), "matched_indication": passages_by_code[c]} for c in chosen],
+        "medicines": [{**medicine_card(medicines[c]), "matched_indication": passages_by_code[c],
+                       "needs_doctor": needs_doctor(medicines[c])} for c in chosen],
         "disclaimer": DISCLAIMER + " Ne prenez pas un médicament sur prescription sans ordonnance.",
         "citations": [medtn_citation(medicines[c]) for c in chosen],
         **extra,

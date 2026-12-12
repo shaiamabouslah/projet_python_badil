@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 import numpy as np
 from groq import RateLimitError
 
+from badil import llm
 from badil.api import chat, replies, writer
 from badil.evaluation.stats import mean, wilson
 from badil.jsonl import append_jsonl, read_jsonl
@@ -122,14 +123,21 @@ def report() -> dict:
     return result
 
 
-def run(writer_runs: int = WRITER_RUNS) -> bool:
+def run(writer_runs: int = WRITER_RUNS, max_cases: int | None = None) -> bool:
+    llm.use_backup = False
     cases = json.loads(CASES_FILE.read_text(encoding="utf-8"))
     done = read_jsonl(RUNS_FILE)
     routes = {r["id"]: r["route"] for r in done if r["stage"] == "route"}
     written = Counter(r["id"] for r in done if r["stage"] == "write")
     skipped = {r["id"] for r in done if r["stage"] == "skip"}
+    started = 0
     try:
         for case in cases:
+            unfinished = case["id"] not in routes or (case["id"] not in skipped and written[case["id"]] < writer_runs)
+            if unfinished and max_cases is not None and started >= max_cases:
+                print(f"stopped after {max_cases} cases: progress saved, run again to continue.")
+                return False
+            started += unfinished
             if case["id"] not in routes:
                 row = route_case(case)
                 append_jsonl(RUNS_FILE, row)
@@ -160,7 +168,10 @@ def main() -> None:
     if args[:1] == ["fresh"]:
         RUNS_FILE.unlink(missing_ok=True)
         args = args[1:]
-    finished = run(int(args[0]) if args else WRITER_RUNS)
+    max_cases = None
+    if args[:1] == ["limit"]:
+        max_cases, args = int(args[1]), args[2:]
+    finished = run(int(args[0]) if args else WRITER_RUNS, max_cases)
     summary = report()
     print(json.dumps({"finished": finished, "router": summary["router"], "writer": summary["writer"]},
                      ensure_ascii=False, indent=2))

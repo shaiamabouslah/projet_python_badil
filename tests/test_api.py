@@ -135,6 +135,17 @@ def test_fallback_route_small_talk():
     assert chat.fallback_route("bonjour")["intent"] == "greeting"
 
 
+def test_fallback_route_sends_care_products_to_the_product_search(monkeypatch):
+    monkeypatch.setattr(chat, "resolve", lambda text: {"status": "confident"})
+    route = chat.fallback_route("quelles sont le gel nettoyant les plus efficace pour une peaux acneique et ou je peux "
+                                "les achter avec un budget de 45 d")
+    assert (route["intent"], route["product"], route["condition"], route["max_price"]) == (
+        "product", "gel nettoyant", "acné", 45.0)
+    assert chat.fallback_route("un écran solaire pour peau grasse")["product"] == "écran solaire"
+    assert chat.fallback_route("mon augmentin est en rupture")["intent"] == "substitute"
+    assert chat.fallback_route("ma fucidine crème est en rupture")["intent"] == "substitute"
+
+
 def test_clean_route_keeps_second_medicine_only_for_compare():
     raw = {"intent": "compare", "medicine": "zyrtek", "medicine2": " aerius "}
     assert chat.clean_route(raw, None)["medicine2"] == "aerius"

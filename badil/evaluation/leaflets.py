@@ -7,6 +7,7 @@ from collections import defaultdict
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
+from badil import llm
 from badil.embedding.cache import embed_cached
 from badil.embedding.chunks import LEAFLET_SECTIONS, split_text
 from badil.embedding.index import CHUNKS_COLLECTION, close_client, get_client, point_id
@@ -143,6 +144,7 @@ def export() -> None:
 
 
 def main() -> None:
+    llm.use_backup = False
     leaflets = {l["key"]: l for l in read_jsonl(LEAFLETS_FILE)}
     questions = build_questions(list(leaflets.values()))
     QUESTIONS_FILE.write_text(json.dumps(questions, ensure_ascii=False, indent=1), encoding="utf-8")

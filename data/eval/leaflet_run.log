@@ -19,3 +19,62 @@ quota, waiting 90s (attempt 2)
 translated: Que faire si j'ai pris une surdose ?
 translated: Peut‑on le donner à un enfant ?
 quota, waiting 90s (attempt 1)
+translated: Est‑il compatible avec les anticoagulants ?
+translated: Y a-t-il des précautions pour les personnes âgées ?
+quota, waiting 90s (attempt 1)
+translated: Cela peut-il provoquer des nausées ?
+translated: Cela peut-il provoquer des maux de tête ?
+2257 vectors ready, 3934 to embed
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|██████████| 391/391 [00:00<00:00, 14944.71it/s]
+embedded 32/3934
+embedded 64/3934
+embedded 96/3934
+embedded 128/3934
+embedded 160/3934
+embedded 192/3934
+embedded 224/3934
+embedded 256/3934
+embedded 288/3934
+embedded 320/3934
+embedded 352/3934
+embedded 384/3934
+embedded 416/3934
+embedded 448/3934
+embedded 480/3934
+embedded 512/3934
+embedded 544/3934
+embedded 576/3934
+embedded 608/3934
+embedded 640/3934
+embedded 672/3934
+embedded 704/3934
+embedded 736/3934
+embedded 768/3934
+embedded 800/3934
+embedded 832/3934
+embedded 864/3934
+embedded 896/3934
+embedded 928/3934
+embedded 960/3934
+embedded 992/3934
+embedded 1024/3934
+embedded 1056/3934
+embedded 1088/3934
+embedded 1120/3934
+embedded 1152/3934
+embedded 1184/3934
+embedded 1216/3934
+embedded 1248/3934
+embedded 1280/3934
+embedded 1312/3934
+embedded 1344/3934
+embedded 1376/3934
+embedded 1408/3934
+embedded 1440/3934
+embedded 1472/3934
+embedded 1504/3934
+embedded 1536/3934
+embedded 1568/3934
+embedded 1600/3934
+embedded 1632/3934

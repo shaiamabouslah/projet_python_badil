@@ -29,6 +29,11 @@ VAGUE_WORDS = set(
 )
 
 
+OTHER_SENSES = [
+    ("angin", ("angine de poitrine", "angor", "angineu"), ("poitrine", "angor", "cardiaque", "thorax")),
+]
+
+
 def tokenize(text: str) -> list[str]:
     return [t for t in re.findall(r"[a-z]+", normalize(text)) if t not in FRENCH_STOP_WORDS and len(t) > 2]
 
@@ -48,6 +53,13 @@ def is_relevant(passage: str, query_stems: set[str], lexical_hit: bool, dense_sc
     if query_stems & stems(passage):
         return True
     return dense_score >= RELEVANT_DENSE and len(passage) >= MIN_DENSE_ONLY_CHARS
+
+
+def other_sense(query: str, passage: str) -> bool:
+    query, passage = normalize(query), normalize(passage)
+    return any(word in query and not any(m in query for m in query_markers)
+               and any(m in passage for m in passage_markers)
+               for word, passage_markers, query_markers in OTHER_SENSES)
 
 
 def safe_translate(translate, text: str) -> str:
@@ -144,7 +156,8 @@ def hybrid_search(index: HybridIndex, query: str, top_k: int, use_reranker: bool
     if only_relevant:
         keyword_matches, query_stems = set(lexical_hits), stems(search_text)
         order = [i for i in order
-                 if is_relevant(index.passages[i]["text"], query_stems, i in keyword_matches, dense_hits.get(i, 0.0))]
+                 if is_relevant(index.passages[i]["text"], query_stems, i in keyword_matches, dense_hits.get(i, 0.0))
+                 and not other_sense(search_text, index.passages[i]["text"])]
     if use_reranker:
         pool = order[:RERANK_POOL]
         if not pool:

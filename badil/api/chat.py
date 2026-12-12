@@ -1,9 +1,11 @@
 import json
+import re
 
 from badil import service
 from badil.api import replies, writer
 from badil.llm import ask
 from badil.retrieval.names import resolve
+from badil.text import normalize
 
 INTENTS = ("substitute", "cheaper", "symptom", "product", "leaflet", "lookup", "range", "compare", "greeting", "thanks", "about",
            "other")
@@ -65,6 +67,17 @@ ASK_PRODUCT = "Quel type de produit cherchez-vous ? Par exemple un gel nettoyant
 ASK_SECOND = "Avec quel autre médicament voulez-vous comparer {medicine} ?"
 TITLES = {"substitute": "Substitut", "cheaper": "Moins cher", "symptom": "Symptôme", "product": "Produit", "leaflet": "Notice",
           "lookup": "Fiche", "range": "Gamme", "compare": "Comparaison"}
+PRODUCT_TYPES = {"gel nettoyant": "gel nettoyant", "ecran solaire": "écran solaire", "creme solaire": "crème solaire",
+                 "creme hydratante": "crème hydratante", "eau micellaire": "eau micellaire",
+                 "lait demaquillant": "lait démaquillant", "baume a levres": "baume à lèvres", "shampooing": "shampooing",
+                 "deodorant": "déodorant", "dentifrice": "dentifrice", "lait bebe": "lait bébé", "nettoyant": "nettoyant",
+                 "serum": "sérum", "lotion": "lotion", "gommage": "gommage", "masque": "masque", "savon": "savon",
+                 "creme": "crème"}
+GENERIC_PRODUCTS = {"crème", "lotion", "nettoyant", "sérum", "masque", "savon"}
+SKIN_CONDITIONS = {"acne": "acné", "imperfection": "imperfections", "peau grasse": "peau grasse",
+                   "peau seche": "peau sèche", "peau sensible": "peau sensible", "pellicule": "pellicules",
+                   "cheveux gras": "cheveux gras", "eczema": "eczéma"}
+BUDGET_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:d|dt|tnd|dinars?)\b")
 MAX_TITLE = 60
 HISTORY_TURNS = 6
 HISTORY_CHARS = 240
@@ -103,7 +116,15 @@ def fallback_route(text: str) -> dict:
         return {**empty, "intent": "thanks"}
     if replies.is_greeting(text):
         return {**empty, "intent": "greeting"}
-    if resolve(text)["status"] == "confident":
+    plain = normalize(text)
+    product = next((label for word, label in PRODUCT_TYPES.items() if re.search(rf"\b{word}s?\b", plain)), None)
+    named = resolve(text)["status"] == "confident"
+    if product and not (named and product in GENERIC_PRODUCTS):
+        conditions = [label for word, label in SKIN_CONDITIONS.items() if word in plain]
+        budget = BUDGET_RE.search(plain)
+        return {**empty, "intent": "product", "product": product, "condition": ", ".join(dict.fromkeys(conditions)) or None,
+                "max_price": float(budget.group(1).replace(",", ".")) if budget else None}
+    if named:
         return {**empty, "intent": "substitute", "medicine": text}
     return {**empty, "intent": "symptom", "question": text}
 

@@ -189,6 +189,8 @@ python -m badil.evaluation.generation     # router and writer -> generation_repo
 
 The generation benchmark replays the 72 patient messages of `generation_cases.json`. It measures the router (intent and slot accuracy, by language and by intent) and the writer (share of replies whose medicine names, prices and safety warnings are all found in the facts, with the reason for each rejection). Groq's free tier allows 200,000 tokens a day, less than a full run, so progress is saved after every case: run the same command again to resume, `generation fresh` to restart, `generation report` to rebuild the report, and `generation 3` to write each reply three times and measure stability.
 
+The benchmarks share Groq's daily quota with the app, so they run at night: `python -m badil.evaluation.nightly` (Windows task "Badil nightly evaluation", 01:00) skips the night if the API is running on port 8010, runs at most 20 generation cases (about 80,000 tokens, `generation limit 20`), then the leaflet benchmark, and stops at 07:00; both resume the next night. It logs to `data/eval/nightly.log`.
+
 ## Testing
 
 Run the project tests and the linter with:

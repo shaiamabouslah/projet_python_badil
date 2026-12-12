@@ -78,6 +78,8 @@ def required_words(route: dict, result: dict) -> list[str]:
         words.append("ensemble|together|معا")
     if result.get("tier") in ("orange", "red") or result.get("decision") in ("orange", "red"):
         words.append("médecin|medecin|doctor|طبيب")
+    if any(m.get("needs_doctor") for m in result.get("medicines") or []):
+        words.append("ordonnance|médecin|medecin|doctor|prescription|طبيب|وصفة")
     return words
 
 
