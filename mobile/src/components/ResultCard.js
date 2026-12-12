@@ -217,8 +217,10 @@ function SymptomCard({ r }) {
       {r.medicines?.length ? (
         <Section title="Médicaments remboursés">
           {r.medicines.map((m) => (
-            <Row key={m.pct_code} title={m.brand_name} tint={m.out_of_stock ? colors.danger : colors.mint}
-              detail={[m.active_ingredient.toLowerCase(), m.matched_indication && `« ${m.matched_indication.slice(0, 120).trim()}… »`,
+            <Row key={m.pct_code} title={m.brand_name}
+              tint={m.out_of_stock ? colors.danger : m.needs_doctor ? colors.amber : colors.mint}
+              detail={[m.needs_doctor && 'Sur ordonnance · avis du médecin', m.active_ingredient.toLowerCase(),
+                m.matched_indication && `« ${m.matched_indication.slice(0, 120).trim()}… »`,
                 m.out_of_stock && 'signalé en rupture'].filter(Boolean).join('\n')}
               aside={m.public_price_dt != null ? `${m.public_price_dt} DT` : null} />
           ))}

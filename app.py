@@ -153,6 +153,8 @@ def show_symptom(question: str) -> None:
         for m in result["medicines"]:
             with st.container(border=True):
                 st.markdown(f"**{m['brand_name']}** ({m['active_ingredient']})")
+                if m.get("needs_doctor"):
+                    st.warning("Anti-infectieux : uniquement sur ordonnance, après avis du médecin.")
                 st.write(m["matched_indication"])
                 st.caption(f"{m.get('public_price_dt')} DT · {m['availability']}")
         st.caption(result["disclaimer"])
