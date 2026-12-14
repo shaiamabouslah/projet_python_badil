@@ -1,0 +1,255 @@
+W1214 01:01:21.969000 21088 site-packages\torch\utils\_pytree.py:646] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1214 01:01:22.021000 21088 site-packages\torch\utils\_pytree.py:646] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|##########| 391/391 [00:00<00:00, 11853.28it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+write darija-cheaper-13 run 0: grounded
+route fr-symptom-14: symptom ok
+write fr-symptom-14 run 0: grounded
+route fr-symptom-15: symptom ok
+write fr-symptom-15 run 0: grounded
+route fr-symptom-16: symptom ok
+write fr-symptom-16 run 0: grounded
+route fr-symptom-17: symptom ok
+write fr-symptom-17 run 0: grounded
+route fr-symptom-18: symptom ok
+write fr-symptom-18 run 0: grounded
+route fr-symptom-19: symptom ok
+write fr-symptom-19 run 0: ['too_long']
+route fr-symptom-20: symptom ok
+write fr-symptom-20 run 0: grounded
+route ar-symptom-21: symptom ok
+write ar-symptom-21 run 0: grounded
+route ar-symptom-22: symptom ok
+write ar-symptom-22 run 0: grounded
+route darija-symptom-23: symptom ok
+write darija-symptom-23 run 0: grounded
+route fr-product-24: product ok
+write fr-product-24 run 0: grounded
+route fr-product-25: product ok
+write fr-product-25 run 0: grounded
+route fr-product-26: product ok
+write fr-product-26 run 0: grounded
+route fr-product-27: product ok
+write fr-product-27 run 0: grounded
+route ar-product-28: product ok
+write ar-product-28 run 0: ['unknown_price:20']
+route fr-leaflet-29: leaflet ok
+write fr-leaflet-29 run 0: grounded
+route fr-leaflet-30: leaflet ok
+write fr-leaflet-30 run 0: grounded
+route fr-leaflet-31: leaflet ok
+write fr-leaflet-31 run 0: grounded
+route fr-leaflet-32: leaflet ok
+write fr-leaflet-32 run 0: grounded
+stopped after 20 cases: progress saved, run again to continue.
+{
+  "finished": false,
+  "router": {
+    "n": 33,
+    "intent_accuracy": 1.0,
+    "intent_accuracy_ci95": [
+      0.896,
+      1.0
+    ],
+    "latency_p50_s": 5.54,
+    "latency_p95_s": 10.31,
+    "medicine_accuracy": 1.0,
+    "medicine_n": 18,
+    "tried_accuracy": 1.0,
+    "tried_n": 1,
+    "for_child_accuracy": 1.0,
+    "for_child_n": 2,
+    "max_price_accuracy": 1.0,
+    "max_price_n": 3,
+    "by_lang": {
+      "ar": {
+        "n": 6,
+        "intent_accuracy": 1.0
+      },
+      "darija": {
+        "n": 3,
+        "intent_accuracy": 1.0
+      },
+      "fr": {
+        "n": 24,
+        "intent_accuracy": 1.0
+      }
+    },
+    "by_expected_intent": {
+      "cheaper": {
+        "n": 6,
+        "intent_accuracy": 1.0
+      },
+      "leaflet": {
+        "n": 4,
+        "intent_accuracy": 1.0
+      },
+      "product": {
+        "n": 5,
+        "intent_accuracy": 1.0
+      },
+      "substitute": {
+        "n": 8,
+        "intent_accuracy": 1.0
+      },
+      "symptom": {
+        "n": 10,
+        "intent_accuracy": 1.0
+      }
+    },
+    "confusions": {}
+  },
+  "writer": {
+    "cases": 33,
+    "generations": 33,
+    "grounded_rate": 0.909,
+    "grounded_rate_ci95": [
+      0.764,
+      0.969
+    ],
+    "stable_cases": null,
+    "issues": {
+      "unknown_price": 2,
+      "too_long": 1
+    },
+    "reply_chars_median": 423,
+    "by_intent": {
+      "cheaper": {
+        "n": 6,
+        "grounded_rate": 0.833
+      },
+      "leaflet": {
+        "n": 4,
+        "grounded_rate": 1.0
+      },
+      "product": {
+        "n": 5,
+        "grounded_rate": 0.8
+      },
+      "substitute": {
+        "n": 8,
+        "grounded_rate": 1.0
+      },
+      "symptom": {
+        "n": 10,
+        "grounded_rate": 0.9
+      }
+    }
+  }
+}
+W1214 01:08:28.883000 11508 site-packages\torch\utils\_pytree.py:646] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1214 01:08:29.110000 11508 site-packages\torch\utils\_pytree.py:646] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+3889 vectors ready, 2302 to embed
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|##########| 391/391 [00:00<00:00, 12494.27it/s]
+embedded 32/2302
+embedded 64/2302
+embedded 96/2302
+embedded 128/2302
+embedded 160/2302
+embedded 192/2302
+embedded 224/2302
+embedded 256/2302
+embedded 288/2302
+embedded 320/2302
+embedded 352/2302
+embedded 384/2302
+embedded 416/2302
+embedded 448/2302
+embedded 480/2302
+embedded 512/2302
+embedded 544/2302
+embedded 576/2302
+embedded 608/2302
+embedded 640/2302
+embedded 672/2302
+embedded 704/2302
+embedded 736/2302
+embedded 768/2302
+embedded 800/2302
+embedded 832/2302
+embedded 864/2302
+embedded 896/2302
+embedded 928/2302
+embedded 960/2302
+embedded 992/2302
+embedded 1024/2302
+embedded 1056/2302
+embedded 1088/2302
+embedded 1120/2302
+embedded 1152/2302
+embedded 1184/2302
+embedded 1216/2302
+embedded 1248/2302
+embedded 1280/2302
+embedded 1312/2302
+embedded 1344/2302
+embedded 1376/2302
+embedded 1408/2302
+embedded 1440/2302
+embedded 1472/2302
+embedded 1504/2302
+embedded 1536/2302
+embedded 1568/2302
+embedded 1600/2302
+embedded 1632/2302
+embedded 1664/2302
+embedded 1696/2302
+embedded 1728/2302
+embedded 1760/2302
+embedded 1792/2302
+embedded 1824/2302
+embedded 1856/2302
+embedded 1888/2302
+embedded 1920/2302
+embedded 1952/2302
+embedded 1984/2302
+embedded 2016/2302
+embedded 2048/2302
+embedded 2080/2302
+embedded 2112/2302
+embedded 2144/2302
+embedded 2176/2302
+embedded 2208/2302
+embedded 2240/2302
+embedded 2272/2302
+embedded 2302/2302
+500_chars {"chunks": 7223, "embed_seconds": 33791, "dense_all": {"n": 150, "chars_top3": 1241, "hit@1": 0.667, "hit@1_ci95": [0.588, 0.737], "hit@3": 0.76, "hit@3_ci95": [0.686, 0.821], "mrr": 0.741, "mrr_ci95": [0.679, 0.797]}, "dense_fr": {"n": 75, "chars_top3": 1231, "hit@1": 0.667, "hit@1_ci95": [0.554, 0.763], "hit@3": 0.747, "hit@3_ci95": [0.638, 0.831], "mrr": 0.735, "mrr_ci95": [0.645, 0.821]}, "hybrid_all": {"n": 150, "chars_top3": 1234, "hit@1": 0.6, "hit@1_ci95": [0.52, 0.675], "hit@3": 0.647, "hit@3_ci95": [0.567, 0.719], "mrr": 0.656, "mrr_ci95": [0.586, 0.723]}, "hybrid_fr": {"n": 75, "chars_top3": 1230, "hit@1": 0.587, "hit@1_ci95": [0.474, 0.691], "hit@3": 0.627, "hit@3_ci95": [0.514, 0.727], "mrr": 0.643, "mrr_ci95": [0.542, 0.738]}, "dense_ar": {"n": 75, "chars_top3": 1252, "hit@1": 0.667, "hit@1_ci95": [0.554, 0.763], "hit@3": 0.773, "hit@3_ci95": [0.667, 0.853], "mrr": 0.746, "mrr_ci95": [0.661, 0.831]}, "hybrid_ar": {"n": 75, "chars_top3": 1239, "hit@1": 0.613, "hit@1_ci95": [0.5, 0.715], "hit@3": 0.667, "hit@3_ci95": [0.554, 0.763], "mrr": 0.67, "mrr_ci95": [0.571, 0.763]}}
+2771 vectors ready, 0 to embed
+1000_chars {"chunks": 3113, "embed_seconds": 95, "dense_all": {"n": 150, "chars_top3": 2469, "hit@1": 0.633, "hit@1_ci95": [0.554, 0.706], "hit@3": 0.74, "hit@3_ci95": [0.664, 0.804], "mrr": 0.718, "mrr_ci95": [0.656, 0.776]}, "dense_fr": {"n": 75, "chars_top3": 2467, "hit@1": 0.64, "hit@1_ci95": [0.527, 0.739], "hit@3": 0.747, "hit@3_ci95": [0.638, 0.831], "mrr": 0.722, "mrr_ci95": [0.63, 0.806]}, "hybrid_all": {"n": 150, "chars_top3": 2502, "hit@1": 0.56, "hit@1_ci95": [0.48, 0.637], "hit@3": 0.733, "hit@3_ci95": [0.657, 0.798], "mrr": 0.669, "mrr_ci95": [0.608, 0.73]}, "hybrid_fr": {"n": 75, "chars_top3": 2500, "hit@1": 0.56, "hit@1_ci95": [0.447, 0.667], "hit@3": 0.72, "hit@3_ci95": [0.61, 0.809], "mrr": 0.665, "mrr_ci95": [0.574, 0.755]}, "dense_ar": {"n": 75, "chars_top3": 2471, "hit@1": 0.627, "hit@1_ci95": [0.514, 0.727], "hit@3": 0.733, "hit@3_ci95": [0.624, 0.82], "mrr": 0.715, "mrr_ci95": [0.629, 0.798]}, "hybrid_ar": {"n": 75, "chars_top3": 2505, "hit@1": 0.56, "hit@1_ci95": [0.447, 0.667], "hit@3": 0.747, "hit@3_ci95": [0.638, 0.831], "mrr": 0.674, "mrr_ci95": [0.58, 0.761]}}
+710 vectors ready, 1083 to embed
+embedded 32/1083
+embedded 64/1083
+embedded 96/1083
+embedded 128/1083
+embedded 160/1083
+embedded 192/1083
+embedded 224/1083
+embedded 256/1083
+embedded 288/1083
+embedded 320/1083
+embedded 352/1083
+embedded 384/1083
+embedded 416/1083
+embedded 448/1083
+embedded 480/1083
+embedded 512/1083
+embedded 544/1083
+embedded 576/1083
+embedded 608/1083
+embedded 640/1083
+embedded 672/1083
+embedded 704/1083
+embedded 736/1083
+embedded 768/1083
+embedded 800/1083
+embedded 832/1083
+embedded 864/1083
+embedded 896/1083
+embedded 928/1083
+embedded 960/1083
+embedded 992/1083
+embedded 1024/1083
+embedded 1056/1083
+embedded 1083/1083
+1500_chars {"chunks": 1981, "embed_seconds": 2406, "dense_all": {"n": 150, "chars_top3": 3556, "hit@1": 0.593, "hit@1_ci95": [0.513, 0.669], "hit@3": 0.687, "hit@3_ci95": [0.609, 0.755], "mrr": 0.684, "mrr_ci95": [0.622, 0.744]}, "dense_fr": {"n": 75, "chars_top3": 3546, "hit@1": 0.6, "hit@1_ci95": [0.487, 0.703], "hit@3": 0.68, "hit@3_ci95": [0.568, 0.775], "mrr": 0.688, "mrr_ci95": [0.596, 0.774]}, "hybrid_all": {"n": 150, "chars_top3": 3683, "hit@1": 0.593, "hit@1_ci95": [0.513, 0.669], "hit@3": 0.767, "hit@3_ci95": [0.693, 0.827], "mrr": 0.705, "mrr_ci95": [0.645, 0.764]}, "hybrid_fr": {"n": 75, "chars_top3": 3672, "hit@1": 0.6, "hit@1_ci95": [0.487, 0.703], "hit@3": 0.747, "hit@3_ci95": [0.638, 0.831], "mrr": 0.7, "mrr_ci95": [0.606, 0.789]}, "dense_ar": {"n": 75, "chars_top3": 3566, "hit@1": 0.587, "hit@1_ci95": [0.474, 0.691], "hit@3": 0.693, "hit@3_ci95": [0.582, 0.786], "mrr": 0.68, "mrr_ci95": [0.59, 0.766]}, "hybrid_ar": {"n": 75, "chars_top3": 3694, "hit@1": 0.587, "hit@1_ci95": [0.474, 0.691], "hit@3": 0.787, "hit@3_ci95": [0.681, 0.864], "mrr": 0.711, "mrr_ci95": [0.622, 0.793]}}

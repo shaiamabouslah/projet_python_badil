@@ -1,22 +1,51 @@
+import json
 import re
 
 import pytest
-from fastapi.testclient import TestClient
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.test import Client
 
-from badil.api import chat, replies, server, store
+from badil.api import chat, replies
+from badil.web import views
+from badil.web.models import DEFAULT_TITLE
+
+
+class Api:
+    def __init__(self):
+        self.django = Client()
+
+    def call(self, method, path, json_body=None, headers=None, files=None, data=None):
+        send = getattr(self.django, method)
+        headers = headers or {}
+        if files:
+            form = dict(data or {})
+            form.update({name: SimpleUploadedFile(*file) for name, file in files.items()})
+            return send(path, form, headers=headers)
+        if json_body is not None:
+            return send(path, json.dumps(json_body), content_type="application/json", headers=headers)
+        return send(path, headers=headers)
+
+    def get(self, path, headers=None):
+        return self.call("get", path, headers=headers)
+
+    def post(self, path, json=None, headers=None, files=None, data=None):
+        return self.call("post", path, json, headers, files, data)
+
+    def patch(self, path, json=None, headers=None):
+        return self.call("patch", path, json, headers)
+
+    def delete(self, path, headers=None):
+        return self.call("delete", path, headers=headers)
 
 
 @pytest.fixture
-def client(tmp_path, monkeypatch):
-    monkeypatch.setattr(store, "DB_FILE", tmp_path / "test.db")
-    monkeypatch.setattr(server, "WARM_UP", False)
-    with TestClient(server.app) as c:
-        yield c
+def client(db):
+    return Api()
 
 
 def register(client, email="amel@example.com", password="motdepasse1"):
     response = client.post("/auth/register", json={"email": email, "name": "Amel", "password": password})
-    assert response.status_code == 200, response.text
+    assert response.status_code == 200, response.content
     return {"Authorization": f"Bearer {response.json()['token']}"}
 
 
@@ -31,8 +60,10 @@ def test_register_login_and_me(client):
 def test_rejects_weak_password_bad_email_and_missing_token(client):
     assert client.post("/auth/register", json={"email": "a@b.tn", "name": "A", "password": "court"}).status_code == 422
     assert client.post("/auth/register", json={"email": "pas-un-mail", "name": "A", "password": "motdepasse1"}).status_code == 422
+    assert client.get("/me").json() == {"detail": "Connexion requise."}
     assert client.get("/me").status_code == 401
-    assert client.get("/me", headers={"Authorization": "Bearer faux"}).status_code == 401
+    faux = client.get("/me", headers={"Authorization": "Bearer faux"})
+    assert faux.status_code == 401 and faux.json() == {"detail": "Session expirée, reconnectez-vous."}
 
 
 def test_logout_invalidates_token(client):
@@ -59,7 +90,7 @@ def test_reset_code_locks_after_too_many_attempts(client, capsys):
     client.post("/auth/forgot", json={"email": "amel@example.com"})
     code = re.search(r": (\d{6})", capsys.readouterr().out).group(1)
     wrong = "000000" if code != "000000" else "111111"
-    for _ in range(store.RESET_ATTEMPTS):
+    for _ in range(views.RESET_ATTEMPTS):
         client.post("/auth/reset", json={"email": "amel@example.com", "code": wrong, "password": "nouveau123"})
     assert client.post("/auth/reset", json={"email": "amel@example.com", "code": code, "password": "nouveau123"}).status_code == 400
 
@@ -68,7 +99,7 @@ def test_conversations_crud_and_isolation(client):
     amel = register(client)
     sami = register(client, email="sami@example.com")
     created = client.post("/conversations", json={}, headers=amel).json()
-    assert created["title"] == store.DEFAULT_TITLE
+    assert created["title"] == DEFAULT_TITLE
     renamed = client.patch(f"/conversations/{created['id']}", json={"title": "Tension"}, headers=amel).json()
     assert renamed["title"] == "Tension"
     assert [c["title"] for c in client.get("/conversations", headers=amel).json()] == ["Tension"]
@@ -81,7 +112,7 @@ def test_conversations_crud_and_isolation(client):
 
 def route(intent, medicine=None, question=None, section=None, max_price=None, medicine2=None):
     return {"intent": intent, "medicine": medicine, "medicine2": medicine2, "question": question, "condition": None, "product": None,
-            "tried": None, "for_child": False, "section": section, "max_price": max_price}
+            "tried": None, "for_child": False, "section": section, "max_price": max_price, "language": "fr", "allergies": []}
 
 
 def test_chat_answers_saves_and_titles(client, monkeypatch):

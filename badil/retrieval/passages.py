@@ -29,8 +29,10 @@ VAGUE_WORDS = set(
 )
 
 
+DIGESTIVE_SITE = ("abdom", "ventr", "estom", "gastr", "digest", "intest", "colon", "coliq", "duode", "oeso", "bide")
 OTHER_SENSES = [
     ("angin", ("angine de poitrine", "angor", "angineu"), ("poitrine", "angor", "cardiaque", "thorax")),
+    ("tete", ("tete et du cou", "tete et cou"), ("cou", "cancer", "tumeur", "epithelioma")),
 ]
 
 
@@ -49,7 +51,17 @@ def stems(text: str) -> set[str]:
     return {stem(t) for t in tokenize(text) if len(t) >= MIN_STEM_WORD and t not in VAGUE_WORDS}
 
 
+def names_site(text_stems: set[str], site: tuple[str, ...]) -> bool:
+    return any(s.startswith(site) for s in text_stems)
+
+
+def digestive(text: str) -> bool:
+    return names_site(stems(text), DIGESTIVE_SITE)
+
+
 def is_relevant(passage: str, query_stems: set[str], lexical_hit: bool, dense_score: float) -> bool:
+    if names_site(query_stems, DIGESTIVE_SITE):
+        return names_site(stems(passage), DIGESTIVE_SITE)
     if query_stems & stems(passage):
         return True
     return dense_score >= RELEVANT_DENSE and len(passage) >= MIN_DENSE_ONLY_CHARS

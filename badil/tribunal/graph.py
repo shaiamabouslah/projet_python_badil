@@ -276,6 +276,8 @@ def decide(state: TribunalState) -> TribunalState:
 
 def explain(state: TribunalState) -> TribunalState:
     verdict = dict(state["verdict"])
+    if verdict["decision"] == "not_needed":
+        return {"verdict": verdict}
     if verdict["decision"] == "refuse":
         reason = (
             "tous les substituts disponibles sont exclus pour ce patient"

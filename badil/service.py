@@ -11,6 +11,7 @@ from badil.paths import PARAPHARMACY_FILE
 from badil.retrieval.names import brand_word, other_presentations, resolve
 from badil.retrieval.names import get_index as get_name_index
 from badil.retrieval.passages import (
+    digestive,
     get_indication_index,
     get_parapharmacy_index,
     search_indications,
@@ -20,6 +21,7 @@ from badil.retrieval.passages import (
     stems,
     tokenize,
 )
+from badil.safety.allergies import families_in
 from badil.safety.patient import PatientProfile
 from badil.text import normalize
 from badil.tribunal.graph import build_citations, price_change, short_date, stock_label
@@ -57,6 +59,9 @@ REFERENCE_NOTE = (
     "auprès de la CNAM."
 )
 SYMPTOM_POOL = 15
+HARD_ON_STOMACH = {"nsaids", "aspirin"}
+CONTROLLED_RE = re.compile(r"azepam|[^t]azolam|chlordiazepox|clorazep|clobazam|zolpidem|zopiclon|tramadol|morphin|"
+                           r"oxycodon|fentanyl|buprenorph|methadon|tapentadol|nefopam")
 DOCTOR_CLASSES = ("INFECTIOLOGIE", "ANTIINFECTIEUX GENERAUX A USAGE SYSTEMIQUE")
 PARAPHARMACY_LIMIT = 3
 PRODUCT_LIMIT = 6
@@ -258,8 +263,16 @@ def cheaper_alternatives(query: str, max_price_dt: float | None = None, limit: i
     }
 
 
+def doctor_reason(medicine: dict) -> str | None:
+    if medicine.get("therapeutic_class") in DOCTOR_CLASSES:
+        return "anti-infectieux"
+    if CONTROLLED_RE.search(normalize(medicine.get("active_ingredient"))):
+        return "sédatif ou antidouleur fort"
+    return None
+
+
 def needs_doctor(medicine: dict) -> bool:
-    return medicine.get("therapeutic_class") in DOCTOR_CLASSES
+    return doctor_reason(medicine) is not None
 
 
 def self_administered(medicine: dict) -> bool:
@@ -291,8 +304,10 @@ def medicines_for_symptom(question: str, limit: int = 5, search_text: str | None
                 passages_by_code[code] = passage["text"]
     medicines = get_medicines(ordered_codes)
     tried_name, tried_molecule = tried_ingredient(tried)
+    stomach = digestive(found["search_text"])
     relevant = [c for c in ordered_codes if c in medicines and self_administered(medicines[c])
-                and not (tried_molecule and same_text(medicines[c]["active_ingredient"], tried_molecule))]
+                and not (tried_molecule and same_text(medicines[c]["active_ingredient"], tried_molecule))
+                and not (stomach and families_in(medicines[c]["active_ingredient"]) & HARD_ON_STOMACH)]
     affordable = [c for c in relevant if max_price is None
                   or (medicines[c].get("public_price") is not None and medicines[c]["public_price"] <= max_price)]
     pool = affordable[:limit * 2]
@@ -322,7 +337,8 @@ def medicines_for_symptom(question: str, limit: int = 5, search_text: str | None
         "status": "found",
         **context,
         "medicines": [{**medicine_card(medicines[c]), "matched_indication": passages_by_code[c],
-                       "needs_doctor": needs_doctor(medicines[c])} for c in chosen],
+                       "needs_doctor": needs_doctor(medicines[c]), "doctor_reason": doctor_reason(medicines[c])}
+                      for c in chosen],
         "disclaimer": DISCLAIMER + " Ne prenez pas un médicament sur prescription sans ordonnance.",
         "citations": [medtn_citation(medicines[c]) for c in chosen],
         **extra,

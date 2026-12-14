@@ -140,6 +140,19 @@ def elide(text: str) -> str:
     return ELISION_RE.sub(lambda m: f"{m.group(1)[:-1]}'{m.group(2)}", text)
 
 
+def doctor_groups(medicines: list[dict]) -> dict[str, list[str]]:
+    groups = {}
+    for medicine in medicines:
+        groups.setdefault(medicine.get("doctor_reason") or "anti-infectieux", []).append(short_name(medicine["brand_name"]))
+    return groups
+
+
+def doctor_kinds(medicines: list[dict]) -> str:
+    kinds = {"anti-infectieux": "anti-infectieux : antibiotiques, antifongiques ou antiviraux",
+             "sédatif ou antidouleur fort": "sédatifs ou antidouleurs forts"}
+    return " ; ".join(kinds.get(reason, reason) for reason in doctor_groups(medicines))
+
+
 def price_text(value: float) -> str:
     return f"{value:g} DT"
 
@@ -198,14 +211,14 @@ def symptom_reply(result: dict, mention_tried: bool = True) -> str:
     count = len(result["medicines"])
     under = f" à moins de {price_text(budget)}" if budget else ""
     opening = f"En cas de {topic}, voici {count} médicament{'s' if count > 1 else ''} remboursé{'s' if count > 1 else ''}{under}."
-    doctor = [short_name(m["brand_name"]) for m in result["medicines"] if m.get("needs_doctor")]
+    doctor = [m for m in result["medicines"] if m.get("needs_doctor")]
     if doctor and len(doctor) == count:
-        opening = (f"En cas de {topic}, les médicaments remboursés que j'ai trouvés{under} sont des anti-infectieux "
-                   "(antibiotiques, antifongiques ou antiviraux) : ils se prennent uniquement sur ordonnance, après "
-                   "avis d'un médecin.")
+        opening = (f"En cas de {topic}, les médicaments remboursés que j'ai trouvés{under} "
+                   f"({doctor_kinds(doctor)}) se prennent uniquement sur ordonnance, après avis d'un médecin.")
     elif doctor:
-        opening += (f" {join_words(list(dict.fromkeys(doctor)))} : anti-infectieux, uniquement sur ordonnance, après avis "
-                    "d'un médecin ; je les ai mis en dernier.")
+        opening += " " + " ".join(
+            f"{join_words(list(dict.fromkeys(names)))} : {reason}, uniquement sur ordonnance, après avis d'un médecin."
+            for reason, names in doctor_groups(doctor).items()) + " Je les ai mis en dernier."
     child = (" Pour un enfant, j'ai mis en premier les formes adaptées (sirop, sachet, suppositoire) ; la dose dépend "
              "de son âge et de son poids.") if result.get("for_child") else ""
     return (f"{tried}{opening}{child} Sous chaque nom, j'indique ce que dit sa fiche officielle. Certains demandent "

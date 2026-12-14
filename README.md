@@ -99,18 +99,22 @@ Four tabs: substitute (with an optional patient profile in the sidebar), cheaper
 
 ## Running the mobile app
 
-The app in `mobile/` (Expo) talks to a FastAPI server that handles accounts, conversation history and the chat. Start the server first; it holds the local Qdrant index, so the Streamlit app and the benchmarks cannot run at the same time.
+The app in `mobile/` (Expo, React Native) talks to a Django backend (`badil/web/`, Django REST Framework) that handles accounts, conversation history and the chat; the views call the same chat pipeline in `badil/api/`. Start the server first; it holds the local Qdrant index, so the Streamlit app and the benchmarks cannot run at the same time. `--noreload` matters: Django's auto-reloader would start a second process that cannot open the Qdrant index.
 
 ```bash
-python -m uvicorn badil.api.server:app --host 0.0.0.0 --port 8010
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver 0.0.0.0:8010 --noreload
 cd mobile
 npm install
 npx expo start --web
 ```
 
+`createsuperuser` is only needed once, for the admin panel at `http://localhost:8010/admin/` (accounts, conversations, messages, and which replies were written by the LLM or by the template). `python manage.py import_legacy` copies accounts and conversations from the earlier FastAPI database (`data/app/badil.db`); old passwords keep working and are re-hashed by Django at the next login.
+
 The browser version uses `http://<page host>:8010`. In Expo Go (`npx expo start`, then scan the QR code), the app uses the IP of the computer running Expo, so the phone must be on the same Wi-Fi and Windows must allow port 8010 on the private network. `EXPO_PUBLIC_API_URL` overrides the address.
 
-Accounts are stored in `data/app/badil.db` (passwords hashed with PBKDF2, session tokens stored as hashes). Password reset is in demo mode: the 6-digit code is printed in the server console instead of being emailed. The patient profile stays on the device and is sent with each question.
+Accounts are stored in `data/app/badil_web.sqlite3` (Django users, passwords hashed with PBKDF2, app session tokens stored as hashes). Password reset is in demo mode: the 6-digit code is printed in the server console instead of being emailed. The patient profile stays on the device and is sent with each question.
 
 ## Data and indexing
 
@@ -158,7 +162,7 @@ Results on 2026-12-06:
 | Tribunal latency | median 0.6 to 1.3 s, p95 1.8 to 7.6 s, dominated by round trips to Neo4j AuraDB |
 | Name resolution, 519 queries | 98.5 % top-1 (Arabic script 93.3 %, typos 95.9 %) |
 | Symptoms, 20 intents x FR/AR | precision@5 0.78 FR, 0.77 AR; precision of filtered answers 0.87 FR, 0.88 AR |
-| Leaflet passages, 150 questions | dense search beats hybrid at every chunk size; 500 characters is ahead of 1000 (hit@1 0.65 vs 0.61) but not significantly (McNemar p = 0.34), so 1000 is kept |
+| Leaflet passages, 150 questions on 73 leaflets (2026-12-14) | 1000 characters (kept): hit@1 0.633 [0.554, 0.706], hit@3 0.74, same for French and Arabic questions; 500 characters is ahead (0.667) but not significantly (McNemar p = 0.44), 1500 is behind (0.593, p = 0.18); adding keyword search (hybrid) lowers hit@1 at 500 and 1000 characters |
 | "Notice does not mention it" warning | shown for 91 to 94 % of questions the notice does not cover, 14 to 17 % false warnings |
 
 Tribunal latency after merging the medicine and substitute reads into one Neo4j query with a 5-minute cache (2026-12-07): median 0.75 s, p95 2.0 s.
@@ -189,7 +193,7 @@ python -m badil.evaluation.generation     # router and writer -> generation_repo
 
 The generation benchmark replays the 72 patient messages of `generation_cases.json`. It measures the router (intent and slot accuracy, by language and by intent) and the writer (share of replies whose medicine names, prices and safety warnings are all found in the facts, with the reason for each rejection). Groq's free tier allows 200,000 tokens a day, less than a full run, so progress is saved after every case: run the same command again to resume, `generation fresh` to restart, `generation report` to rebuild the report, and `generation 3` to write each reply three times and measure stability.
 
-The benchmarks share Groq's daily quota with the app, so they run at night: `python -m badil.evaluation.nightly` (Windows task "Badil nightly evaluation", 01:00) skips the night if the API is running on port 8010, runs at most 20 generation cases (about 80,000 tokens, `generation limit 20`), then the leaflet benchmark, and stops at 07:00; both resume the next night. It logs to `data/eval/nightly.log`.
+The benchmarks share Groq's daily quota with the app, so they run at night: `python -m badil.evaluation.nightly` (Windows task "Badil nightly evaluation", 01:00) skips the night if the API is running on port 8010, runs at most 20 generation cases (about 80,000 tokens, `generation limit 20`), then the leaflet benchmark, and stops at 07:00 by the wall clock (also when the PC slept); both resume the next night. It logs to `data/eval/nightly.log`.
 
 ## Testing
 

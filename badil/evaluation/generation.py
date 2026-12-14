@@ -7,7 +7,7 @@ import numpy as np
 from groq import RateLimitError
 
 from badil import llm
-from badil.api import chat, replies, writer
+from badil.api import allergy_check, chat, replies, writer
 from badil.evaluation.stats import mean, wilson
 from badil.jsonl import append_jsonl, read_jsonl
 from badil.paths import EVAL_DIR
@@ -54,18 +54,22 @@ def route_case(case: dict) -> dict:
     expected = case["expected"]
     return {"stage": "route", "id": case["id"], "lang": case["lang"], "expected_intent": expected["intent"],
             "intent": route["intent"], "intent_ok": route["intent"] == expected["intent"],
-            "slots": {slot: slot_correct(slot, expected[slot], route.get(slot)) for slot in SLOTS if slot in expected},
+            "slots": {**{slot: slot_correct(slot, expected[slot], route.get(slot)) for slot in SLOTS if slot in expected},
+                      "language": route.get("language") == case["lang"]},
             "seconds": round(time.time() - start, 2), "route": route}
 
 
 def write_case(case: dict, route: dict, run: int) -> dict | None:
     if route["intent"] in chat.SMALL_TALK:
         return None
+    route = {**route, "language": route.get("language") or case["lang"]}
     draft, result = chat.answer(route, None, case["message"])
     if not result:
         return None
-    draft = replies.elide(draft)
-    text, facts = patiently(lambda: writer.generate(case["message"], result, draft, chat.recent_turns(case["history"])))
+    result = allergy_check.review(result, [], case["history"])
+    draft = replies.elide(allergy_check.with_allergy_notes(draft, result))
+    text, facts = patiently(lambda: writer.generate(case["message"], result, draft, chat.recent_turns(case["history"]),
+                                                    route["language"]))
     issues = writer.grounding_issues(text, facts, case["message"], route, result)
     return {"stage": "write", "id": case["id"], "run": run, "intent": route["intent"], "text": text,
             "issues": issues, "grounded": not issues}
@@ -84,7 +88,7 @@ def router_summary(rows: list[dict]) -> dict:
     summary = {"n": len(rows), "intent_accuracy": mean(flags), "intent_accuracy_ci95": wilson(flags),
                "latency_p50_s": round(float(np.percentile(seconds, 50)), 2),
                "latency_p95_s": round(float(np.percentile(seconds, 95)), 2)}
-    for slot in SLOTS:
+    for slot in (*SLOTS, "language"):
         values = [r["slots"][slot] for r in rows if slot in r["slots"]]
         if values:
             summary[f"{slot}_accuracy"] = mean(values)

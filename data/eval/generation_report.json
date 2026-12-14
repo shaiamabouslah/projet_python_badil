@@ -1,6 +1,118 @@
 {
-  "router": null,
-  "writer": null,
+  "router": {
+    "n": 33,
+    "intent_accuracy": 1.0,
+    "intent_accuracy_ci95": [
+      0.896,
+      1.0
+    ],
+    "latency_p50_s": 5.54,
+    "latency_p95_s": 10.31,
+    "medicine_accuracy": 1.0,
+    "medicine_n": 18,
+    "tried_accuracy": 1.0,
+    "tried_n": 1,
+    "for_child_accuracy": 1.0,
+    "for_child_n": 2,
+    "max_price_accuracy": 1.0,
+    "max_price_n": 3,
+    "by_lang": {
+      "ar": {
+        "n": 6,
+        "intent_accuracy": 1.0
+      },
+      "darija": {
+        "n": 3,
+        "intent_accuracy": 1.0
+      },
+      "fr": {
+        "n": 24,
+        "intent_accuracy": 1.0
+      }
+    },
+    "by_expected_intent": {
+      "cheaper": {
+        "n": 6,
+        "intent_accuracy": 1.0
+      },
+      "leaflet": {
+        "n": 4,
+        "intent_accuracy": 1.0
+      },
+      "product": {
+        "n": 5,
+        "intent_accuracy": 1.0
+      },
+      "substitute": {
+        "n": 8,
+        "intent_accuracy": 1.0
+      },
+      "symptom": {
+        "n": 10,
+        "intent_accuracy": 1.0
+      }
+    },
+    "confusions": {}
+  },
+  "writer": {
+    "cases": 33,
+    "generations": 33,
+    "grounded_rate": 0.909,
+    "grounded_rate_ci95": [
+      0.764,
+      0.969
+    ],
+    "stable_cases": null,
+    "issues": {
+      "unknown_price": 2,
+      "too_long": 1
+    },
+    "reply_chars_median": 423,
+    "by_intent": {
+      "cheaper": {
+        "n": 6,
+        "grounded_rate": 0.833
+      },
+      "leaflet": {
+        "n": 4,
+        "grounded_rate": 1.0
+      },
+      "product": {
+        "n": 5,
+        "grounded_rate": 0.8
+      },
+      "substitute": {
+        "n": 8,
+        "grounded_rate": 1.0
+      },
+      "symptom": {
+        "n": 10,
+        "grounded_rate": 0.9
+      }
+    }
+  },
   "router_errors": [],
-  "writer_failures": []
+  "writer_failures": [
+    {
+      "id": "fr-cheaper-10",
+      "issues": [
+        "unknown_price:20"
+      ],
+      "text": "Je suis désolé, je n’ai pas trouvé d’équivalent à la même dose qui soit proposé à moins de 20 DT. Le Lyrica 75 mg que nous avons en stock est affiché à 84,33 DT (prix public) avec un tarif de référence CNAM de 50,232 DT. Vous pouvez consulter la fiche détaillée où apparaissent ces informations ainsi que d’autres options éventuelles."
+    },
+    {
+      "id": "fr-symptom-19",
+      "issues": [
+        "too_long"
+      ],
+      "text": "Je comprends que le paracétamol n’a pas soulagé votre douleur dentaire. Je ne peux pas dire quel médicament est le plus efficace, mais la liste est classée par ordre alphabétique et indique les indications et la nécessité éventuelle d’une prescription. Parmi les options disponibles, vous pourriez envisager une gélule de 200 mg contenant du célécoxib, par exemple le produit « X‑BACK 200 mg », disponible en boîtes de 10, 20 ou 30 gélules (prix public : 6,57 €, 12,88 € ou 19,24 €). Une autre alternative est la même molécule sous la marque « ADYBREX 200 mg », boîte de 10 gélules à 8,44 €. Ces produits ne nécessitent pas d’ordonnance, mais il faut vérifier qu’ils conviennent à votre profil (antécédents, grossesse, etc.) et consulter un médecin si la douleur persiste ou s’aggrave. Fiche détaillée : X‑BACK 200 mg (boîte de 10 gélules, 6,57 €) – celecoxib 200 mg, gélule, disponible ; ADYBREX 200 mg (boîte de 10 gélules, 8,44 €) – celecoxib 200 mg, gélule, disponible."
+    },
+    {
+      "id": "ar-product-28",
+      "issues": [
+        "unknown_price:20"
+      ],
+      "text": "أهلاً! إذا كنت تبحث عن كريم واقي من الشمس مناسب للبشرة الدهنية، عندنا خيارات جيدة. مثلاً، يمكنك النظر في Pharmaceris Fluid Fondation N2 SPF50+ 30 ml (سعره 39.9 د.ت) أو Daylong sensitive SPF 50+ Gel fluide léger 50 ml (سعره 52.8 د.ت)؛ كلاهما متوفران في المخزون. تذكّر أن تطبّق الواقي بكمية وفيرة قبل 20 دقيقة من التعرض للشمس وتعيده بعد السباحة أو التعرق. إذا كان لديك أي سؤال إضافي أو تحتاج نصيحة أكثر تخصيصاً، أنا هنا للمساعدة. المنتجات الكاملة والأسعار والروابط موجودة في الفيشة التفصيلية أدناه."
+    }
+  ]
 }

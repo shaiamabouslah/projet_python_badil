@@ -1,0 +1,66 @@
+import re
+
+from rest_framework import serializers
+
+from badil.web.models import MAX_TITLE
+
+MIN_PASSWORD = 8
+MAX_NAME = 60
+MAX_MESSAGE = 1000
+EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def clean_email(value: str) -> str:
+    email = value.strip().lower()
+    if not EMAIL_RE.match(email):
+        raise serializers.ValidationError("Adresse e-mail invalide.")
+    return email
+
+
+def strong_password(value: str) -> str:
+    if len(value) < MIN_PASSWORD:
+        raise serializers.ValidationError(f"Le mot de passe doit contenir au moins {MIN_PASSWORD} caractères.")
+    return value
+
+
+class EmailOnly(serializers.Serializer):
+    email = serializers.CharField(validators=[])
+
+    def validate_email(self, value):
+        return clean_email(value)
+
+
+class Login(EmailOnly):
+    password = serializers.CharField(trim_whitespace=False)
+
+
+class Register(Login):
+    name = serializers.CharField(max_length=MAX_NAME)
+
+    def validate_password(self, value):
+        return strong_password(value)
+
+
+class Reset(Register):
+    name = None
+    code = serializers.CharField()
+
+
+class Title(serializers.Serializer):
+    title = serializers.CharField(max_length=MAX_TITLE)
+
+
+class NewConversation(serializers.Serializer):
+    title = serializers.CharField(max_length=MAX_TITLE, required=False, allow_null=True, allow_blank=True)
+
+
+class Profile(serializers.Serializer):
+    pregnant = serializers.BooleanField(default=False)
+    breastfeeding = serializers.BooleanField(default=False)
+    age_years = serializers.IntegerField(min_value=0, max_value=120, allow_null=True, default=None)
+    allergies = serializers.ListField(child=serializers.CharField(), default=list)
+
+
+class NewMessage(serializers.Serializer):
+    text = serializers.CharField(max_length=MAX_MESSAGE)
+    profile = Profile(allow_null=True, default=None)

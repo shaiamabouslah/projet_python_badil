@@ -33,3 +33,23 @@ def test_generation_cap_stops_and_resumes(monkeypatch, tmp_path):
     assert generation.run(max_cases=2) is True
     rows = generation.read_jsonl(tmp_path / "runs.jsonl")
     assert [r["id"] for r in rows if r["stage"] == "route"] == ["a", "b", "c"]
+
+
+def test_step_is_killed_when_the_wall_clock_passes_the_stop(monkeypatch, tmp_path):
+    import time
+    stop = datetime(2026, 12, 14, 7, 0)
+    times = iter([datetime(2026, 12, 14, 6, 0)] + [datetime(2026, 12, 14, 11, 14)] * 10)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return next(times)
+
+    monkeypatch.setattr(nightly, "datetime", Clock)
+    monkeypatch.setattr(nightly, "LOG_FILE", tmp_path / "nightly.log")
+    monkeypatch.setattr(nightly, "CHECK_SECONDS", 0.1)
+    started = time.monotonic()
+    with (tmp_path / "out.log").open("w") as output:
+        nightly.run_step("slow", ["timeit", "-n", "1", "-r", "1", "import time; time.sleep(60)"], output, stop)
+    assert time.monotonic() - started < 20
+    assert "slow: stopped at 11:14" in (tmp_path / "nightly.log").read_text(encoding="utf-8")

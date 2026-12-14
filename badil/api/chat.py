@@ -2,7 +2,7 @@ import json
 import re
 
 from badil import service
-from badil.api import replies, writer
+from badil.api import allergy_check, replies, writer
 from badil.llm import ask
 from badil.retrieval.names import resolve
 from badil.text import normalize
@@ -14,7 +14,8 @@ SMALL_TALK = ("greeting", "thanks", "about", "other")
 ROUTE_SYSTEM = (
     "Tu analyses le message d'un patient tunisien (français, arabe, darija ou mélange) adressé à Badil, un assistant "
     "sur les médicaments. Réponds uniquement par un objet JSON avec les clés : "
-    "intent, medicine, medicine2, question, condition, product, tried, for_child, section, max_price.\n"
+    "intent, medicine, medicine2, question, condition, product, tried, for_child, section, max_price, language, "
+    "allergies.\n"
     "Tu reçois aussi les derniers échanges (historique). Un message court ou une suite (« et pour un enfant ? », "
     "« je ne sais pas », « il n'a pas marché », « moins cher ? ») continue le même sujet que l'échange précédent : "
     "garde le même intent, le même symptôme, le même médicament et le même budget, sauf si le patient change "
@@ -51,6 +52,13 @@ ROUTE_SYSTEM = (
     "contraindications, warnings, interactions, pregnancy, side_effects, overdose ; sinon null.\n"
     "max_price : prix maximum en dinars si le patient donne un budget (« pas cher, 10 dinars max », « sous 10 DT », "
     "même s'il écrit maladroitement « au dessus de 10 d » en voulant dire pas plus de 10), sinon null.\n"
+    "language : la langue du dernier message du patient : 'fr' (français), 'ar' (arabe ou dialecte tunisien écrit en "
+    "lettres arabes), 'darija' (dialecte tunisien écrit en lettres latines, souvent avec des chiffres : « 3andi », "
+    "« chnowa », « famma », « nechri »), 'en' (anglais). Un message mélangé darija et français est 'darija'.\n"
+    "allergies : la liste des substances, familles ou médicaments auxquels le patient dit être allergique (par "
+    "exemple [« pénicilline »]), sinon []. Si le dernier tour de Badil contient « question_allergie » et que le "
+    "patient répond oui (oui, ih, aywa, نعم, yes), mets ces familles dans allergies et garde l'intent et le "
+    "médicament de l'échange précédent ; s'il répond non, mets [] et garde aussi l'intent et le médicament.\n"
     "Exemples : « zyrtek moins cher » donne intent 'cheaper' et medicine 'zyrtek' ; « c koi le xanaks » donne "
     "intent 'lookup' et medicine 'xanaks' ; « des effets secondaires ? » sans médicament précédent donne intent "
     "'leaflet' et medicine null ; « zyrtek ou aerius, lequel choisir ? » donne intent 'compare', medicine 'zyrtek' "
@@ -81,14 +89,20 @@ BUDGET_RE = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:d|dt|tnd|dinars?)\b")
 MAX_TITLE = 60
 HISTORY_TURNS = 6
 HISTORY_CHARS = 240
-ROUTE_MEMORY = ("intent", "medicine", "medicine2", "condition", "product", "tried", "for_child", "max_price")
+ROUTE_MEMORY = ("intent", "medicine", "medicine2", "condition", "product", "tried", "for_child", "max_price", "allergies")
+LANGUAGES = ("fr", "ar", "darija", "en")
+ARABIC_RE = re.compile(r"[\u0600-\u06ff]")
+
+
+def language_of(text: str) -> str:
+    return "ar" if ARABIC_RE.search(text or "") else "fr"
 
 
 def text_or_none(value) -> str | None:
     return value.strip() if isinstance(value, str) and value.strip() else None
 
 
-def clean_route(raw: dict, previous_medicine: str | None) -> dict:
+def clean_route(raw: dict, previous_medicine: str | None, text: str = "") -> dict:
     intent = raw.get("intent") if raw.get("intent") in INTENTS else "other"
     medicine = text_or_none(raw.get("medicine"))
     section = raw.get("section") if raw.get("section") in service.SECTION_LABELS else None
@@ -106,12 +120,14 @@ def clean_route(raw: dict, previous_medicine: str | None) -> dict:
         "for_child": raw.get("for_child") is True,
         "section": section,
         "max_price": float(price) if isinstance(price, (int, float)) and price > 0 else None,
+        "language": raw.get("language") if raw.get("language") in LANGUAGES else language_of(text),
+        "allergies": [a.strip() for a in raw.get("allergies") or [] if isinstance(a, str) and a.strip()],
     }
 
 
 def fallback_route(text: str) -> dict:
     empty = {"medicine": None, "medicine2": None, "question": None, "condition": None, "product": None, "tried": None,
-             "for_child": False, "section": None, "max_price": None}
+             "for_child": False, "section": None, "max_price": None, "language": language_of(text), "allergies": []}
     if replies.is_thanks(text):
         return {**empty, "intent": "thanks"}
     if replies.is_greeting(text):
@@ -133,7 +149,7 @@ def llm_route(text: str, previous_medicine: str | None = None, history: list[dic
     prompt = json.dumps({"historique": history or [], "medicament_precedent": previous_medicine, "message": text},
                         ensure_ascii=False)
     raw = json.loads(ask(ROUTE_SYSTEM, prompt, json_mode=True, temperature=0))
-    return clean_route(raw if isinstance(raw, dict) else {}, previous_medicine)
+    return clean_route(raw if isinstance(raw, dict) else {}, previous_medicine, text)
 
 
 def route_message(text: str, previous_medicine: str | None = None, history: list[dict] | None = None) -> dict:
@@ -226,9 +242,12 @@ def recent_turns(history: list[dict]) -> list[dict]:
     turns = []
     for message in history[-HISTORY_TURNS:]:
         turn = {"role": "patient" if message["role"] == "user" else "badil", "texte": message["content"][:HISTORY_CHARS]}
-        route = (message.get("payload") or {}).get("route")
+        payload = message.get("payload") or {}
+        route = payload.get("route")
         if route:
             turn["sujet"] = {k: v for k, v in route.items() if v and k in ROUTE_MEMORY}
+        if payload.get("allergy_asked"):
+            turn["question_allergie"] = allergy_check.labels_of(payload["allergy_asked"])
         turns.append(turn)
     return turns
 
@@ -237,9 +256,18 @@ def reply(text: str, history: list[dict], profile: dict | None) -> tuple[str, di
     turns = recent_turns(history)
     route = route_message(text, previous_medicine(history), turns)
     route["tried_is_new"] = bool(route.get("tried")) and route.get("tried") != previous_value(history, "tried")
+    allergies = allergy_check.stated_allergies(profile, history, route)
+    route["allergies"] = allergies
+    if allergies:
+        profile = {**(profile or {}), "allergies": allergies}
     draft, result = answer(route, profile if has_profile(profile) else None, text)
+    if result and route["intent"] not in SMALL_TALK:
+        result = allergy_check.review(result, allergies, history)
+        draft = allergy_check.with_allergy_notes(draft, result)
     draft = replies.elide(draft)
     content, written = (writer.write(text, route, result, draft, turns) if result and route["intent"] not in SMALL_TALK
                         else (draft, False))
-    return content, {"type": route["intent"], "route": route, "result": result,
-                     "written_by": "llm" if written else "template"}
+    payload = {"type": route["intent"], "route": route, "result": result, "written_by": "llm" if written else "template"}
+    if result and result.get("allergy_question"):
+        payload["allergy_asked"] = result["allergy_question"]["families"]
+    return content, payload

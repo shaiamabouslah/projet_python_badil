@@ -13,3 +13,7 @@ scikit-learn
 joblib
 mcp>=2.3
 pytest
+django>=5.2,<6
+djangorestframework
+django-cors-headers
+pytest-django

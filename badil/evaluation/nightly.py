@@ -2,6 +2,7 @@ import json
 import socket
 import subprocess
 import sys
+import time
 from datetime import datetime, timedelta
 
 from badil.crawl.awake import keep_awake
@@ -12,6 +13,7 @@ API_PORT = 8010
 CASES_PER_NIGHT = 20
 STOP_HOUR = 7
 LOG_FILE = EVAL_DIR / "nightly.log"
+CHECK_SECONDS = 30
 
 
 def log(message: str) -> None:
@@ -46,17 +48,19 @@ def leaflets_done() -> bool:
 
 
 def run_step(name: str, args: list[str], output, stop: datetime) -> None:
-    seconds = (stop - datetime.now()).total_seconds()
-    if seconds < 60:
+    if (stop - datetime.now()).total_seconds() < 60:
         log(f"{name}: no time left before {STOP_HOUR}:00")
         return
     log(f"{name}: started")
-    try:
-        code = subprocess.run([sys.executable, "-m", *args], cwd=ROOT, stdout=output, stderr=subprocess.STDOUT,
-                              timeout=seconds).returncode
-        log(f"{name}: exit {code}")
-    except subprocess.TimeoutExpired:
-        log(f"{name}: stopped at {STOP_HOUR}:00, progress saved")
+    process = subprocess.Popen([sys.executable, "-m", *args], cwd=ROOT, stdout=output, stderr=subprocess.STDOUT)
+    while process.poll() is None:
+        if datetime.now() >= stop:
+            process.kill()
+            process.wait()
+            log(f"{name}: stopped at {datetime.now():%H:%M}, progress saved")
+            return
+        time.sleep(CHECK_SECONDS)
+    log(f"{name}: exit {process.returncode}")
 
 
 def main() -> None:
