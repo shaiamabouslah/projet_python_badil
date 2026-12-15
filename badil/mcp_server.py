@@ -32,7 +32,7 @@ def find_substitute(medicine: str, pregnant: bool = False, breastfeeding: bool =
 
 @mcp.tool()
 def lookup_medicine(medicine: str) -> dict:
-    """Show a medicine's card: active ingredient, dose, form, price, live availability, CNAM prior authorization,
+    """Show a medicine's card: active ingredient, dose, form, price, availability (dated copy of dawi.tn, to confirm at the pharmacy), CNAM prior authorization,
     indication and its other presentations (doses and box sizes)."""
     return service.lookup_medicine(medicine)
 
@@ -63,6 +63,23 @@ def ask_leaflet(medicine: str, question: str) -> dict:
     """Answer a specific question about one medicine (pregnancy, alcohol, children, missed dose...)
     with the most relevant passages of its official leaflet."""
     return service.ask_leaflet(medicine, question)
+
+
+@mcp.tool()
+def nearest_pharmacies(latitude: float | None = None, longitude: float | None = None, place: str | None = None) -> dict:
+    """Find the pharmacies closest to a position (latitude/longitude) or to a Tunisian city or neighbourhood name,
+    from OpenStreetMap. Coverage is partial (about 800 pharmacies) and on-duty pharmacies are not included."""
+    return service.nearest_pharmacies(latitude, longitude, place)
+
+
+@mcp.tool()
+def treatment_reminder(medicine: str, times_per_day: int | None = None, every_hours: int | None = None,
+                       times: list[str] | None = None, duration_days: int | None = None,
+                       days_per_month: int | None = None, start: str | None = None) -> dict:
+    """Build calendar reminders for a treatment rhythm the user states (never guess a dosage): returns one
+    'Add to Google Calendar' link per daily dose time and an .ics file. Times are HH:MM, start is YYYY-MM-DD."""
+    return service.treatment_plan(medicine, times_per_day=times_per_day, every_hours=every_hours, times=times,
+                                  duration_days=duration_days, days_per_month=days_per_month, start=start)
 
 
 if __name__ == "__main__":

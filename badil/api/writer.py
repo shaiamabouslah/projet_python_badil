@@ -2,6 +2,7 @@ import json
 import re
 from functools import lru_cache
 
+from badil.labels import short_name
 from badil.llm import ask
 from badil.paths import MEDICINES_FILE
 from badil.retrieval.names import brand_word
@@ -13,7 +14,7 @@ MAX_ITEMS = 6
 MAX_REPLY_CHARS = 900
 PRICE_TOLERANCE = 0.05
 DROPPED_KEYS = {"disclaimer", "note", "url", "medtn_url", "cis_code", "pct_code", "crawled_at", "leaflet_key",
-                "suggestions", "route"}
+                "suggestions", "route", "ics", "google_url", "map_url"}
 WRITER_SYSTEM = (
     "Tu es Badil, un assistant tunisien qui aide les patients à s'y retrouver dans les médicaments et les produits "
     "de pharmacie. Tu écris la réponse au dernier message du patient, à partir uniquement des faits fournis "
@@ -39,7 +40,13 @@ WRITER_SYSTEM = (
     "pharmacien ou le médecin. N'affirme jamais qu'un produit se prend avec ou sans ordonnance si les faits ne le "
     "disent pas.\n"
     "- Si les faits contiennent « allergy_alerts », commence par cette mise en garde. S'ils contiennent "
-    "« allergy_question », termine par cette question sur l'allergie, posée simplement.\n"
+    "« allergy_question », termine par cette question sur l'allergie, posée simplement. S'ils contiennent "
+    "« prescription_question », termine en demandant directement au patient, en le vouvoyant, s'il a une "
+    "ordonnance pour ces médicaments (par exemple « Avez-vous une ordonnance pour … ? ») ; sans ordonnance, tu lui "
+    "montreras seulement ceux en vente libre. Ne pose jamais une question qui n'est pas dans les faits.\n"
+    "- N'écris jamais « disponible » pour un médicament que les faits signalent en rupture.\n"
+    "- Le champ « prescription » dit si un médicament demande une ordonnance en Tunisie : « none » = vente libre, "
+    "« list_1 », « list_2 » ou « narcotic » = sur ordonnance. Ne dis « vente libre » que pour « none ».\n"
     "- Si les faits ne permettent pas de répondre, dis-le simplement et propose ce que le pharmacien peut faire.\n"
     "Le brouillon fourni est une réponse correcte mais rigide : réécris-la, ne la recopie pas."
 )
@@ -55,6 +62,14 @@ TRANSLATE_SYSTEM = (
     "médicaments, les dosages, les prix et toutes les mises en garde. N'ajoute rien. Réponds uniquement par la "
     "traduction."
 )
+AVAILABLE_RE = re.compile(r"(?<!in)(?<!non )(?<!pas )(?<!plus )disponible")
+SENTENCE_RE = re.compile(r"[.!?\n]")
+CLAUSE_RE = re.compile(r"[.!?;\n]")
+PRESCRIBED = ("list_1", "list_2", "narcotic")
+OTC_RE = re.compile(r"vente libre|(?<!pas )(?<!jamais )sans ordonnance|sans prescription|over the counter|بدون وصفة")
+GROUP_RE = re.compile(r"\b(ces|tous|toutes|les deux|ils|elles|ceux-ci)\b")
+ALLERGY_QUESTION_RE = re.compile(r"(allerg|حساس)[^.!?؟]*[?؟]")
+PRESCRIPTION_QUESTION_RE = re.compile(r"(ordonnance|prescription|وصفة)[^.!?؟]*[?؟]")
 ALLERGY_WORDS = "allerg|حساس|7assas|hassas"
 ARABIC_CHAR_RE = re.compile(r"[\u0600-\u06ff]")
 LETTER_RE = re.compile(r"[^\W\d_]")
@@ -80,7 +95,8 @@ def compact(value, depth: int = 0):
 
 
 def facts_of(result: dict) -> str:
-    first = {k: result[k] for k in ("allergy_alerts", "allergy_question") if result.get(k)}
+    first = {k: result[k] for k in ("allergy_alerts", "allergy_question", "prescription_question")
+             if result.get(k)}
     facts = json.dumps(compact({**first, **result}), ensure_ascii=False)
     return facts[:MAX_FACTS_CHARS]
 
@@ -112,7 +128,8 @@ def arabic_share(text: str) -> float:
 
 
 def plain_numbers(text: str) -> set[str]:
-    return {n.replace(",", ".").rstrip("0").rstrip(".") for n in NUMBER_RE.findall(text)}
+    numbers = (n.replace(",", ".") for n in NUMBER_RE.findall(text))
+    return {n.rstrip("0").rstrip(".") if "." in n else n for n in numbers}
 
 
 def required_words(route: dict, result: dict) -> list[str]:
@@ -122,11 +139,40 @@ def required_words(route: dict, result: dict) -> list[str]:
         words.append("ensemble|en même temps|simultan|together|at the same time|معا|في نفس الوقت|nafs el wa9t|m3a ba3dhom")
     if result.get("allergy_alerts") or result.get("allergy_question"):
         words.append(ALLERGY_WORDS)
+    if result.get("prescription_question"):
+        words.append("ordonnance|prescription|وصفة")
     if result.get("tier") in ("orange", "red") or result.get("decision") in ("orange", "red"):
         words.append("médecin|medecin|doctor|طبيب")
     if any(m.get("needs_doctor") for m in result.get("medicines") or []):
         words.append("ordonnance|médecin|medecin|doctor|prescription|طبيب|وصفة")
     return words
+
+
+def out_of_stock_names(result: dict) -> list[str]:
+    items = [*(result.get("medicines") or []), *(result.get("candidates") or []), *(result.get("substitutes") or [])]
+    return sorted({normalize(short_name(m["brand_name"])) for m in items
+                   if isinstance(m, dict) and m.get("brand_name") and "rupture" in str(m.get("availability") or "")})
+
+
+def prescribed_names(result: dict) -> tuple[set[str], set[str]]:
+    medicines = [m for m in result.get("medicines") or [] if isinstance(m, dict) and m.get("brand_name")]
+    names = {m["brand_name"]: normalize(short_name(m["brand_name"])).split()[0] for m in medicines}
+    prescribed = {names[m["brand_name"]] for m in medicines if m.get("prescription") in PRESCRIBED or m.get("needs_doctor")}
+    return prescribed, set(names.values()) - prescribed
+
+
+def false_otc_claims(text: str, result: dict) -> list[str]:
+    prescribed, free = prescribed_names(result)
+    if not prescribed:
+        return []
+    claims = []
+    for sentence in CLAUSE_RE.split(text):
+        if not OTC_RE.search(sentence):
+            continue
+        named = {name for name in prescribed | free if re.search(rf"\b{re.escape(name)}\b", sentence)}
+        if named & prescribed or not named and GROUP_RE.search(sentence):
+            claims.append(sorted(named & prescribed)[0] if named & prescribed else "groupe")
+    return claims
 
 
 def grounding_issues(text: str, facts: str, question: str, route: dict, result: dict) -> list[str]:
@@ -153,6 +199,13 @@ def grounding_issues(text: str, facts: str, question: str, route: dict, result: 
     lowered = normalize(text)
     issues += [f"missing_warning:{group.split('|')[0]}" for group in required_words(route, result)
                if not any(normalize(w) in lowered for w in group.split("|"))]
+    issues += [f"stock_contradiction:{name}" for name in out_of_stock_names(result)
+               if any(name in sentence and AVAILABLE_RE.search(sentence) for sentence in SENTENCE_RE.split(lowered))]
+    issues += [f"false_otc:{name}" for name in false_otc_claims(lowered, result)]
+    if not result.get("allergy_question") and ALLERGY_QUESTION_RE.search(lowered):
+        issues.append("unasked_question:allergie")
+    if result.get("prescription_question") and not PRESCRIPTION_QUESTION_RE.search(lowered):
+        issues.append("missing_question:ordonnance")
     return issues
 
 

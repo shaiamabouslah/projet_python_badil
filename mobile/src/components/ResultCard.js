@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import * as Location from 'expo-location';
 import { Ionicons } from '@expo/vector-icons';
 import { colors, fonts, tierColors } from '../theme';
 
@@ -397,9 +398,100 @@ function CompareCard({ r }) {
   );
 }
 
+function kmLabel(km) {
+  return km >= 1 ? `${String(km).replace('.', ',')} km` : `${Math.round(km * 100) * 10} m`;
+}
+
+function Action({ icon, label, onPress, trailing }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.action, pressed && { opacity: 0.7 }]}>
+      <Ionicons name={icon} size={16} color={colors.mint} />
+      <Text style={styles.actionText}>{label}</Text>
+      {trailing ? <Ionicons name={trailing} size={13} color={colors.muted} /> : null}
+    </Pressable>
+  );
+}
+
+function LocateButton({ onSuggest }) {
+  const [state, setState] = useState('idle');
+  const locate = async () => {
+    setState('asking');
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        setState('denied');
+        return;
+      }
+      const { coords } = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
+      setState('idle');
+      onSuggest('Pharmacies les plus proches de ma position', { location: { lat: coords.latitude, lon: coords.longitude } });
+    } catch {
+      setState('error');
+    }
+  };
+  return (
+    <View style={{ marginTop: 10 }}>
+      <Action icon="locate-outline" label={state === 'asking' ? 'Localisation…' : 'Partager ma position'} onPress={locate} />
+      {state === 'denied' ? <Text style={styles.small}>Accès à la position refusé : autorisez-le, ou écrivez votre ville.</Text> : null}
+      {state === 'error' ? <Text style={styles.small}>Position introuvable : réessayez, ou écrivez votre ville.</Text> : null}
+    </View>
+  );
+}
+
+function PharmacyCard({ r, onSuggest }) {
+  if (r.status === 'need_location' || r.status === 'unknown_place') return <LocateButton onSuggest={onSuggest} />;
+  const list = r.pharmacies || (r.closest ? [r.closest] : []);
+  const title = r.origin?.kind === 'place' ? `Pharmacies près de ${r.origin.name}` : 'Pharmacies près de vous';
+  return (
+    <View>
+      <Section title={title}>
+        {list.map((p, i) => (
+          <Row key={`${p.url}-${i}`} title={p.name} tint={colors.mint} url={p.url} aside={kmLabel(p.distance_km)}
+            detail={[p.name_ar, p.address, p.phone && `Tél. ${p.phone}`, p.opening_hours && `Horaires : ${p.opening_hours}`]
+              .filter(Boolean).join('\n') || null} />
+        ))}
+        <Text style={styles.small}>Touchez une pharmacie pour ouvrir l'itinéraire. {r.note}</Text>
+      </Section>
+      {r.origin?.kind === 'place' ? <LocateButton onSuggest={onSuggest} /> : null}
+      <Sources citations={r.citations} />
+    </View>
+  );
+}
+
+function downloadIcs(r) {
+  const url = URL.createObjectURL(new Blob([r.ics], { type: 'text/calendar' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = r.ics_name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function ScheduleCard({ r }) {
+  if (r.status !== 'ready') return null;
+  return (
+    <View>
+      <Section title="Rappels de traitement">
+        <Text style={styles.body}>{r.medicine} · {r.summary}</Text>
+        <View style={{ gap: 8, marginTop: 10 }}>
+          {r.events.map((e) => (
+            <Action key={e.time} icon="calendar-outline" trailing="open-outline"
+              label={`Ajouter à Google Agenda · ${Number(e.time.slice(0, 2))} h${e.time.slice(3) === '00' ? '' : e.time.slice(3)}`}
+              onPress={() => Linking.openURL(e.google_url)} />
+          ))}
+          {Platform.OS === 'web' ? (
+            <Action icon="download-outline" label="Télécharger pour mon agenda (.ics)" onPress={() => downloadIcs(r)} />
+          ) : null}
+        </View>
+        <Text style={styles.small}>{r.disclaimer}</Text>
+      </Section>
+    </View>
+  );
+}
+
 const CARDS = {
   substitute: SubstituteCard, cheaper: CheaperCard, symptom: SymptomCard, leaflet: LeafletCard, lookup: LookupCard,
-  range: RangeCard, compare: CompareCard, product: ProductCard,
+  range: RangeCard, compare: CompareCard, product: ProductCard, pharmacy: PharmacyCard, schedule: ScheduleCard,
 };
 
 export default function ResultCard({ payload, onSuggest }) {
@@ -419,10 +511,13 @@ export default function ResultCard({ payload, onSuggest }) {
   }
   if (result.status === 'not_found' || result.decision === 'not_found') return null;
   const Card = CARDS[payload.type];
-  return Card ? <View style={styles.card}><Card r={result} /></View> : null;
+  return Card ? <View style={styles.card}><Card r={result} onSuggest={onSuggest} /></View> : null;
 }
 
 const styles = StyleSheet.create({
+  action: { flexDirection: 'row', alignItems: 'center', gap: 8, alignSelf: 'flex-start', borderWidth: 1,
+    borderColor: `${colors.mint}55`, backgroundColor: `${colors.mint}12`, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 },
+  actionText: { color: colors.text, fontFamily: fonts.semi, fontSize: 13.5 },
   card: { marginTop: 12, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border },
   swap: { flexDirection: 'row', alignItems: 'center', gap: 10, marginBottom: 10, flexWrap: 'wrap' },
   swapFrom: { color: colors.muted, fontFamily: fonts.semi, fontSize: 15, textDecorationLine: 'line-through' },

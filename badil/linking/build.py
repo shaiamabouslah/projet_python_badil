@@ -70,6 +70,9 @@ def close(a: float, b: float) -> bool:
     return abs(a - b) <= DOSE_TOLERANCE * max(a, b)
 
 
+SCHEDULES = {"a": "list_1", "c": "list_2", "b": "narcotic"}
+
+
 def strengths_conflict(name: str, dosage: str | None) -> bool:
     medtn, named = parse_doses(dosage), parse_doses(name)
     if not medtn or not named:
@@ -91,6 +94,13 @@ def forms_conflict(name: str, medtn_form: str | None) -> bool:
     category = "other" not in (a["category"], b["category"]) and form_family(a["category"]) != form_family(b["category"])
     subtype = "none" not in (a["subtype"], b["subtype"]) and a["subtype"] != b["subtype"]
     return category or subtype
+
+
+def prescription_of(schedule: str | None) -> str | None:
+    key = " ".join((schedule or "").lower().split())
+    if key in ("non tableau", "aucun tableau"):
+        return "none"
+    return SCHEDULES.get(key)
 
 
 def same_presentation(name: str, medtn_record: dict) -> bool:
@@ -169,6 +179,7 @@ def build_medicines() -> list[dict]:
             "medtn_url": medtn_record.get("source_url"),
             "medtn_checked_at": medtn_record.get("crawled_at"),
             "medtn_same_presentation": same if medtn_record else None,
+            "prescription": prescription_of(medtn_record.get("schedule")),
             "dawi_price": to_float(dawi_record.get("price")),
             "dawi_checked_at": dawi_record.get("checked_at"),
             "dawi_designation": match.get("designation") if stock_match else None,

@@ -61,3 +61,33 @@ def test_stomach_complaints_never_get_anti_inflammatories(monkeypatch):
     monkeypatch.setattr(service, "medtn_citation", lambda m: None)
     result = service.medicines_for_symptom("douleur abdominale")
     assert [m["brand_name"] for m in result["medicines"]] == ["DEBRICOL"]
+
+
+def rank(monkeypatch, rows, question, for_child=False):
+    found = {"search_text": question, "results": [{"text": text, "sources": [{"pct_code": m["pct_code"]}]} for m, text in rows]}
+    monkeypatch.setattr(service, "search_indications", lambda *a, **k: found)
+    monkeypatch.setattr(service, "get_medicines", lambda codes: {m["pct_code"]: m for m, _ in rows})
+    monkeypatch.setattr(service, "parapharmacy_for", lambda *a, **k: [])
+    result = service.medicines_for_symptom(question, search_text=question, for_child=for_child)
+    return [m["brand_name"].split()[0] for m in result["medicines"]]
+
+
+def medicine(code, name, ingredient, prescription="none"):
+    return {"pct_code": code, "brand_name": name, "active_ingredient": ingredient, "prescription": prescription,
+            "public_price": 5.0, "out_of_stock": False}
+
+
+def test_acute_before_background_and_over_the_counter_first(monkeypatch):
+    rows = [(medicine("1", "PIZOFEN Comp", "PIZOTIFENE", "list_2"), "Traitement de fond de la migraine."),
+            (medicine("2", "RELPAX Comp", "ELETRIPTAN", "list_1"), "Traitement aigu des crises de migraine."),
+            (medicine("3", "ALGESIC Comp", "PARACETAMOL"), "Douleurs aiguës.")]
+    assert rank(monkeypatch, rows, "migraine") == ["ALGESIC", "RELPAX", "PIZOFEN"]
+    assert rank(monkeypatch, rows, "traitement de fond de la migraine")[0] == "PIZOFEN"
+
+
+def test_hormones_need_a_doctor_and_adults_get_adult_forms(monkeypatch):
+    rows = [(medicine("1", "ESTIMA Caps", "PROGESTERONE"), "Troubles des règles."),
+            (medicine("2", "EFFERALGAN Suppo Jeune Enf.", "PARACETAMOL"), "Douleurs."),
+            (medicine("3", "ADOL Comp", "PARACETAMOL"), "Douleurs.")]
+    assert rank(monkeypatch, rows, "règles douloureuses") == ["ADOL", "EFFERALGAN", "ESTIMA"]
+    assert service.doctor_reason({"active_ingredient": "DYDROGESTERONE"}) == "hormone"

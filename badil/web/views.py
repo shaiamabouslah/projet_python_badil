@@ -156,7 +156,7 @@ def messages(request, conversation_id: int):
     text = data["text"].strip()
     profile = dict(data["profile"]) if data["profile"] else None
     try:
-        content, payload = chat.reply(text, history, profile)
+        content, payload = chat.reply(text, history, profile, dict(data["location"]) if data["location"] else None)
     except Exception as error:
         print(f"chat error: {error!r}", flush=True)
         return fail(503, "Service momentanément indisponible, réessayez dans un instant.")

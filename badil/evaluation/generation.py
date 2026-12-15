@@ -32,7 +32,7 @@ def patiently(call):
         try:
             return call()
         except RateLimitError as error:
-            if "(TPD)" in str(error):
+            if llm.daily_limit(error):
                 raise DailyQuotaReached from error
             time.sleep(MINUTE_WAIT_SECONDS)
     return call()
@@ -68,11 +68,12 @@ def write_case(case: dict, route: dict, run: int) -> dict | None:
         return None
     result = allergy_check.review(result, [], case["history"])
     draft = replies.elide(allergy_check.with_allergy_notes(draft, result))
+    start = time.time()
     text, facts = patiently(lambda: writer.generate(case["message"], result, draft, chat.recent_turns(case["history"]),
                                                     route["language"]))
     issues = writer.grounding_issues(text, facts, case["message"], route, result)
     return {"stage": "write", "id": case["id"], "run": run, "intent": route["intent"], "text": text,
-            "issues": issues, "grounded": not issues}
+            "issues": issues, "grounded": not issues, "seconds": round(time.time() - start, 2)}
 
 
 def group(rows: list[dict], key: str) -> dict[str, list[dict]]:
@@ -108,8 +109,13 @@ def writer_summary(rows: list[dict]) -> dict:
             "grounded_rate_ci95": wilson(flags),
             "stable_cases": mean([all(r["grounded"] for r in runs) for runs in by_case.values() if len(runs) > 1])
             if any(len(runs) > 1 for runs in by_case.values()) else None,
+            "fallback_to_template_rate": round(1 - mean(flags), 3),
+            "invented_fact_rate": mean([any(i.split(":")[0].startswith("unknown") for i in r["issues"]) for r in rows]),
             "issues": dict(Counter(issue.split(":")[0] for r in rows for issue in r["issues"])),
             "reply_chars_median": int(np.median(lengths)) if lengths else 0,
+            **({"latency_p50_s": round(float(np.percentile(timed, 50)), 2),
+                "latency_p95_s": round(float(np.percentile(timed, 95)), 2)}
+               if (timed := [r["seconds"] for r in rows if "seconds" in r]) else {}),
             "by_intent": {intent: {"n": len(sub), "grounded_rate": mean([r["grounded"] for r in sub])}
                           for intent, sub in group(rows, "intent").items()}}
 

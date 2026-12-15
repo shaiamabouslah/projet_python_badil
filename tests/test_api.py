@@ -111,7 +111,7 @@ def test_conversations_crud_and_isolation(client):
 
 
 def route(intent, medicine=None, question=None, section=None, max_price=None, medicine2=None):
-    return {"intent": intent, "medicine": medicine, "medicine2": medicine2, "question": question, "condition": None, "product": None,
+    return {"intent": intent, "medicine": medicine, "medicine2": medicine2, "question": question, "condition": None, "product": None, "place": None, "schedule": None, "has_prescription": None,
             "tried": None, "for_child": False, "section": section, "max_price": max_price, "language": "fr", "allergies": []}
 
 
@@ -224,3 +224,18 @@ def test_recent_turns_carry_the_topic():
     assert turns[0]["role"] == "patient" and "sujet" not in turns[0]
     assert turns[1]["sujet"] == {"intent": "symptom", "condition": "migraine, céphalée", "max_price": 10.0}
     assert chat.previous_medicine(history) is None
+
+
+def test_location_reaches_the_pharmacy_search(client, monkeypatch):
+    monkeypatch.setattr(chat, "route_message", lambda text, previous, history: route("pharmacy"))
+    seen = []
+    monkeypatch.setattr(chat.service, "nearest_pharmacies",
+                        lambda lat, lon, place: seen.append((lat, lon)) or {"status": "need_location", "note": "", "citations": []})
+    headers = register(client)
+    conversation = client.post("/conversations", json={}, headers=headers).json()
+    url = f"/conversations/{conversation['id']}/messages"
+    client.post(url, json={"text": "pharmacie proche", "location": {"lat": 36.8, "lon": 10.2}}, headers=headers)
+    client.post(url, json={"text": "pharmacie proche"}, headers=headers)
+    assert seen == [(36.8, 10.2), (None, None)]
+    bad = client.post(url, json={"text": "x", "location": {"lat": 120, "lon": 10}}, headers=headers)
+    assert bad.status_code == 422

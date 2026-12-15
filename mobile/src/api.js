@@ -81,7 +81,7 @@ export const api = {
   rename: (token, id, title) => request(`/conversations/${id}`, { method: 'PATCH', body: { title }, token }),
   remove: (token, id) => request(`/conversations/${id}`, { method: 'DELETE', token }),
   messages: (token, id) => request(`/conversations/${id}/messages`, { token }),
-  send: (token, id, text, profile) =>
-    request(`/conversations/${id}/messages`, { method: 'POST', body: { text, profile }, token }),
+  send: (token, id, text, profile, location) =>
+    request(`/conversations/${id}/messages`, { method: 'POST', body: { text, profile, location: location || null }, token }),
   transcribe: async (token, uri, language) => upload('/transcribe', await audioForm(uri, language), token),
 };

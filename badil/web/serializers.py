@@ -61,6 +61,12 @@ class Profile(serializers.Serializer):
     allergies = serializers.ListField(child=serializers.CharField(), default=list)
 
 
+class Location(serializers.Serializer):
+    lat = serializers.FloatField(min_value=-90, max_value=90)
+    lon = serializers.FloatField(min_value=-180, max_value=180)
+
+
 class NewMessage(serializers.Serializer):
     text = serializers.CharField(max_length=MAX_MESSAGE)
     profile = Profile(allow_null=True, default=None)
+    location = Location(allow_null=True, default=None)

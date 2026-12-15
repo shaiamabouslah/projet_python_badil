@@ -18,7 +18,7 @@ NODE_PROPERTIES = [
     "laboratory", "therapeutic_class", "sub_class", "indication", "public_price", "reference_tariff",
     "dawi_price", "out_of_stock", "has_safety_data", "dawi_checked_at", "prior_authorization",
     "pack_unit", "pack_amount", "medtn_url", "medtn_checked_at", "stock_match", "dawi_designation", "leaflet_key",
-    "safety_flags",
+    "safety_flags", "prescription",
 ]
 
 LEAFLET_PROPERTIES = [

@@ -24,7 +24,7 @@ def get_client() -> Groq:
 
 
 def daily_limit(error: Exception) -> bool:
-    return isinstance(error, RateLimitError) and "(TPD)" in str(error)
+    return isinstance(error, RateLimitError) and ("(TPD)" in str(error) or "(RPD)" in str(error))
 
 
 def complete(system_prompt: str, user_prompt: str, json_mode: bool, model: str, temperature: float) -> str:

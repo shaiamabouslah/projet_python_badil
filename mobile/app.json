@@ -24,7 +24,13 @@
     },
     "plugins": [
       "expo-font",
-      "expo-audio"
+      "expo-audio",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Badil utilise votre position uniquement pour trouver les pharmacies proches."
+        }
+      ]
     ],
     "backgroundColor": "#03141A"
   }

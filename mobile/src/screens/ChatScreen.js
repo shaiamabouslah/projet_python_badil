@@ -146,7 +146,7 @@ export default function ChatScreen({ token, user, onSignOut }) {
     setError(null);
   };
 
-  const send = async (raw) => {
+  const send = async (raw, extra = {}) => {
     const text = raw.trim();
     if (!text || sending) return;
     setError(null);
@@ -162,7 +162,7 @@ export default function ChatScreen({ token, user, onSignOut }) {
         select(id);
         setConversations((list) => [created, ...list]);
       }
-      const response = await call(() => api.send(token, id, text, profileActive(profile) ? profile : null));
+      const response = await call(() => api.send(token, id, text, profileActive(profile) ? profile : null, extra.location));
       if (activeRef.current === id) {
         setMessages((m) => [...m.filter((x) => x.id !== tempId), response.user_message, { ...response.assistant_message, fresh: true }]);
       }

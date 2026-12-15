@@ -149,7 +149,8 @@ def doctor_groups(medicines: list[dict]) -> dict[str, list[str]]:
 
 def doctor_kinds(medicines: list[dict]) -> str:
     kinds = {"anti-infectieux": "anti-infectieux : antibiotiques, antifongiques ou antiviraux",
-             "sédatif ou antidouleur fort": "sédatifs ou antidouleurs forts"}
+             "sédatif ou antidouleur fort": "sédatifs ou antidouleurs forts",
+             "hormone": "traitements hormonaux"}
     return " ; ".join(kinds.get(reason, reason) for reason in doctor_groups(medicines))
 
 
@@ -221,9 +222,20 @@ def symptom_reply(result: dict, mention_tried: bool = True) -> str:
             for reason, names in doctor_groups(doctor).items()) + " Je les ai mis en dernier."
     child = (" Pour un enfant, j'ai mis en premier les formes adaptées (sirop, sachet, suppositoire) ; la dose dépend "
              "de son âge et de son poids.") if result.get("for_child") else ""
-    return (f"{tried}{opening}{child} Sous chaque nom, j'indique ce que dit sa fiche officielle. Certains demandent "
-            "une ordonnance : votre pharmacien vous dira lequel vous convient. Si ça dure ou s'aggrave, consultez un "
-            f"médecin.{para}")
+    return (f"{tried}{opening}{child} Sous chaque nom, j'indique ce que dit sa fiche officielle. "
+            f"{prescription_sentence(result['medicines'], doctor)} Votre pharmacien vous dira lequel vous convient. "
+            f"Si ça dure ou s'aggrave, consultez un médecin.{para}")
+
+
+def prescription_sentence(medicines: list[dict], doctor: list[dict]) -> str:
+    prescribed = [short_name(m["brand_name"]) for m in medicines
+                  if m.get("prescription") in ("list_1", "list_2", "narcotic") and m not in doctor]
+    if all(m.get("prescription") == "none" for m in medicines):
+        return "Tous se vendent sans ordonnance en Tunisie."
+    if prescribed:
+        names = join_words(list(dict.fromkeys(prescribed)))
+        return f"{names} {'demandent' if len(set(prescribed)) > 1 else 'demande'} une ordonnance en Tunisie."
+    return "Certains peuvent demander une ordonnance."
 
 
 def leaflet_reply(result: dict) -> str:
@@ -395,3 +407,49 @@ def compare_reply(result: dict) -> str:
     if result.get("cheaper"):
         text += f" Côté prix, {short_name(result['cheaper'])} revient moins cher par unité."
     return text
+
+
+def km_text(value: float) -> str:
+    if value < 0.1:
+        return "moins de 100 m"
+    return f"{value:g} km".replace(".", ",") if value >= 1 else f"{round(value * 1000, -2):g} m"
+
+
+def pharmacy_name(pharmacy: dict) -> str:
+    return pharmacy["name"] if pharmacy["name"] != "Pharmacie" else "une pharmacie (nom non renseigné)"
+
+
+def pharmacy_reply(result: dict) -> str:
+    status = result["status"]
+    if status == "need_location":
+        return ("Pour trouver la pharmacie la plus proche, j'ai besoin de savoir où vous êtes : touchez « Partager ma "
+                "position » ci-dessous, ou dites-moi votre ville ou votre quartier.")
+    if status == "unknown_place":
+        return (f"Je ne trouve pas « {result['place']} » dans ma liste de villes et de quartiers. Pouvez-vous me donner "
+                "une ville proche, ou partager votre position ?")
+    origin = result["origin"]
+    where = "de vous" if origin["kind"] == "position" else f"du centre de {origin['name']}"
+    if status == "none_near":
+        closest = result["closest"]
+        return (f"Je ne connais aucune pharmacie à moins de {result['near_km']:g} km {where}. La plus proche dans ma "
+                f"liste est {pharmacy_name(closest)}, à {km_text(closest['distance_km'])}. {result['note']}")
+    first = result["pharmacies"][0]
+    address = f" ({first['address']})" if first.get("address") else ""
+    others = len(result["pharmacies"]) - 1
+    more = f" J'en indique {others} autre{'s' if others > 1 else ''} ci-dessous." if others else ""
+    return (f"La pharmacie la plus proche {where} que je connaisse est {pharmacy_name(first)}{address}, à "
+            f"{km_text(first['distance_km'])}.{more} Touchez une pharmacie pour obtenir l'itinéraire. {result['note']}")
+
+
+def schedule_reply(result: dict) -> str:
+    status = result["status"]
+    if status == "need_medicine":
+        return "Bien sûr ! Quel médicament voulez-vous noter dans votre calendrier, et à quel rythme le prenez-vous ?"
+    if status == "need_rhythm":
+        return (f"D'accord pour {result['medicine']}. À quel rythme le prenez-vous, selon votre ordonnance ? Par exemple "
+                "« 3 fois par jour pendant 7 jours » ou « 1 fois par jour, 10 jours par mois ».")
+    count = len(result["events"])
+    return (f"C'est prêt : {result['medicine']}, {result['summary']}. Touchez « Ajouter à Google Agenda » pour "
+            f"{'chaque heure de prise' if count > 1 else 'le rappel'}, ou téléchargez le fichier pour votre agenda. "
+            "Je note seulement le rythme que vous m'avez donné : en cas de doute, vérifiez-le avec votre ordonnance "
+            "ou votre pharmacien.")

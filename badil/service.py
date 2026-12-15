@@ -3,6 +3,7 @@ import re
 from functools import lru_cache
 from typing import Literal
 
+from badil import locations, schedule
 from badil.embedding.model import embed
 from badil.graph.query import get_driver, get_medicine, get_medicines, get_substitutes
 from badil.jsonl import read_jsonl
@@ -62,6 +63,10 @@ SYMPTOM_POOL = 15
 HARD_ON_STOMACH = {"nsaids", "aspirin"}
 CONTROLLED_RE = re.compile(r"azepam|[^t]azolam|chlordiazepox|clorazep|clobazam|zolpidem|zopiclon|tramadol|morphin|"
                            r"oxycodon|fentanyl|buprenorph|methadon|tapentadol|nefopam")
+HORMONE_RE = re.compile(r"progesteron|dydrogesteron|estradiol|promegeston|nomegestrol|chlormadinon|medroxyprogest|"
+                        r"testosteron|cyproteron|levothyrox|liothyron")
+BACKGROUND_RE = re.compile(r"traitement de fond|prophyla|preventi|prevenir", re.I)
+PREVENTION_RE = re.compile(r"\bfond\b|preven|eviter les crises|prophyla", re.I)
 DOCTOR_CLASSES = ("INFECTIOLOGIE", "ANTIINFECTIEUX GENERAUX A USAGE SYSTEMIQUE")
 PARAPHARMACY_LIMIT = 3
 PRODUCT_LIMIT = 6
@@ -196,6 +201,7 @@ def medicine_card(medicine: dict) -> dict:
         "above_reference_dt": above_reference(medicine),
         "pct_code": medicine["pct_code"],
         "brand_name": medicine["brand_name"],
+        "prescription": medicine.get("prescription"),
         "active_ingredient": medicine["active_ingredient"],
         "dose": medicine.get("dose"),
         "form": medicine.get("form"),
@@ -268,6 +274,8 @@ def doctor_reason(medicine: dict) -> str | None:
         return "anti-infectieux"
     if CONTROLLED_RE.search(normalize(medicine.get("active_ingredient"))):
         return "sédatif ou antidouleur fort"
+    if HORMONE_RE.search(normalize(medicine.get("active_ingredient"))):
+        return "hormone"
     return None
 
 
@@ -315,7 +323,12 @@ def medicines_for_symptom(question: str, limit: int = 5, search_text: str | None
     ranked = in_stock + [c for c in pool if c not in in_stock]
     if for_child:
         ranked = [c for c in ranked if child_friendly(medicines[c])] + [c for c in ranked if not child_friendly(medicines[c])]
-    ranked = [c for c in ranked if not needs_doctor(medicines[c])] + [c for c in ranked if needs_doctor(medicines[c])]
+    acute_only = not PREVENTION_RE.search(normalize(f"{question} {search_text or ''}"))
+    ranked = sorted(ranked, key=lambda c: (
+        needs_doctor(medicines[c]),
+        bool(BACKGROUND_RE.search(normalize(passages_by_code[c]))) == acute_only,
+        PRESCRIPTION_RANK.get(medicines[c].get("prescription"), 1),
+        not for_child and bool(CHILD_RE.search(medicines[c]["brand_name"]))))
     chosen = ranked[:limit]
     parapharmacy = parapharmacy_for(search_text, max_price=max_price) if search_text and (chosen or not relevant) else []
     extra = {"parapharmacy": parapharmacy, "parapharmacy_note": PARAPHARMACY_NOTE} if parapharmacy else {}
@@ -495,3 +508,16 @@ def compare_medicines(first: str, second: str) -> dict:
         "citations": build_citations(a_record, b_record),
         "disclaimer": DISCLAIMER,
     }
+
+
+PRESCRIPTION_RANK = {"none": 0, "list_2": 2, "list_1": 2, "narcotic": 3}
+PLAN_FIELDS = ("times_per_day", "every_hours", "times", "duration_days", "days_per_month", "start")
+
+
+def nearest_pharmacies(lat: float | None = None, lon: float | None = None, place: str | None = None) -> dict:
+    return locations.nearest_pharmacies(lat, lon, place)
+
+
+def treatment_plan(medicine: str | None, **rhythm) -> dict:
+    return {"disclaimer": "Badil note le rythme que vous indiquez ; suivez toujours votre ordonnance.",
+            **schedule.plan(medicine, **{k: rhythm.get(k) for k in PLAN_FIELDS})}
