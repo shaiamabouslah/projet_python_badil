@@ -70,9 +70,7 @@ class Location(serializers.Serializer):
 class NewMessage(serializers.Serializer):
     text = serializers.CharField(max_length=MAX_MESSAGE)
     profile = Profile(allow_null=True, default=None)
-<<<<<<< HEAD
     location = Location(allow_null=True, default=None)
-=======
 
 
 class NearbyPlaces(serializers.Serializer):
@@ -82,4 +80,3 @@ class NearbyPlaces(serializers.Serializer):
     limit = serializers.IntegerField(min_value=1, max_value=pharmacies.MAX_LIMIT, default=pharmacies.DEFAULT_LIMIT)
     radius_km = serializers.FloatField(min_value=0.5, max_value=pharmacies.MAX_RADIUS_KM,
                                        default=pharmacies.DEFAULT_RADIUS_KM)
->>>>>>> 7b9787e21b7916f9af9cad57a8fb15416373718a
