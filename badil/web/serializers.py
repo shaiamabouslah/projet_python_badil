@@ -2,6 +2,7 @@ import re
 
 from rest_framework import serializers
 
+from badil import pharmacies
 from badil.web.models import MAX_TITLE
 
 MIN_PASSWORD = 8
@@ -64,3 +65,12 @@ class Profile(serializers.Serializer):
 class NewMessage(serializers.Serializer):
     text = serializers.CharField(max_length=MAX_MESSAGE)
     profile = Profile(allow_null=True, default=None)
+
+
+class NearbyPlaces(serializers.Serializer):
+    lat = serializers.FloatField(min_value=-90, max_value=90)
+    lon = serializers.FloatField(min_value=-180, max_value=180)
+    kind = serializers.ChoiceField(choices=pharmacies.KINDS, required=False, allow_blank=True, default="")
+    limit = serializers.IntegerField(min_value=1, max_value=pharmacies.MAX_LIMIT, default=pharmacies.DEFAULT_LIMIT)
+    radius_km = serializers.FloatField(min_value=0.5, max_value=pharmacies.MAX_RADIUS_KM,
+                                       default=pharmacies.DEFAULT_RADIUS_KM)

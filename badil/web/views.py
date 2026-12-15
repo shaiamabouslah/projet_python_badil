@@ -12,6 +12,7 @@ from rest_framework.parsers import FormParser, MultiPartParser
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
+from badil import pharmacies
 from badil.api import chat, speech
 from badil.web import serializers, warmup
 from badil.web.auth import bearer_token, digest, open_session, public_user
@@ -169,6 +170,16 @@ def messages(request, conversation_id: int):
         found.save(update_fields=["title", "updated_at"])
     return Response({"user_message": asked.as_dict(), "assistant_message": answered.as_dict(),
                      "conversation": found.as_dict()})
+
+
+@api_view(["GET"])
+def nearby_places(request):
+    query = serializers.NearbyPlaces(data=request.query_params)
+    query.is_valid(raise_exception=True)
+    if not pharmacies.places():
+        return fail(503, "La liste des pharmacies n'est pas encore disponible.")
+    q = query.validated_data
+    return Response(pharmacies.nearest(q["lat"], q["lon"], q["kind"] or None, q["limit"], q["radius_km"]))
 
 
 @api_view(["POST"])

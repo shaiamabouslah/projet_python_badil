@@ -10,6 +10,7 @@ import { ConfirmDialog, PromptDialog } from '../components/Dialogs';
 import Logo from '../components/Logo';
 import { MessageBubble, Typing } from '../components/Messages';
 import MicButton from '../components/MicButton';
+import PharmacySheet from '../components/PharmacySheet';
 import ProfileSheet from '../components/ProfileSheet';
 import Sidebar from '../components/Sidebar';
 import { IconButton, Notice } from '../components/ui';
@@ -63,6 +64,7 @@ export default function ChatScreen({ token, user, onSignOut }) {
   const [ready, setReady] = useState(true);
   const [profile, setProfile] = useState(EMPTY_PROFILE);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [pharmaciesOpen, setPharmaciesOpen] = useState(false);
   const [renaming, setRenaming] = useState(null);
   const [deleting, setDeleting] = useState(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -237,6 +239,8 @@ export default function ChatScreen({ token, user, onSignOut }) {
         <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
           {!wide ? <IconButton name="menu" label="Discussions" onPress={() => setDrawerOpen(true)} /> : null}
           <Text style={styles.headerTitle} numberOfLines={1}>{active ? active.title : 'Nouvelle discussion'}</Text>
+          <IconButton name="location-outline" color={colors.muted} label="Pharmacies proches"
+            onPress={() => setPharmaciesOpen(true)} />
           <Pressable onPress={() => setProfileOpen(true)} accessibilityLabel="Profil patient"
             style={({ pressed }) => [styles.profileButton, profileActive(profile) && styles.profileOn, pressed && { opacity: 0.7 }]}>
             <Ionicons name="person-circle-outline" size={20} color={profileActive(profile) ? colors.amber : colors.muted} />
@@ -299,6 +303,7 @@ export default function ChatScreen({ token, user, onSignOut }) {
         message={deleting ? `« ${deleting.title} » et tous ses messages seront supprimés définitivement.` : null}
         onConfirm={remove} onClose={() => setDeleting(null)} />
       <ProfileSheet visible={profileOpen} profile={profile} onSave={updateProfile} onClose={() => setProfileOpen(false)} />
+      <PharmacySheet visible={pharmaciesOpen} token={token} onClose={() => setPharmaciesOpen(false)} />
     </View>
   );
 }
