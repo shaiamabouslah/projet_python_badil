@@ -116,6 +116,16 @@ The browser version uses `http://<page host>:8010`. In Expo Go (`npx expo start`
 
 Accounts are stored in `data/app/badil_web.sqlite3` (Django users, passwords hashed with PBKDF2, app session tokens stored as hashes). Password reset is in demo mode: the 6-digit code is printed in the server console instead of being emailed. The patient profile stays on the device and is sent with each question.
 
+## Nearby pharmacies and parapharmacies
+
+The location button in the mobile app's header lists the closest pharmacies or parapharmacies (within 25 km), with the distance, address, opening hours, a directions link and a call button. The list comes from OpenStreetMap and is stored in `data/raw/pharmacies/osm.jsonl`. To refresh it, run the command below, then restart the server:
+
+```bash
+python -m badil.crawl.pharmacies
+```
+
+The API is `GET /pharmacies?lat=36.80&lon=10.18&kind=pharmacie` (sign-in required). `kind` is `pharmacie`, `parapharmacie` or empty for both. `limit` (up to 50) and `radius_km` (up to 100) are optional. In the browser, location access works only on `localhost` or over HTTPS.
+
 ## Data and indexing
 
 Collection (resumable, each keeps the computer awake while it runs):

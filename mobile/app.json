@@ -28,7 +28,11 @@
       [
         "expo-location",
         {
+<<<<<<< HEAD
           "locationWhenInUsePermission": "Badil utilise votre position uniquement pour trouver les pharmacies proches."
+=======
+          "locationWhenInUsePermission": "Badil utilise votre position pour trouver les pharmacies et parapharmacies proches."
+>>>>>>> 7b9787e21b7916f9af9cad57a8fb15416373718a
         }
       ]
     ],

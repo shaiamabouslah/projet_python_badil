@@ -84,4 +84,6 @@ export const api = {
   send: (token, id, text, profile, location) =>
     request(`/conversations/${id}/messages`, { method: 'POST', body: { text, profile, location: location || null }, token }),
   transcribe: async (token, uri, language) => upload('/transcribe', await audioForm(uri, language), token),
+  pharmacies: (token, lat, lon, kind) =>
+    request(`/pharmacies?${new URLSearchParams({ lat, lon, kind })}`, { token }),
 };

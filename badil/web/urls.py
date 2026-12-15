@@ -19,4 +19,5 @@ urlpatterns = [
     path("conversations/<int:conversation_id>", views.conversation),
     path("conversations/<int:conversation_id>/messages", views.messages),
     path("transcribe", views.transcribe),
+    path("pharmacies", views.nearby_places),
 ]
