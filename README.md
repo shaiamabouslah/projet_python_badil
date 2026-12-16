@@ -1,6 +1,7 @@
 # Badil
 
-Badil is a Tunisian medicine safety and retrieval project built around an MCP server. It helps users identify safer medicine alternatives, look up product details, compare prices, and query official leaflet information while keeping safety constraints and citations in the response.
+Badil is a Tunisian medicine safety and retrieval project 
+. It helps users identify safer medicine alternatives, look up product details, compare prices, and query official leaflet information while keeping safety constraints and citations in the response.
 
 ## What the project does
 
