@@ -1,6 +1,15 @@
+import sys
+from pathlib import Path
+
 from mcp.server.mcpserver import MCPServer
 
-from badil import service
+# Allow running directly as `python badil/mcp_server.py` from the repo root.
+if __package__ in (None, ""):
+    _root = str(Path(__file__).resolve().parents[1])
+    if _root not in sys.path:
+        sys.path.insert(0, _root)
+
+from badil import service  # noqa: E402
 
 INSTRUCTIONS = (
     "Badil helps people in Tunisia find safe alternatives to medicines that are out of stock or too expensive. "

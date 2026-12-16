@@ -14,6 +14,28 @@ SECTIONS = {label: key for key, label in service.SECTION_LABELS.items()}
 
 st.set_page_config(page_title="Badil", layout="centered")
 
+st.markdown(
+    """
+    <style>
+    .block-container { padding-top: 2.5rem; max-width: 860px; }
+    h1 { letter-spacing: -0.5px; }
+    [data-testid="stTab"] { font-weight: 600; }
+    .tier-pill {
+        display: inline-block; padding: 4px 14px; border-radius: 999px;
+        font-weight: 700; font-size: 0.9rem; color: #fff; margin: 4px 0 8px 0;
+    }
+    .tier-meaning { font-size: 0.9rem; opacity: 0.85; margin-bottom: 8px; }
+    .substitute-card {
+        border: 1px solid rgba(127,127,127,.35); border-radius: 10px;
+        padding: 10px 16px; margin: 8px 0; background: rgba(31,122,77,.06);
+    }
+    .substitute-card b { font-size: 1.15rem; }
+    
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
+
 
 @st.cache_resource(show_spinner="Chargement des index et connexion à la base...")
 def warm() -> bool:
@@ -37,8 +59,8 @@ def tier_badge(tier: str | None, validation: str | None = None) -> None:
     if tier != "red" and validation in VALIDATION:
         meaning = f"À faire valider par le {VALIDATION[validation]}"
     st.markdown(
-        f"<div style='border-left:6px solid {color};padding:8px 12px;margin:8px 0;"
-        f"background:rgba(127,127,127,.08)'><b style='color:{color}'>{name}</b> : {meaning}</div>",
+        f"<div class='tier-pill' style='background:{color}'>{name}</div>"
+        f"<div class='tier-meaning'>{meaning}</div>",
         unsafe_allow_html=True,
     )
 
@@ -90,7 +112,10 @@ def show_substitute(query: str, profile: dict | None) -> None:
     st.subheader(verdict.get("medicine") or query)
     tier_badge(verdict.get("tier"), verdict.get("requires_validation"))
     if verdict.get("substitute"):
-        st.markdown(f"### Substitut proposé : {verdict['substitute']}")
+        st.markdown(
+            f"<div class='substitute-card'>Substitut proposé : <b>{verdict['substitute']}</b></div>",
+            unsafe_allow_html=True,
+        )
     st.write(verdict.get("explanation", ""))
     if verdict.get("requires_validation"):
         st.info(f"Validation requise : {VALIDATION.get(verdict['requires_validation'], verdict['requires_validation'])}")
