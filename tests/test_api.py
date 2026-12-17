@@ -230,12 +230,38 @@ def test_location_reaches_the_pharmacy_search(client, monkeypatch):
     monkeypatch.setattr(chat, "route_message", lambda text, previous, history: route("pharmacy"))
     seen = []
     monkeypatch.setattr(chat.service, "nearest_pharmacies",
-                        lambda lat, lon, place: seen.append((lat, lon)) or {"status": "need_location", "note": "", "citations": []})
+                        lambda lat, lon, place, kind: seen.append((lat, lon, kind)) or {"status": "need_location", "note": "", "citations": []})
     headers = register(client)
     conversation = client.post("/conversations", json={}, headers=headers).json()
     url = f"/conversations/{conversation['id']}/messages"
     client.post(url, json={"text": "pharmacie proche", "location": {"lat": 36.8, "lon": 10.2}}, headers=headers)
     client.post(url, json={"text": "pharmacie proche"}, headers=headers)
-    assert seen == [(36.8, 10.2), (None, None)]
+    assert seen == [(36.8, 10.2, "pharmacie"), (None, None, "pharmacie")]
     bad = client.post(url, json={"text": "x", "location": {"lat": 120, "lon": 10}}, headers=headers)
     assert bad.status_code == 422
+
+
+def test_transcribe_routes_derja_to_vosk(client, monkeypatch):
+    from badil.api import speech
+    headers = register(client)
+    files = {"audio": ("a.webm", b"\x1a\x45\xdf\xa3", "audio/webm")}
+    monkeypatch.setattr(speech, "derja_available", lambda: False)
+    assert client.post("/transcribe", files=files, data={"language": "ar"}, headers=headers).status_code == 503
+    monkeypatch.setattr(speech, "derja_available", lambda: True)
+    monkeypatch.setattr(speech, "transcribe_derja", lambda data: "عندي سخانة")
+    response = client.post("/transcribe", files=files, data={"language": "ar"}, headers=headers)
+    assert response.json() == {"text": "عندي سخانة"}
+
+    def unreadable(data):
+        raise speech.AudioError("unreadable audio")
+    monkeypatch.setattr(speech, "transcribe_derja", unreadable)
+    assert client.post("/transcribe", files=files, data={"language": "ar"}, headers=headers).status_code == 422
+
+
+def test_unreadable_audio_is_an_audio_error():
+    import pytest
+
+    from badil.api import speech
+    pytest.importorskip("av")
+    with pytest.raises(speech.AudioError):
+        speech.to_pcm(b"not audio at all")

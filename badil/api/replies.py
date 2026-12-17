@@ -415,14 +415,14 @@ def km_text(value: float) -> str:
     return f"{value:g} km".replace(".", ",") if value >= 1 else f"{round(value * 1000, -2):g} m"
 
 
-def pharmacy_name(pharmacy: dict) -> str:
-    return pharmacy["name"] if pharmacy["name"] != "Pharmacie" else "une pharmacie (nom non renseigné)"
+def pharmacy_name(pharmacy: dict, kind: str = "pharmacie") -> str:
+    return pharmacy["name"] if pharmacy["name"].lower() != kind else f"une {kind} (nom non renseigné)"
 
 
 def pharmacy_reply(result: dict) -> str:
-    status = result["status"]
+    status, kind = result["status"], result.get("kind", "pharmacie")
     if status == "need_location":
-        return ("Pour trouver la pharmacie la plus proche, j'ai besoin de savoir où vous êtes : touchez « Partager ma "
+        return (f"Pour trouver la {kind} la plus proche, j'ai besoin de savoir où vous êtes : touchez « Partager ma "
                 "position » ci-dessous, ou dites-moi votre ville ou votre quartier.")
     if status == "unknown_place":
         return (f"Je ne trouve pas « {result['place']} » dans ma liste de villes et de quartiers. Pouvez-vous me donner "
@@ -431,14 +431,16 @@ def pharmacy_reply(result: dict) -> str:
     where = "de vous" if origin["kind"] == "position" else f"du centre de {origin['name']}"
     if status == "none_near":
         closest = result["closest"]
-        return (f"Je ne connais aucune pharmacie à moins de {result['near_km']:g} km {where}. La plus proche dans ma "
-                f"liste est {pharmacy_name(closest)}, à {km_text(closest['distance_km'])}. {result['note']}")
+        if closest is None:
+            return f"Je ne connais aucune {kind} dans ma liste pour l'instant. {result['note']}"
+        return (f"Je ne connais aucune {kind} à moins de {result['near_km']:g} km {where}. La plus proche dans ma "
+                f"liste est {pharmacy_name(closest, kind)}, à {km_text(closest['distance_km'])}. {result['note']}")
     first = result["pharmacies"][0]
     address = f" ({first['address']})" if first.get("address") else ""
     others = len(result["pharmacies"]) - 1
     more = f" J'en indique {others} autre{'s' if others > 1 else ''} ci-dessous." if others else ""
-    return (f"La pharmacie la plus proche {where} que je connaisse est {pharmacy_name(first)}{address}, à "
-            f"{km_text(first['distance_km'])}.{more} Touchez une pharmacie pour obtenir l'itinéraire. {result['note']}")
+    return (f"La {kind} la plus proche {where} que je connaisse est {pharmacy_name(first, kind)}{address}, à "
+            f"{km_text(first['distance_km'])}.{more} Touchez une adresse pour obtenir l'itinéraire. {result['note']}")
 
 
 def schedule_reply(result: dict) -> str:

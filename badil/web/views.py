@@ -47,7 +47,7 @@ def json_safe(payload: dict) -> dict:
 @authentication_classes([])
 @permission_classes([AllowAny])
 def health(request):
-    return Response({"status": "ok", "ready": warmup.READY.is_set()})
+    return Response({"status": "ok", "ready": warmup.READY.is_set(), "derja_speech": speech.derja_available()})
 
 
 @api_view(["POST"])
@@ -186,8 +186,10 @@ def nearby_places(request):
 @parser_classes([MultiPartParser, FormParser])
 def transcribe(request):
     language = request.data.get("language", "fr")
-    if language not in speech.PROMPTS:
-        return fail(422, "Langue non prise en charge (fr ou en).")
+    if language not in speech.LANGUAGES:
+        return fail(422, "Langue non prise en charge (fr, en ou ar).")
+    if language == speech.DERJA and not speech.derja_available():
+        return fail(503, "La dictée en darija n'est pas installée sur ce serveur.")
     audio = request.FILES.get("audio")
     if audio is None:
         return fail(422, "Aucun son reçu.")
@@ -198,6 +200,8 @@ def transcribe(request):
         return fail(422, "Aucun son reçu.")
     try:
         text = speech.transcribe(data, audio.name or "audio.webm", language)
+    except speech.AudioError:
+        return fail(422, "Enregistrement illisible ou trop long, réessayez.")
     except Exception as error:
         print(f"transcribe error: {error!r}", flush=True)
         return fail(503, "La transcription est indisponible, réessayez.")

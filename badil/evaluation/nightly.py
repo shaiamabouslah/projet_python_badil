@@ -6,7 +6,8 @@ import time
 from datetime import datetime, timedelta
 
 from badil.crawl.awake import keep_awake
-from badil.evaluation import generation, leaflets
+from badil.evaluation import generation, leaflets, ragas_eval
+from badil.embedding.index import server_url
 from badil.paths import EVAL_DIR, ROOT
 
 API_PORT = 8010
@@ -47,6 +48,11 @@ def leaflets_done() -> bool:
         leaflets.REPORT_FILE.read_text(encoding="utf-8"))
 
 
+def ragas_done() -> bool:
+    return ragas_eval.REPORT_FILE.exists() and json.loads(
+        ragas_eval.REPORT_FILE.read_text(encoding="utf-8")).get("finished") is True
+
+
 def run_step(name: str, args: list[str], output, stop: datetime) -> None:
     if (stop - datetime.now()).total_seconds() < 60:
         log(f"{name}: no time left before {STOP_HOUR}:00")
@@ -64,8 +70,8 @@ def run_step(name: str, args: list[str], output, stop: datetime) -> None:
 
 
 def main() -> None:
-    if api_running():
-        log(f"skipped: the Badil API is running on port {API_PORT} and holds the Qdrant store")
+    if api_running() and not server_url():
+        log(f"skipped: the Badil API is running on port {API_PORT} and holds the local Qdrant store")
         return
     stop = stop_time(datetime.now())
     with keep_awake(), (EVAL_DIR / "nightly_output.log").open("a", encoding="utf-8") as output:
@@ -77,7 +83,11 @@ def main() -> None:
             log("leaflets: already finished")
         else:
             run_step("leaflets", ["badil.evaluation.leaflets"], output, stop)
-    if generation_done() and leaflets_done():
+        if ragas_done():
+            log("ragas: already finished")
+        else:
+            run_step("ragas", ["badil.evaluation.ragas_eval"], output, stop)
+    if generation_done() and leaflets_done() and ragas_done():
         log("all evaluations finished; the scheduled task can be removed")
 
 

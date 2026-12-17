@@ -4,10 +4,10 @@ from functools import lru_cache
 
 import numpy as np
 from qdrant_client.models import FieldCondition, Filter, MatchValue
-from sklearn.feature_extraction.text import TfidfVectorizer
 
-from badil.embedding.index import CHUNKS_COLLECTION, PARAPHARMACY_COLLECTION, get_client
+from badil.embedding.index import CHUNKS_COLLECTION, EXACT, PARAPHARMACY_COLLECTION, get_client
 from badil.embedding.model import embed
+from badil.retrieval.lexical import SCORERS
 from badil.retrieval.translate import is_arabic, to_condition, to_french
 from badil.text import normalize
 
@@ -19,6 +19,8 @@ MIN_DENSE_ONLY_CHARS = 60
 STEM_LENGTH = 6
 MIN_STEM_WORD = 4
 RERANKER_NAME = "BAAI/bge-reranker-v2-m3"
+LEXICAL = "bm25"
+LEAFLET_POOL = 200
 FRENCH_STOP_WORDS = set(
     ["le", "la", "les", "de", "des", "du", "un", "une", "pour", "contre", "et", "en", "au", "aux", "mon", "ma", "mes", "je", "ai", "a", "est", "que", "qui", "sur", "avec", "trop", "pas", "plus", "tres", "dans", "par", "chez", "ne", "arrive", "suis", "fait", "faire", "medicament", "medicaments", "traitement", "truc", "quoi", "prendre"]
 )
@@ -104,12 +106,12 @@ def scroll_all(flt: Filter | None, with_vectors: bool, collection: str = CHUNKS_
 
 
 class HybridIndex:
-    def __init__(self, collection: str, flt: Filter | None):
+    def __init__(self, collection: str, flt: Filter | None, lexical: str | None = None):
         points = scroll_all(flt, with_vectors=True, collection=collection)
         self.passages = [{"id": str(p.id), "text": p.payload["text"], "sources": p.payload["sources"]} for p in points]
         self.vectors = np.array([p.vector for p in points], dtype=np.float32)
-        self.vectorizer = TfidfVectorizer(tokenizer=tokenize, lowercase=False, sublinear_tf=True, token_pattern=None)
-        self.tfidf = self.vectorizer.fit_transform([p["text"] for p in self.passages]) if self.passages else None
+        scorer = SCORERS[lexical or LEXICAL]
+        self.scorer = scorer([p["text"] for p in self.passages], tokenize) if self.passages else None
 
     def dense(self, text: str, k: int = POOL_SIZE) -> list[tuple[int, float]]:
         if not self.passages:
@@ -120,7 +122,7 @@ class HybridIndex:
     def lexical(self, text: str, k: int = POOL_SIZE) -> list[int]:
         if not self.passages:
             return []
-        scores = (self.tfidf @ self.vectorizer.transform([text]).T).toarray().ravel()
+        scores = self.scorer.scores(text)
         return [i for i in np.argsort(-scores)[:k] if scores[i] > 0]
 
 
@@ -179,11 +181,23 @@ def hybrid_search(index: HybridIndex, query: str, top_k: int, use_reranker: bool
     return {"query": query, "search_text": search_text, "results": [index.passages[i] for i in order[:top_k]]}
 
 
-def search_leaflet(leaflet_key: str, question: str, top_k: int = 3) -> dict:
+def keyword_rescue(texts: list[str], keywords: set[str], top_k: int) -> list[int]:
+    order = list(range(len(texts)))
+    found = [keywords & stems(text) for text in texts]
+    if not keywords or any(found[i] for i in order[:top_k]):
+        return order
+    best = max(order, key=lambda i: (len(found[i]), -i))
+    return [best] + [i for i in order if i != best] if found[best] else order
+
+
+def search_leaflet(leaflet_key: str, question: str, top_k: int = 3, ignore: set[str] | None = None) -> dict:
     search_text = safe_translate(to_french, question) if is_arabic(question) else question
     points = get_client().query_points(
         CHUNKS_COLLECTION, query=embed([search_text])[0], query_filter=section_filter(leaflet_key=leaflet_key),
-        limit=top_k,
+        limit=LEAFLET_POOL, search_params=EXACT,
     ).points
-    return {"query": question, "search_text": search_text,
-            "results": [{"id": str(p.id), "text": p.payload["text"], "sources": p.payload["sources"]} for p in points]}
+    keywords = stems(search_text) - (ignore or set()) if ignore is not None else set()
+    order = keyword_rescue([p.payload["text"] for p in points], keywords, top_k)
+    return {"query": question, "search_text": search_text, "keywords": keywords,
+            "results": [{"id": str(points[i].id), "text": points[i].payload["text"],
+                         "sources": points[i].payload["sources"]} for i in order[:top_k]]}

@@ -391,8 +391,8 @@ def ask_leaflet(query: str, question: str) -> dict:
     if not leaflet:
         return {"status": "no_leaflet", "medicine": medicine["brand_name"],
                 "message": "Aucune notice officielle disponible pour ce médicament. Demandez à votre pharmacien."}
-    found = search_leaflet(leaflet["key"], question)
-    keywords = stems(found["search_text"]) - QUESTION_STEMS - stems(query) - stems(medicine["brand_name"])
+    found = search_leaflet(leaflet["key"], question, ignore=QUESTION_STEMS | stems(query) | stems(medicine["brand_name"]))
+    keywords = found["keywords"]
     mentioned = not keywords or any(keywords & stems(p["text"]) for p in found["results"])
     missing = [] if mentioned else list(dict.fromkeys(t for t in tokenize(found["search_text"]) if stem(t) in keywords))
     return {
@@ -514,8 +514,9 @@ PRESCRIPTION_RANK = {"none": 0, "list_2": 2, "list_1": 2, "narcotic": 3}
 PLAN_FIELDS = ("times_per_day", "every_hours", "times", "duration_days", "days_per_month", "start")
 
 
-def nearest_pharmacies(lat: float | None = None, lon: float | None = None, place: str | None = None) -> dict:
-    return locations.nearest_pharmacies(lat, lon, place)
+def nearest_pharmacies(lat: float | None = None, lon: float | None = None, place: str | None = None,
+                       kind: str = "pharmacie") -> dict:
+    return locations.nearest_pharmacies(lat, lon, place, kind=kind)
 
 
 def treatment_plan(medicine: str | None, **rhythm) -> dict:

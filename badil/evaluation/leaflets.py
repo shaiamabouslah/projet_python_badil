@@ -5,7 +5,6 @@ import time
 from collections import defaultdict
 
 import numpy as np
-from sklearn.feature_extraction.text import TfidfVectorizer
 
 from badil import llm
 from badil.embedding.cache import embed_cached
@@ -15,7 +14,8 @@ from badil.embedding.model import embed
 from badil.evaluation.stats import mcnemar, with_interval
 from badil.jsonl import read_jsonl
 from badil.paths import DATA, EVAL_DIR, LEAFLETS_FILE
-from badil.retrieval.passages import fuse, tokenize
+from badil.retrieval.lexical import SCORERS
+from badil.retrieval.passages import fuse, keyword_rescue, stems, tokenize
 from badil.retrieval.translate import to_french
 
 REPORT_FILE = EVAL_DIR / "leaflet_report.json"
@@ -106,13 +106,20 @@ def chunk_vectors(texts: list[str]) -> np.ndarray:
     return embed_cached(texts, CACHE_DIR, known)
 
 
-def rankings(chunks: list[dict], vectors: np.ndarray, tfidf, vectorizer, query: str, key: str) -> dict[str, list[int]]:
+def rankings(chunks: list[dict], vectors: np.ndarray, scorers: dict, query: str, key: str) -> dict[str, list[int]]:
     ids = [i for i, c in enumerate(chunks) if c["leaflet_key"] == key]
     dense_scores = vectors[ids] @ np.array(embed([query])[0], dtype=np.float32)
     dense = [ids[i] for i in np.argsort(-dense_scores)]
-    lexical_scores = (tfidf[ids] @ vectorizer.transform([query]).T).toarray().ravel()
-    lexical = [ids[i] for i in np.argsort(-lexical_scores) if lexical_scores[i] > 0]
-    return {"dense": dense, "hybrid": fuse([dense, lexical])}
+    orders = {"dense": dense}
+    from badil.service import QUESTION_STEMS
+    rescued = keyword_rescue([chunks[i]["text"] for i in dense], stems(query) - QUESTION_STEMS, TOP_K)
+    orders["dense_rescue"] = [dense[j] for j in rescued]
+    for name, scorer in scorers.items():
+        lexical_scores = scorer.scores(query, ids)
+        lexical = [ids[i] for i in np.argsort(-lexical_scores) if lexical_scores[i] > 0]
+        orders[f"lexical_{name}"] = lexical
+        orders["hybrid" if name == "tfidf" else f"hybrid_{name}"] = fuse([dense, lexical])
+    return orders
 
 
 def score(order: list[int], chunks: list[dict], regex: re.Pattern) -> dict:
@@ -157,12 +164,11 @@ def main() -> None:
         start = time.time()
         chunks = chunk_corpus(leaflets, keys, size)
         vectors = chunk_vectors([c["text"] for c in chunks])
-        vectorizer = TfidfVectorizer(tokenizer=tokenize, lowercase=False, sublinear_tf=True, token_pattern=None)
-        tfidf = vectorizer.fit_transform([c["text"] for c in chunks])
+        scorers = {name: scorer([c["text"] for c in chunks], tokenize) for name, scorer in SCORERS.items()}
         rows = defaultdict(list)
         for q in questions:
             regex = re.compile(q["pattern"], re.IGNORECASE)
-            for method, order in rankings(chunks, vectors, tfidf, vectorizer, q["search_text"], q["leaflet_key"]).items():
+            for method, order in rankings(chunks, vectors, scorers, q["search_text"], q["leaflet_key"]).items():
                 result = score(order, chunks, regex)
                 rows[(method, "all")].append(result)
                 rows[(method, q["language"])].append(result)

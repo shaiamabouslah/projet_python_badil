@@ -2,7 +2,7 @@ import json
 import re
 
 from badil import locations, schedule, service
-from badil.api import allergy_check, prescription_check, replies, writer
+from badil.api import allergy_check, crisis, prescription_check, replies, writer
 from badil.llm import ask
 from badil.retrieval.names import resolve
 from badil.text import normalize
@@ -194,7 +194,7 @@ def answer(route: dict, profile: dict | None, text: str = "", location: dict | N
     if intent == "pharmacy":
         where = location or {}
         place = route.get("place") or (text if locations.find_place(text) else None)
-        result = service.nearest_pharmacies(where.get("lat"), where.get("lon"), place)
+        result = service.nearest_pharmacies(where.get("lat"), where.get("lon"), place, locations.kind_asked(text))
         return replies.pharmacy_reply(result), result
     if intent == "schedule":
         details = route.get("schedule") or {}
@@ -274,7 +274,7 @@ def recent_turns(history: list[dict]) -> list[dict]:
         payload = message.get("payload") or {}
         route = payload.get("route")
         if route:
-            turn["sujet"] = {k: v for k, v in route.items() if k in ROUTE_MEMORY and (v or v is False and k == "has_prescription")}
+            turn["sujet"] = {k: v for k, v in route.items() if k in ROUTE_MEMORY and (v or (v is False and k == "has_prescription"))}
         if payload.get("allergy_asked"):
             turn["question_allergie"] = allergy_check.labels_of(payload["allergy_asked"])
         if payload.get("prescription_asked"):
@@ -284,6 +284,9 @@ def recent_turns(history: list[dict]) -> list[dict]:
 
 
 def reply(text: str, history: list[dict], profile: dict | None, location: dict | None = None) -> tuple[str, dict]:
+    if crisis.in_crisis(text):
+        return crisis.crisis_reply(text), {"type": "crisis", "route": None, "result": None,
+                                                         "written_by": "template"}
     turns = recent_turns(history)
     route = route_message(text, previous_medicine(history), turns)
     route["tried_is_new"] = bool(route.get("tried")) and route.get("tried") != previous_value(history, "tried")

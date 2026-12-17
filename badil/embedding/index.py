@@ -1,7 +1,9 @@
+import os
 import uuid
 
+from dotenv import load_dotenv
 from qdrant_client import QdrantClient
-from qdrant_client.models import Distance, PointStruct, VectorParams
+from qdrant_client.models import Distance, PointStruct, SearchParams, VectorParams
 
 from badil.embedding.chunks import (
     build_indication_records,
@@ -14,6 +16,8 @@ from badil.embedding.model import embed
 from badil.paths import QDRANT_PATH
 
 VECTOR_SIZE = 1024
+EXACT = SearchParams(exact=True)
+SERVER_TIMEOUT = 120
 BATCH_SIZE = 64
 
 NAMES_COLLECTION = "medicine_names"
@@ -23,10 +27,16 @@ PARAPHARMACY_COLLECTION = "parapharmacy_chunks"
 _client = None
 
 
+def server_url() -> str | None:
+    load_dotenv()
+    return os.environ.get("QDRANT_URL") or None
+
+
 def get_client() -> QdrantClient:
     global _client
     if _client is None:
-        _client = QdrantClient(path=str(QDRANT_PATH))
+        url = server_url()
+        _client = QdrantClient(url=url, timeout=SERVER_TIMEOUT) if url else QdrantClient(path=str(QDRANT_PATH))
     return _client
 
 

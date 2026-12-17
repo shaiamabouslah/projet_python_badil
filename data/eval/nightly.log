@@ -3,3 +3,7 @@
 2026-12-14 01:08 generation: exit 0
 2026-12-14 01:08 leaflets: started
 2026-12-14 11:14 leaflets: exit 0
+2026-12-16 01:01 skipped: the Badil API is running on port 8010 and holds the Qdrant store
+2026-12-17 01:01 generation: started
+2026-12-17 01:07 generation: exit 0
+2026-12-17 01:07 leaflets: already finished

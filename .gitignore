@@ -2,7 +2,14 @@
 __pycache__/
 *.pyc
 data/qdrant/
+data/qdrant_server/
 data/offload/
 data/finetune/*.jsonl
 data/app/
 .claude/
+<<<<<<< HEAD
+models/
+.venv/
+=======
+data/mlflow/
+>>>>>>> 7719c2aa9635c2c8406c21fa95b3e601eba28bf4

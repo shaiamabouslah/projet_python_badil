@@ -1,86 +1,51 @@
-from types import SimpleNamespace
-
-from badil.evaluation import ragas
-from badil.evaluation.ragas import build_sample, finite_mean, reference_excerpt, summarize, user_input_for
+from badil.embedding import index
+from badil.evaluation import ragas_eval
 
 
-def test_reference_excerpt_keeps_matching_sentence_and_neighbors():
-    leaflet = {
-        "warnings": "Take with food. Alcohol may increase drowsiness. Driving is not recommended.",
-        "side_effects": "Nausea is common.",
-    }
-    excerpt = reference_excerpt(leaflet, r"alcool|alcohol")
-    assert "Alcohol may increase drowsiness" in excerpt
-    assert "Take with food" in excerpt
-    assert "Nausea is common" not in excerpt
+def test_cases_cover_both_kinds_and_languages():
+    cases = ragas_eval.build_cases()
+    assert len(cases) == 2 * ragas_eval.CASES_PER_KIND
+    assert len({c["id"] for c in cases}) == len(cases)
+    for kind in ("leaflet", "symptom"):
+        assert {c["lang"] for c in cases if c["kind"] == kind} == {"fr", "ar"}
 
 
-def test_reference_excerpt_falls_back_to_leaflet_text():
-    leaflet = {"warnings": "No relevant warning here."}
-    assert reference_excerpt(leaflet, r"missing") == "No relevant warning here."
+def test_contexts_are_leaflet_passages_or_medicines():
+    leaflet = {"passages": [{"section": "warnings", "text": "Évitez l'alcool."}]}
+    symptom = {"medicines": [{"brand_name": "ASPIRINE 500", "active_ingredient": "ASPIRINE", "indication": "Douleurs."}]}
+    assert ragas_eval.retrieved_contexts(leaflet) == ["Évitez l'alcool."]
+    assert ragas_eval.retrieved_contexts(symptom) == ["ASPIRINE 500 (ASPIRINE) : Douleurs."]
+    assert ragas_eval.retrieved_contexts({"text": "Section grossesse."}) == ["Section grossesse."]
+    para = {"medicines": [], "parapharmacy": [{"name": "SPAGULIA", "matched_text": "constipation"}]}
+    assert ragas_eval.retrieved_contexts(para) == ["SPAGULIA : constipation"]
+    assert ragas_eval.retrieved_contexts({}) == []
 
 
-def test_user_input_names_the_medicine():
-    question = {"question": "Puis-je boire de l'alcool ?", "language": "fr"}
-    assert user_input_for(question, "Xarelto 20 mg") == "Concernant Xarelto 20 mg : Puis-je boire de l'alcool ?"
-    question["language"] = "ar"
-    assert user_input_for(question, "Xarelto 20 mg") == "Xarelto 20 mg : Puis-je boire de l'alcool ?"
+def test_only_daily_limits_stop_the_judge():
+    assert ragas_eval.judge_daily_limit(Exception("Limit 100, Used 100 requests per day (RPD)"))
+    assert not ragas_eval.judge_daily_limit(Exception("tokens per minute (TPM)"))
 
 
-def test_summarize_reports_metric_means_and_per_language_scores():
-    samples = [
-        {"id": "1", "template": "alcool", "leaflet_key": "A|10mg|oral", "language": "fr",
-         "user_input": "q1", "response": "a1", "reference": "r1", "retrieved_contexts": ["c1"]},
-        {"id": "2", "template": "alcool", "leaflet_key": "A|10mg|oral", "language": "ar",
-         "user_input": "q2", "response": "a2", "reference": "r2", "retrieved_contexts": ["c2"]},
-    ]
-    result = SimpleNamespace(scores=[
-        {"faithfulness": 1.0, "answer_relevancy": 0.5},
-        {"faithfulness": 0.0, "answer_relevancy": float("nan")},
-    ])
-    report = summarize(result, samples)
-    assert report["n"] == 2
-    assert report["metrics"]["faithfulness"] == 0.5
-    assert report["metrics"]["answer_relevancy"] == 0.5
-    assert report["by_language"]["fr"]["faithfulness"] == 1.0
-    assert report["by_language"]["ar"]["answer_relevancy"] is None
-    assert finite_mean([float("nan"), None]) is None
+def test_answer_relevancy_does_not_require_facts():
+    row = {"facts": "", "contexts": []}
+    assert not ragas_eval.metric_applicable("faithfulness", row)
+    assert ragas_eval.metric_applicable("answer_relevancy", row)
+    assert ragas_eval.metric_applicable("context_precision", row)
 
 
-def test_build_sample_combines_retrieval_writer_output_and_reference(monkeypatch):
-    monkeypatch.setattr(ragas.passages, "search_leaflet", lambda *args, **kwargs: {
-        "results": [{"text": "Avoid alcohol.", "sources": [{"section": "warnings"}]}]
-    })
-    monkeypatch.setattr(ragas.writer, "generate", lambda *args, **kwargs: ("Ne buvez pas d'alcool.", "facts"))
-    question = {"template": "alcool", "leaflet_key": "A|10mg|oral", "language": "fr",
-                "question": "Puis-je boire de l'alcool ?", "pattern": r"alcool|alcohol"}
-    medicine = {"brand_name": "A 10 mg", "pct_code": "1"}
-    leaflet = {"warnings": "Alcohol may increase drowsiness."}
-    sample = build_sample(question, 0, medicine, leaflet, top_k=3)
-    assert sample["user_input"] == "Concernant A 10 mg : Puis-je boire de l'alcool ?"
-    assert sample["response"] == "Ne buvez pas d'alcool."
-    assert sample["retrieved_contexts"] == ["Avoid alcohol."]
-    assert "Alcohol may increase drowsiness" in sample["reference"]
+def test_summary_averages_scores_per_kind():
+    answers = [{"id": "a", "kind": "leaflet", "lang": "fr", "written_by": "llm"},
+               {"id": "b", "kind": "symptom", "lang": "ar", "written_by": "template"}]
+    scores = [{"id": "a", "metric": "faithfulness", "value": 1.0},
+              {"id": "b", "metric": "faithfulness", "value": 0.5}]
+    report = ragas_eval.summarize(answers, scores)
+    assert report["overall"]["faithfulness"] == 0.75
+    assert report["by_kind"]["leaflet"]["faithfulness"] == 1.0
+    assert report["overall"]["llm_written_rate"] == 0.5
 
 
-def test_load_samples_resumes_from_checkpoint(monkeypatch, tmp_path):
-    questions_file = tmp_path / "questions.json"
-    samples_file = tmp_path / "samples.json"
-    questions_file.write_text('[{"leaflet_key": "a"}, {"leaflet_key": "b"}, {"leaflet_key": "c"}]',
-                              encoding="utf-8")
-    monkeypatch.setattr(ragas, "QUESTIONS_FILE", questions_file)
-    monkeypatch.setattr(ragas, "SAMPLES_FILE", samples_file)
-
-    def fake_build(limit, top_k, start=0, samples=None, checkpoint=None):
-        samples = [] if samples is None else samples
-        for position in range(start, min(limit, 3)):
-            samples.append({"id": str(position)})
-            if checkpoint:
-                checkpoint(samples, position + 1)
-        return samples, min(limit, 3)
-
-    monkeypatch.setattr(ragas, "build_samples", fake_build)
-    first = ragas.load_samples(2, 3, fresh=False)
-    assert [sample["id"] for sample in first] == ["0", "1"]
-    second = ragas.load_samples(3, 3, fresh=False)
-    assert [sample["id"] for sample in second] == ["0", "1", "2"]
+def test_server_url_comes_from_the_environment(monkeypatch):
+    monkeypatch.setenv("QDRANT_URL", "http://localhost:6333")
+    assert index.server_url() == "http://localhost:6333"
+    monkeypatch.setenv("QDRANT_URL", "")
+    assert index.server_url() is None

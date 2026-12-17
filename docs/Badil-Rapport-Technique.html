@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Badil - Rapport technique</title>
+<style>
+  @page {
+    size: A4;
+    margin: 18mm 16mm 18mm 16mm;
+    @bottom-right { content: counter(page); font: 9pt "Segoe UI", Arial, sans-serif; color: #6b7c85; }
+    @bottom-left { content: "Badil · rapport technique"; font: 9pt "Segoe UI", Arial, sans-serif; color: #6b7c85; }
+  }
+  @page :first { margin: 0; @bottom-right { content: none; } @bottom-left { content: none; } }
+  :root { --ink: #10232b; --muted: #5a6b73; --teal: #0f8f80; --teal-soft: #e3f4f1; --line: #d5e0e3;
+          --green: #1f9d55; --yellow: #c99a06; --orange: #d9661f; --dark: #03141A; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--ink); font-size: 10.2pt; line-height: 1.5; margin: 0; }
+  h1 { font-size: 21pt; margin: 0 0 4mm; color: var(--dark); }
+  h2 { font-size: 15pt; color: var(--dark); margin: 0 0 3mm; padding-bottom: 1.5mm; border-bottom: 2px solid var(--teal); }
+  h3 { font-size: 11.5pt; color: var(--teal); margin: 5mm 0 1.5mm; }
+  p { margin: 0 0 2.5mm; }
+  ul { margin: 0 0 2.5mm; padding-left: 5mm; }
+  li { margin-bottom: 1mm; }
+  code, .mono { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #f1f5f6; padding: 0 1mm; border-radius: 2px; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 8.6pt; background: #f1f5f6; border-left: 3px solid var(--teal);
+        padding: 2.5mm 3mm; margin: 0 0 3mm; white-space: pre-wrap; break-inside: avoid; }
+  table { width: 100%; border-collapse: collapse; margin: 1mm 0 3.5mm; font-size: 9.2pt; break-inside: auto; }
+  tr { break-inside: avoid; }
+  th { background: var(--dark); color: #fff; text-align: left; padding: 1.6mm 2mm; font-weight: 600; }
+  td { border-bottom: 1px solid var(--line); padding: 1.5mm 2mm; vertical-align: top; }
+  tr:nth-child(even) td { background: #f8fbfb; }
+  .section { break-before: page; }
+  td code { overflow-wrap: anywhere; }
+  table.fixed { table-layout: fixed; }
+  .compact table { font-size: 8.7pt; } .compact td { padding: 1.1mm 1.8mm; } .compact h3 { margin-top: 3.5mm; }
+  .keep { break-inside: avoid; }
+  .lead { font-size: 11pt; color: var(--muted); }
+  .note { background: var(--teal-soft); border-left: 3px solid var(--teal); padding: 2.5mm 3.5mm; margin: 2mm 0 3.5mm; break-inside: avoid; }
+  .warn { background: #fdf3e7; border-left: 3px solid var(--orange); padding: 2.5mm 3.5mm; margin: 2mm 0 3.5mm; break-inside: avoid; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; margin: 3mm 0 4mm; }
+  .tile { border: 1px solid var(--line); border-radius: 3mm; padding: 3mm; break-inside: avoid; }
+  .tile b { display: block; font-size: 17pt; color: var(--teal); line-height: 1.15; }
+  .tile span { font-size: 8.6pt; color: var(--muted); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+  .pill { display: inline-block; padding: 0 2mm; border-radius: 2mm; font-size: 8.6pt; font-weight: 600; color: #fff; }
+  .g { background: var(--green); } .y { background: var(--yellow); } .o { background: var(--orange); }
+  .muted { color: var(--muted); }
+  .small { font-size: 8.8pt; }
+
+  .cover { width: 210mm; height: 296mm; display: flex; flex-direction: column; justify-content: space-between;
+           background: var(--dark); color: #fff; margin: 0; padding: 30mm 22mm 24mm; overflow: hidden; }
+  .cover .kicker { letter-spacing: 1.5px; font-size: 9pt; color: #7fd8c9; text-transform: uppercase; }
+  .cover h1 { color: #fff; font-size: 44pt; margin: 6mm 0 0; }
+  .cover .ar { font-family: Tahoma, Arial, sans-serif; font-size: 30pt; color: #7fd8c9; margin-left: 6mm; }
+  .cover .sub { font-size: 14pt; color: #d6e7ea; max-width: 150mm; margin-top: 6mm; }
+  .cover .meta { font-size: 10pt; color: #9db4ba; border-top: 1px solid #2b4650; padding-top: 5mm; }
+  .cover ul { color: #d6e7ea; font-size: 10.5pt; }
+
+  .flow { display: flex; flex-direction: column; gap: 0; margin: 2mm 0 4mm; }
+  .stage { display: grid; grid-template-columns: 9mm 1fr; gap: 3mm; align-items: start; break-inside: avoid; }
+  .num { width: 9mm; height: 9mm; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 700;
+         display: flex; align-items: center; justify-content: center; font-size: 10pt; }
+  .stage .box { border: 1px solid var(--line); border-radius: 2.5mm; padding: 1.4mm 3mm; margin-bottom: 1.4mm; font-size: 9.4pt; line-height: 1.4; }
+  .stage .box b { color: var(--dark); }
+  .stage .where { font-family: Consolas, monospace; font-size: 8.4pt; color: var(--teal); }
+  .stage .tools { font-size: 8.6pt; color: var(--muted); }
+  .tree { font-family: Consolas, monospace; font-size: 8.5pt; line-height: 1.42; background: #f6f9fa; padding: 3mm 4mm;
+          border-radius: 2mm; white-space: pre; }
+  dl { margin: 0; } dt { font-weight: 700; color: var(--dark); margin-top: 2mm; } dd { margin: 0 0 0 0; color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- COUVERTURE -->
+<div class="cover">
+  <div>
+    <div class="kicker">Projet Python for Data Science · TEK-UP · Groupe 3</div>
+    <h1>Badil<span class="ar">بديل</span></h1>
+    <div class="sub">Assistant tunisien qui trouve un remplaçant sûr à un médicament en rupture ou trop cher, explique les notices, conseille selon les symptômes et localise la pharmacie la plus proche.</div>
+    <ul style="margin-top:10mm">
+      <li>Graph RAG : Neo4j pour les faits, Qdrant pour les textes</li>
+      <li>Modèle d'équivalence entraîné sur les génériques officiels français</li>
+      <li>Chat en français, arabe et darija, avec contrôle de chaque réponse</li>
+      <li>Application Expo (web et mobile), API Django, serveur MCP</li>
+    </ul>
+  </div>
+  <div class="meta">Rapport technique · décembre 2026<br>Ce document décrit les données, les méthodes, les outils, l'évaluation et l'organisation du code.</div>
+</div>
+
+<!-- 1. RESUME -->
+<div class="section">
+<h2>1. Résumé du projet</h2>
+<p class="lead">En Tunisie, de nombreux médicaments sont régulièrement en rupture de stock, et certains coûtent cher alors qu'un générique identique existe. Le patient ne sait pas quel produit peut remplacer le sien, ni s'il a le droit de le faire sans demander à son médecin.</p>
+<p>Badil répond à ces questions à partir de données publiques tunisiennes et françaises. Pour chaque remplaçant, il indique le niveau de risque, qui doit valider (pharmacien ou médecin), le prix, le stock et la source de chaque information avec sa date. Les décisions sont prises par des règles et un modèle évalué, jamais par le modèle de langage : celui-ci ne fait que comprendre la question et rédiger la réponse à partir de faits vérifiés.</p>
+
+<div class="tiles">
+  <div class="tile"><b>3 345</b><span>médicaments remboursés (liste CNAM)</span></div>
+  <div class="tile"><b>86 262</b><span>liens de substitution dans le graphe</span></div>
+  <div class="tile"><b>24 818</b><span>textes indexés en vecteurs</span></div>
+  <div class="tile"><b>211</b><span>tests automatiques qui passent</span></div>
+  <div class="tile"><b>98,3 %</b><span>noms de médicaments retrouvés au 1er essai</span></div>
+  <div class="tile"><b>0 %</b><span>décision dangereuse sur 109 cas de sécurité</span></div>
+  <div class="tile"><b>0,975</b><span>AUC du modèle d'équivalence</span></div>
+  <div class="tile"><b>93,8 %</b><span>réponses rédigées sans erreur de fait</span></div>
+</div>
+
+<h3>Ce que l'utilisateur peut demander</h3>
+<table>
+  <tr><th style="width:30%">Besoin</th><th>Exemple</th><th style="width:34%">Ce que Badil renvoie</th></tr>
+  <tr><td>Remplaçant d'un médicament</td><td>« Aprovel 150 en rupture, quoi prendre ? »</td><td>Remplaçants classés vert / jaune / orange, prix, stock, qui valide</td></tr>
+  <tr><td>Moins cher</td><td>« Voltarene ghali barcha, famma arkhes ? »</td><td>Équivalents moins chers, prix par comprimé</td></tr>
+  <tr><td>Symptôme</td><td>« J'ai une migraine, quoi prendre ? »</td><td>Médicaments adaptés, sans ordonnance d'abord ; questions sur allergies et ordonnance</td></tr>
+  <tr><td>Notice</td><td>« Lyrica : effets secondaires ? »</td><td>Passage de la notice officielle, avec sa section</td></tr>
+  <tr><td>Fiche, gamme, comparaison</td><td>« Différence entre Maalox et Gaviscon »</td><td>Fiche médicament, dosages disponibles, comparaison</td></tr>
+  <tr><td>Parapharmacie</td><td>« Écran solaire pour peau grasse, moins de 50 DT »</td><td>Produits tunisiepara.com avec prix</td></tr>
+  <tr><td>Pharmacie proche</td><td>« Pharmacie la plus proche » + position</td><td>Pharmacies et parapharmacies par distance, lien d'itinéraire</td></tr>
+  <tr><td>Rappel de traitement</td><td>« Augmentin 3 fois par jour pendant 7 jours »</td><td>Boutons Google Agenda et fichier .ics</td></tr>
+  <tr><td>Message vocal</td><td>Micro dans l'application</td><td>Transcription puis même traitement</td></tr>
+</table>
+</div>
+
+<!-- 2. ARCHITECTURE -->
+<div class="section">
+<h2>2. Architecture générale</h2>
+<p>Le projet est une chaîne de traitement. Les étapes 1 à 5 tournent hors ligne (préparation des données) ; les étapes 6 à 9 tournent à chaque message de l'utilisateur.</p>
+
+<svg viewBox="0 0 720 470" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="12">
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6b73"/></marker></defs>
+  <text x="10" y="18" font-weight="700" fill="#0f8f80">HORS LIGNE (préparation, mise à jour chaque nuit)</text>
+  <g>
+    <rect x="10" y="30" width="130" height="92" rx="8" fill="#f1f5f6" stroke="#d5e0e3"/>
+    <text x="75" y="50" text-anchor="middle" font-weight="700">Sources</text>
+    <text x="75" y="68" text-anchor="middle" font-size="10.5">CNAM · med.tn</text>
+    <text x="75" y="83" text-anchor="middle" font-size="10.5">dawi.tn · BDPM</text>
+    <text x="75" y="98" text-anchor="middle" font-size="10.5">tunisiepara</text>
+    <text x="75" y="113" text-anchor="middle" font-size="10.5">OpenStreetMap</text>
+    <rect x="170" y="30" width="130" height="92" rx="8" fill="#fff" stroke="#0f8f80"/>
+    <text x="235" y="58" text-anchor="middle" font-weight="700">Collecte</text>
+    <text x="235" y="76" text-anchor="middle" font-size="10.5">crawl/ · ingestion/</text>
+    <text x="235" y="92" text-anchor="middle" font-size="10.5">requests</text>
+    <text x="235" y="107" text-anchor="middle" font-size="10.5">BeautifulSoup</text>
+    <rect x="330" y="30" width="130" height="92" rx="8" fill="#fff" stroke="#0f8f80"/>
+    <text x="395" y="58" text-anchor="middle" font-weight="700">Nettoyage, liaison</text>
+    <text x="395" y="76" text-anchor="middle" font-size="10.5">linking/ · safety/</text>
+    <text x="395" y="92" text-anchor="middle" font-size="10.5">contrôles med.tn</text>
+    <text x="395" y="107" text-anchor="middle" font-size="10.5">règles de sécurité</text>
+    <rect x="490" y="30" width="130" height="92" rx="8" fill="#fff" stroke="#0f8f80"/>
+    <text x="555" y="58" text-anchor="middle" font-weight="700">Équivalence</text>
+    <text x="555" y="76" text-anchor="middle" font-size="10.5">scorer/</text>
+    <text x="555" y="92" text-anchor="middle" font-size="10.5">gradient boosting</text>
+    <text x="555" y="107" text-anchor="middle" font-size="10.5">+ prédiction conforme</text>
+    <line x1="140" y1="76" x2="168" y2="76" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+    <line x1="300" y1="76" x2="328" y2="76" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+    <line x1="460" y1="76" x2="488" y2="76" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+  </g>
+  <g>
+    <rect x="250" y="160" width="180" height="70" rx="8" fill="#e3f4f1" stroke="#0f8f80" stroke-width="1.5"/>
+    <text x="340" y="186" text-anchor="middle" font-weight="700">Qdrant (vecteurs)</text>
+    <text x="340" y="204" text-anchor="middle" font-size="10.5">noms, notices, indications,</text>
+    <text x="340" y="219" text-anchor="middle" font-size="10.5">parapharmacie (bge-m3)</text>
+    <rect x="460" y="160" width="180" height="70" rx="8" fill="#e3f4f1" stroke="#0f8f80" stroke-width="1.5"/>
+    <text x="550" y="186" text-anchor="middle" font-weight="700">Neo4j AuraDB (graphe)</text>
+    <text x="550" y="204" text-anchor="middle" font-size="10.5">médicaments, notices,</text>
+    <text x="550" y="219" text-anchor="middle" font-size="10.5">liens de substitution</text>
+    <line x1="555" y1="122" x2="555" y2="158" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+    <line x1="380" y1="122" x2="350" y2="158" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+  </g>
+  <text x="10" y="268" font-weight="700" fill="#0f8f80">À CHAQUE MESSAGE</text>
+  <g>
+    <rect x="10" y="280" width="120" height="70" rx="8" fill="#f1f5f6" stroke="#d5e0e3"/>
+    <text x="70" y="306" text-anchor="middle" font-weight="700">Application</text>
+    <text x="70" y="323" text-anchor="middle" font-size="10.5">Expo (web, mobile)</text>
+    <text x="70" y="338" text-anchor="middle" font-size="10.5">texte, voix, position</text>
+    <rect x="155" y="280" width="120" height="70" rx="8" fill="#fff" stroke="#0f8f80"/>
+    <text x="215" y="306" text-anchor="middle" font-weight="700">API Django</text>
+    <text x="215" y="323" text-anchor="middle" font-size="10.5">comptes, discussions</text>
+    <text x="215" y="338" text-anchor="middle" font-size="10.5">web/</text>
+    <rect x="300" y="280" width="130" height="70" rx="8" fill="#fff" stroke="#0f8f80"/>
+    <text x="365" y="302" text-anchor="middle" font-weight="700">Routeur (LLM 1)</text>
+    <text x="365" y="319" text-anchor="middle" font-size="10.5">intention, médicament,</text>
+    <text x="365" y="334" text-anchor="middle" font-size="10.5">langue, allergies…</text>
+    <rect x="455" y="280" width="130" height="70" rx="8" fill="#fff" stroke="#0f8f80" stroke-width="2"/>
+    <text x="520" y="302" text-anchor="middle" font-weight="700">Service + Tribunal</text>
+    <text x="520" y="319" text-anchor="middle" font-size="10.5">recherche, décision</text>
+    <text x="520" y="334" text-anchor="middle" font-size="10.5">sans LLM</text>
+    <rect x="610" y="280" width="100" height="70" rx="8" fill="#fff" stroke="#0f8f80"/>
+    <text x="660" y="302" text-anchor="middle" font-weight="700">Rédacteur</text>
+    <text x="660" y="319" text-anchor="middle" font-size="10.5">(LLM 2) +</text>
+    <text x="660" y="334" text-anchor="middle" font-size="10.5">contrôles</text>
+    <line x1="130" y1="315" x2="153" y2="315" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+    <line x1="275" y1="315" x2="298" y2="315" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+    <line x1="430" y1="315" x2="453" y2="315" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+    <line x1="585" y1="315" x2="608" y2="315" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+    <line x1="340" y1="230" x2="505" y2="278" stroke="#0f8f80" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a)"/>
+    <line x1="550" y1="230" x2="530" y2="278" stroke="#0f8f80" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a)"/>
+    <path d="M660,350 L660,395 L70,395 L70,352" fill="none" stroke="#5a6b73" stroke-width="1.6" marker-end="url(#a)"/>
+    <text x="365" y="412" text-anchor="middle" font-size="10.5" fill="#5a6b73">réponse + cartes (remplaçants, prix, pharmacies, rappel) · si un contrôle échoue : réponse modèle fixe</text>
+  </g>
+  <rect x="10" y="430" width="700" height="32" rx="6" fill="#fdf3e7" stroke="#e7c9a7"/>
+  <text x="360" y="451" text-anchor="middle" font-size="11">Serveur MCP (badil/mcp_server.py) : les mêmes fonctions du service, exposées comme 8 outils pour un assistant IA</text>
+</svg>
+
+<h3>Trois principes de conception</h3>
+<ul>
+  <li><b>Les décisions ne viennent jamais du LLM.</b> Quel médicament proposer, dans quel ordre, avec quel niveau de risque : tout est calculé par des règles et un modèle évalué. Le LLM comprend la question (routeur) et rédige (rédacteur).</li>
+  <li><b>Chaque réponse rédigée est vérifiée.</b> Noms, prix, stock, avertissements et questions obligatoires sont comparés aux faits ; en cas d'écart, Badil affiche une réponse construite par modèle fixe.</li>
+  <li><b>Chaque fait a une source et une date</b> : liste CNAM, stock dawi.tn, notice BDPM, page med.tn.</li>
+</ul>
+</div>
+
+<!-- 3. DONNEES -->
+<div class="section">
+<h2>3. Les données</h2>
+<table class="fixed">
+  <tr><th style="width:15%">Source</th><th style="width:43%">Ce qu'on y prend</th><th style="width:19%">Volume</th><th style="width:23%">Récupération</th></tr>
+  <tr><td><b>CNAM</b></td><td>La base du projet : médicaments remboursés avec nom, molécule (DCI), prix public, tarif de référence, catégorie. Liste du 17/06/2026.</td><td>3 345 médicaments</td><td>Fichier Excel, <code>ingestion/cnam.py</code></td></tr>
+  <tr><td><b>med.tn</b></td><td>Dosage, forme, laboratoire, classe thérapeutique, indication, statut « Tableau » (ordonnance ou vente libre).</td><td>3 137 fiches liées et vérifiées</td><td>Scraping, <code>crawl/medtn.py</code></td></tr>
+  <tr><td><b>dawi.tn</b></td><td>Stock (en rupture ou non) et prix, produit par produit, gardés jour par jour.</td><td>3 104 relevés de stock</td><td>API JSON du site, <code>crawl/dawi.py</code></td></tr>
+  <tr><td><b>BDPM</b> (France, ANSM)</td><td>Notices officielles par section, et groupes de génériques officiels (pour entraîner le modèle d'équivalence).</td><td>799 notices utilisées</td><td>Fichiers publics + pages, <code>crawl/bdpm.py</code></td></tr>
+  <tr><td><b>tunisiepara.com</b></td><td>Produits de parapharmacie : nom, prix, indications, description.</td><td>2 615 produits</td><td>Scraping, <code>crawl/tunisiepara.py</code></td></tr>
+  <tr><td><b>OpenStreetMap</b></td><td>Pharmacies, parapharmacies et noms de lieux (villes, quartiers) en Tunisie.</td><td>877 lieux (801 pharmacies, 76 parapharmacies), 1 129 noms de lieux</td><td>API Overpass, <code>crawl/osm.py</code>, <code>crawl/pharmacies.py</code></td></tr>
+  <tr><td><b>Règles officielles</b></td><td>Médicaments à marge thérapeutique étroite, registre des génériques, dispositifs inhalés, droit de substitution du pharmacien.</td><td>4 familles de règles</td><td><code>data/reference/</code></td></tr>
+</table>
+
+<h3>Qualité des liaisons entre sources</h3>
+<p>Relier un médicament CNAM à la bonne page med.tn est délicat : un même nom existe en plusieurs dosages, formes et combinaisons. Un vérificateur (<code>linking/medtn_check.py</code>) compare le nom, chaque dose d'une combinaison, la forme, la voie et les variantes (« Extra », « LP »…). Après trois passes de correction : <b>413 liens corrigés, 137 liens retirés</b> faute de page correcte, et <b>0 lien faux</b> restant sur 3 137 selon les règles du vérificateur.</p>
+
+<h3>Mise à jour chaque nuit</h3>
+<p><code>sync/nightly.py</code> relit le stock dawi.tn, reconstruit les données, lance les contrôles de sécurité, puis recharge Neo4j. Si un contrôle échoue, rien n'est publié. Les relevés de stock sont conservés jour par jour.</p>
+</div>
+
+<!-- 4. PIPELINE -->
+<div class="section compact">
+<h2>4. La chaîne étape par étape</h2>
+<p>Pour chaque étape : ce qu'elle fait, où se trouve le code, ce qu'elle produit et les outils utilisés.</p>
+<div class="flow">
+  <div class="stage"><div class="num">1</div><div class="box"><b>Collecte</b> — télécharger et lire les sources.<br><span class="where">badil/crawl/ · badil/ingestion/ → data/raw/</span><br><span class="tools">requests, BeautifulSoup, pandas, openpyxl, API Overpass</span></div></div>
+  <div class="stage"><div class="num">2</div><div class="box"><b>Nettoyage et liaison</b> — une fiche propre par médicament ; rapprocher les sources (nom, molécule, dose, forme, voie, taille de boîte) ; associer la notice ; statut d'ordonnance.<br><span class="where">badil/linking/ (build, dawi_match, medtn_check) → data/processed/medicines.jsonl</span><br><span class="tools">Python, expressions régulières, règles de dose et de forme</span></div></div>
+  <div class="stage"><div class="num">3</div><div class="box"><b>Calcul des remplaçants</b> — pour chaque médicament, candidats de même molécule ou de même sous-classe ; le modèle d'équivalence et les règles de sécurité fixent le niveau vert / jaune / orange.<br><span class="where">badil/scorer/ · badil/safety/ · badil/linking/build.py → data/processed/substitutes.jsonl, data/models/equivalence.joblib</span><br><span class="tools">scikit-learn (HistGradientBoosting), prédiction conforme, joblib</span></div></div>
+  <div class="stage"><div class="num">4</div><div class="box"><b>Graphe</b> — charger médicaments, notices et liens dans Neo4j.<br><span class="where">badil/graph/ (load_neo4j, query) → Neo4j AuraDB</span><br><span class="tools">Neo4j, Cypher, pilote neo4j</span></div></div>
+  <div class="stage"><div class="num">5</div><div class="box"><b>Embeddings</b> — découper les textes et les transformer en vecteurs.<br><span class="where">badil/embedding/ (chunks, model, index) → data/qdrant/</span><br><span class="tools">sentence-transformers, BAAI/bge-m3, qdrant-client</span></div></div>
+  <div class="stage"><div class="num">6</div><div class="box"><b>Recherche</b> — retrouver un nom de médicament (même mal écrit ou en arabe), des passages de notice, des médicaments pour un symptôme, des produits de parapharmacie.<br><span class="where">badil/retrieval/ (names, passages, translate)</span><br><span class="tools">TF-IDF (scikit-learn), Qdrant, fusion RRF, Groq pour l'arabe</span></div></div>
+  <div class="stage"><div class="num">7</div><div class="box"><b>Décision</b> — choisir le remplaçant, refuser si c'est dangereux, dire qui valide.<br><span class="where">badil/tribunal/ · badil/service.py · badil/safety/</span><br><span class="tools">LangGraph</span></div></div>
+  <div class="stage"><div class="num">8</div><div class="box"><b>Chat</b> — routeur, service, rédacteur contrôlé, questions de sécurité (allergies, ordonnance), voix, pharmacies, rappels.<br><span class="where">badil/api/ (chat, writer, replies, allergy_check, prescription_check, speech) · badil/llm.py · badil/locations.py · badil/pharmacies.py · badil/schedule.py</span><br><span class="tools">Groq : gpt-oss-120b (secours gpt-oss-20b), whisper-large-v3-turbo</span></div></div>
+  <div class="stage"><div class="num">9</div><div class="box"><b>Mise à disposition</b> — API web, application, outils MCP.<br><span class="where">badil/web/ (Django) · mobile/ (Expo) · badil/mcp_server.py</span><br><span class="tools">Django REST Framework, django-cors-headers, Expo / React Native, expo-location, FastMCP</span></div></div>
+  <div class="stage"><div class="num">10</div><div class="box"><b>Évaluation et tests</b> — jeux de tests maison, rapports chiffrés, tests automatiques.<br><span class="where">badil/evaluation/ → data/eval/ · tests/</span><br><span class="tools">pytest, intervalles de Wilson, test de McNemar</span></div></div>
+</div>
+</div>
+
+<!-- 5. GRAPH RAG -->
+<div class="section">
+<h2>5. Pourquoi un Graph RAG avec Neo4j</h2>
+<p>Un RAG classique découpe des documents, les met en vecteurs et donne au LLM les passages les plus proches de la question. C'est adapté à « que dit la notice ? », mais pas à la question centrale de Badil : <b>quel médicament peut remplacer celui-ci ?</b></p>
+<table>
+  <tr><th style="width:26%">Critère</th><th>RAG classique</th><th>Graph RAG de Badil</th></tr>
+  <tr><td>Nature de la question</td><td>Trouver des textes qui se ressemblent</td><td>Suivre des relations exactes : même molécule, dose proche, même voie, en stock</td></tr>
+  <tr><td>Risque d'erreur</td><td>Deux notices proches ne veulent pas dire deux médicaments interchangeables ; le LLM peut inventer un remplaçant</td><td>Chaque remplacement est un lien calculé et vérifié à l'avance</td></tr>
+  <tr><td>Explication</td><td>Le LLM justifie après coup</td><td>Chaque lien porte sa raison : niveau, score, prix, stock, alertes</td></tr>
+  <tr><td>Plusieurs sauts</td><td>Difficile</td><td>Une requête : médicament → remplaçants → leurs notices</td></tr>
+  <tr><td>Mise à jour</td><td>Ré-indexer les textes</td><td>Changer une propriété (stock, prix) sur le nœud ou le lien</td></tr>
+</table>
+<div class="note">Dans Badil, <b>le graphe fournit les faits</b> (remplaçants, prix, stock, niveau de risque), <b>les vecteurs fournissent les textes</b> (notices, indications, parapharmacie) et <b>le LLM ne fait que comprendre et rédiger</b>. Le lien entre les deux bases est le code PCT du médicament, présent dans Neo4j et dans les métadonnées Qdrant.</div>
+
+<h3>Le schéma du graphe</h3>
+<svg viewBox="0 0 700 175" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11.5">
+  <defs><marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0f8f80"/></marker></defs>
+  <circle cx="110" cy="85" r="62" fill="#e3f4f1" stroke="#0f8f80" stroke-width="2"/>
+  <text x="110" y="70" text-anchor="middle" font-weight="700" font-size="13">Medicine</text>
+  <text x="110" y="88" text-anchor="middle" font-size="10">pct_code, brand_name,</text>
+  <text x="110" y="101" text-anchor="middle" font-size="10">ingrédient, prix, stock,</text>
+  <text x="110" y="114" text-anchor="middle" font-size="10">prescription</text>
+  <circle cx="350" cy="85" r="52" fill="#e3f4f1" stroke="#0f8f80" stroke-width="2"/>
+  <text x="350" y="80" text-anchor="middle" font-weight="700" font-size="13">Medicine</text>
+  <text x="350" y="97" text-anchor="middle" font-size="10">(le remplaçant)</text>
+  <rect x="540" y="45" width="140" height="80" rx="10" fill="#fdf3e7" stroke="#d9661f" stroke-width="2"/>
+  <text x="610" y="75" text-anchor="middle" font-weight="700" font-size="13">Leaflet</text>
+  <text x="610" y="93" text-anchor="middle" font-size="10">sections de la notice</text>
+  <text x="610" y="107" text-anchor="middle" font-size="10">clé : molécule|dose|voie</text>
+  <line x1="172" y1="85" x2="296" y2="85" stroke="#0f8f80" stroke-width="2.2" marker-end="url(#b)"/>
+  <text x="235" y="76" text-anchor="middle" font-weight="700" fill="#0f8f80">SUBSTITUTE</text>
+  <text x="235" y="104" text-anchor="middle" font-size="9.5">tier, score, rank,</text>
+  <text x="235" y="117" text-anchor="middle" font-size="9.5">price_ratio, out_of_stock,</text>
+  <text x="235" y="130" text-anchor="middle" font-size="9.5">safety_flags</text>
+  <line x1="402" y1="85" x2="538" y2="85" stroke="#d9661f" stroke-width="2.2" marker-end="url(#b)"/>
+  <text x="470" y="76" text-anchor="middle" font-weight="700" fill="#d9661f">HAS_LEAFLET</text>
+</svg>
+<table>
+  <tr><th>Élément</th><th style="width:14%">Nombre</th><th>Signification</th></tr>
+  <tr><td>Nœud <code>Medicine</code></td><td>3 345</td><td>Un produit tunisien (code PCT) avec ses propriétés</td></tr>
+  <tr><td>Nœud <code>Leaflet</code></td><td>799</td><td>Une notice, partagée par tous les produits de même molécule, dose et voie</td></tr>
+  <tr><td>Lien <code>HAS_LEAFLET</code></td><td>2 664</td><td>Ce médicament utilise cette notice</td></tr>
+  <tr><td>Lien <code>SUBSTITUTE</code></td><td>86 262</td><td>Remplacement possible, avec sa raison</td></tr>
+</table>
+
+<h3>Lire un lien SUBSTITUTE : le niveau de risque</h3>
+<table>
+  <tr><th style="width:15%">Niveau</th><th style="width:12%">Liens</th><th>Sens</th><th style="width:20%">Qui valide</th></tr>
+  <tr><td><span class="pill g">vert</span></td><td>20 184</td><td>Même molécule, même dosage, jugé équivalent par le modèle, aucune règle de sécurité ne bloque</td><td>Le pharmacien peut le délivrer</td></tr>
+  <tr><td><span class="pill y">jaune</span></td><td>40 874</td><td>Même molécule, mais dosage, forme ou alerte à vérifier</td><td>Pharmacien</td></tr>
+  <tr><td><span class="pill o">orange</span></td><td>25 204</td><td>Autre molécule de la même sous-classe thérapeutique</td><td>Médecin uniquement</td></tr>
+</table>
+</div>
+
+<div class="keep">
+<h3>Ouvrir Neo4j et voir le graphe</h3>
+<ol>
+  <li>Aller sur <b>console.neo4j.io</b> et se connecter avec le compte qui a créé la base. L'instance gratuite se met en pause après quelques jours sans usage : cliquer sur <i>Resume</i> si besoin.</li>
+  <li>Ouvrir l'outil <b>Query</b> et se connecter avec <code>NEO4J_USERNAME</code> et <code>NEO4J_PASSWORD</code> du fichier <code>.env</code>.</li>
+  <li>Lancer une requête, puis cliquer sur un lien pour voir ses propriétés.</li>
+</ol>
+<pre>// Les remplaçants de Doliprane
+MATCH (m:Medicine)-[r:SUBSTITUTE]->(s:Medicine)
+WHERE m.brand_name STARTS WITH 'DOLIPRANE'
+RETURN m, r, s LIMIT 25
+
+// Uniquement les remplacements directs (vert)
+MATCH (m:Medicine)-[r:SUBSTITUTE {tier:'green'}]->(s) RETURN m, r, s LIMIT 50
+
+// Les notices d'Augmentin
+MATCH (m:Medicine)-[:HAS_LEAFLET]->(l:Leaflet)
+WHERE m.brand_name CONTAINS 'AUGMENTIN' RETURN m, l</pre>
+<p class="small muted">Lecture : un médicament avec beaucoup de liens verts se remplace facilement ; un médicament qui n'a que des liens orange ne peut être changé que par le médecin.</p>
+</div>
+
+<!-- 6. EMBEDDINGS -->
+<div class="section">
+<h2>6. Embeddings et base vectorielle Qdrant</h2>
+<h3>Le modèle</h3>
+<ul>
+  <li><b>BAAI/bge-m3</b>, exécuté localement avec sentence-transformers. Il comprend le français et l'arabe dans le même espace de vecteurs, ce qui permet une question en arabe et une notice en français.</li>
+  <li>Vecteurs de <b>1 024 dimensions</b>, normalisés, comparés par <b>similarité cosinus</b> ; textes limités à 1 024 jetons.</li>
+  <li>Un carnet d'affinage sur les noms de médicaments existe (<code>notebooks/finetune_names.ipynb</code>), mais l'application utilise le modèle de base.</li>
+</ul>
+
+<h3>Les collections</h3>
+<table>
+  <tr><th style="width:20%">Collection</th><th style="width:10%">Points</th><th style="width:25%">Contenu</th><th>Métadonnées (payload)</th></tr>
+  <tr><td><code>medicine_names</code></td><td>3 345</td><td>« MARQUE (molécule) »</td><td><code>pct_code</code>, <code>brand_name</code>, <code>active_ingredient</code></td></tr>
+  <tr><td><code>medicine_chunks</code></td><td>18 167</td><td>Indications et sections de notices</td><td><code>sources</code> : liste de { <code>leaflet_key</code>, <code>section</code>, <code>chunk_index</code>, <code>representative_pct_code</code>, <code>representative_brand_name</code> } ou { <code>pct_code</code>, <code>section: indication</code> }</td></tr>
+  <tr><td><code>parapharmacy_chunks</code></td><td>3 306</td><td>Descriptions et indications des produits</td><td><code>url</code>, <code>name</code>, <code>section</code></td></tr>
+</table>
+
+<h3>Pourquoi ces métadonnées</h3>
+<ul>
+  <li><b>pct_code</b> : même clé que dans Neo4j. Chaque résultat de recherche se rattache au graphe et à son prix et son stock du jour.</li>
+  <li><b>section</b> : une question « effets secondaires ? » ne cherche que dans les sections effets secondaires (filtre Qdrant).</li>
+  <li><b>leaflet_key</b> : limiter la recherche à la notice d'un seul médicament.</li>
+  <li><b>sources</b> en liste : un texte identique dans plusieurs notices n'est stocké et calculé qu'une fois, et garde toutes ses origines.</li>
+  <li>Les identifiants de points sont dérivés du texte source (UUID), ce qui permet une mise à jour incrémentale : seuls les textes nouveaux sont recalculés.</li>
+</ul>
+
+<h3>Ouvrir Qdrant</h3>
+<p>Qdrant tourne en mode local, dans le processus Python, avec ses fichiers dans <code>data/qdrant/</code>. Il n'y a ni serveur ni tableau de bord web, et un seul programme peut ouvrir le dossier à la fois : arrêter Django avant. Pour consulter :</p>
+<pre>python -c "from badil.embedding.index import get_client as g; c=g(); print(c.count('medicine_chunks')); [print(p.payload) for p in c.scroll('medicine_chunks', limit=3)[0]]"</pre>
+</div>
+
+<!-- 7. CHUNKING -->
+<div class="keep">
+<h2 style="margin-top:6mm">7. Stratégie de découpage (chunking)</h2>
+<table>
+  <tr><th style="width:22%">Texte</th><th>Découpage</th></tr>
+  <tr><td>Notices</td><td>D'abord par section : posologie, contre-indications, mises en garde, interactions, grossesse, effets indésirables, surdosage. Dans une section, phrases entières regroupées jusqu'à <b>1 000 caractères</b>, avec <b>1 phrase de chevauchement</b> entre deux morceaux ; une phrase trop longue est coupée entre deux mots.</td></tr>
+  <tr><td>Indications</td><td>Un morceau par médicament, non découpé (texte court).</td></tr>
+  <tr><td>Parapharmacie</td><td>Sections « indications » et « description », même découpage ; textes de moins de 20 caractères ignorés.</td></tr>
+  <tr><td>Noms</td><td>Un point par médicament.</td></tr>
+</table>
+<p><b>Pourquoi par section :</b> une notice mélange des sujets très différents. Garder la section permet de filtrer et de citer précisément (« d'après la section Grossesse »).</p>
+<p><b>Pourquoi 1 000 caractères :</b> trois tailles testées sur 150 questions de notice (73 notices, moitié français, moitié arabe), en recherche dense :</p>
+<table>
+  <tr><th>Taille</th><th>Morceaux</th><th>hit@1</th><th>hit@3</th><th>MRR</th></tr>
+  <tr><td>500 caractères</td><td>7 223</td><td>0,667</td><td>0,760</td><td>0,741</td></tr>
+  <tr><td><b>1 000 caractères (retenu)</b></td><td><b>3 113</b></td><td><b>0,633</b></td><td><b>0,740</b></td><td><b>0,718</b></td></tr>
+  <tr><td>1 500 caractères</td><td>1 981</td><td>0,593</td><td>0,687</td><td>0,684</td></tr>
+</table>
+<p>La différence entre 500 et 1 000 n'est pas significative (test de McNemar, p = 0,44). 1 000 caractères divise par deux le nombre de morceaux et donne plus de contexte au rédacteur.</p>
+</div>
+
+<!-- 8. RECHERCHE -->
+<div class="section">
+<h2>8. La recherche : dense, mots-clés ou hybride ?</h2>
+<p>Le type de recherche dépend de ce qu'on cherche ; chaque choix a été mesuré.</p>
+<table>
+  <tr><th style="width:18%">Recherche</th><th>Méthode</th><th style="width:28%">Pourquoi</th></tr>
+  <tr><td><b>Noms de médicaments</b></td><td><b>Hybride</b> : TF-IDF sur caractères (2 à 4 lettres) + dense bge-m3, fusionnés par RRF (k = 60). Bonus : marque exacte, « squelette » de consonnes (Doliprane ≈ Dolibrane), dose, fautes de 1 à 2 lettres (distance d'édition). Noms en arabe d'abord transcrits en lettres latines par le LLM.</td><td>Un nom demande les lettres exactes et la tolérance aux fautes ; le dense seul confond les marques proches.</td></tr>
+  <tr><td><b>Symptômes, parapharmacie</b></td><td><b>Hybride</b> : TF-IDF sur racines de mots + dense, fusion RRF, puis filtre de pertinence (organe concerné, sens ambigus comme « angine »).</td><td>Le patient décrit avec ses mots (sens) ; les mots-clés gardent le bon organe.</td></tr>
+  <tr><td><b>Questions sur une notice</b></td><td><b>Dense seul</b>, filtré par <code>leaflet_key</code> et <code>section</code>.</td><td>Mesuré : le dense bat l'hybride (hit@1 0,633 contre 0,560 à 1 000 caractères).</td></tr>
+  <tr><td><b>Reranker</b> bge-reranker-v2-m3</td><td>Testé sur les symptômes, désactivé dans l'application.</td><td>Précision@5 de 0,78 à 0,81 seulement, pour 6 s au lieu de 0,13 s.</td></tr>
+</table>
+<div class="note"><b>RRF (Reciprocal Rank Fusion)</b> : chaque liste de résultats donne à un document le score 1 / (60 + rang). On additionne les scores des deux listes. Cela combine mots-clés et sens sans avoir à comparer des scores d'échelles différentes.</div>
+
+<h3>Classement des médicaments pour un symptôme</h3>
+<p>Après la recherche, les médicaments sont classés par règles, dans cet ordre : d'abord ceux qui ne demandent pas d'avis médical ; puis les traitements de crise avant les traitements de fond (sauf si le patient demande de la prévention) ; puis vente libre avant liste II, liste I et stupéfiants ; enfin les formes enfant écartées pour un adulte. Exemple : pour une migraine, triptans et antalgiques passent avant le Pizofen (traitement de fond).</p>
+</div>
+
+<!-- 9. EQUIVALENCE -->
+<div class="keep">
+<h2 style="margin-top:6mm">9. Le modèle d'équivalence</h2>
+<p>Deux produits de même molécule ne sont pas toujours interchangeables (dose, forme, libération prolongée, volume…). Un modèle décide pour chaque paire.</p>
+<ul>
+  <li><b>Données d'entraînement :</b> les groupes officiels de génériques français (BDPM), qui disent quels produits sont équivalents. Paires découpées par molécule pour éviter les fuites : 41 589 pour l'entraînement, 14 068 pour la calibration, 11 653 pour le test.</li>
+  <li><b>Variables :</b> dose connue et égale, ordre des doses, type de dose, rapport des doses (log), volume, catégorie et sous-type de forme, mots-clés (libération prolongée, effervescent…).</li>
+  <li><b>Modèle :</b> HistGradientBoostingClassifier (scikit-learn).</li>
+  <li><b>Prédiction conforme</b> (α = 0,05) : le modèle répond « équivalent », « non équivalent » ou « incertain », avec un taux d'erreur contrôlé.</li>
+</ul>
+<table>
+  <tr><th>Méthode (sur 11 653 paires test)</th><th>Faux « équivalent »</th><th>Équivalents trouvés</th><th>Incertains</th></tr>
+  <tr><td>Règle manuelle (référence)</td><td>2,9 %</td><td>79,9 %</td><td>—</td></tr>
+  <tr><td><b>Modèle + conforme α = 0,05 (retenu)</b></td><td><b>4,1 %</b></td><td><b>98,1 %</b></td><td><b>0,2 %</b></td></tr>
+  <tr><td>Modèle + conforme α = 0,02</td><td>0,5 %</td><td>3,2 %</td><td>49,1 %</td></tr>
+</table>
+<p>AUC du modèle : <b>0,975</b>. Un « équivalent » ne donne le niveau vert que si, en plus, le dosage est identique et qu'aucune règle de sécurité ne bloque (marge thérapeutique étroite, hors registre des génériques, dispositif inhalé).</p>
+</div>
+
+<!-- 10. TRIBUNAL + CHAT -->
+<div class="section">
+<h2>10. Le Tribunal : la décision de substitution</h2>
+<p>La décision « quel remplaçant proposer ? » est un graphe d'étapes LangGraph (<code>badil/tribunal/graph.py</code>), sans LLM :</p>
+<svg viewBox="0 0 700 150" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial" font-size="11">
+  <defs><marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5a6b73"/></marker></defs>
+  <rect x="5" y="55" width="95" height="40" rx="7" fill="#e3f4f1" stroke="#0f8f80"/><text x="52" y="79" text-anchor="middle" font-weight="700">resolve</text>
+  <rect x="150" y="55" width="130" height="40" rx="7" fill="#e3f4f1" stroke="#0f8f80"/><text x="215" y="79" text-anchor="middle" font-weight="700">fetch_candidates</text>
+  <rect x="335" y="105" width="90" height="36" rx="7" fill="#e3f4f1" stroke="#0f8f80"/><text x="380" y="127" text-anchor="middle" font-weight="700">decide</text>
+  <rect x="470" y="105" width="90" height="36" rx="7" fill="#e3f4f1" stroke="#0f8f80"/><text x="515" y="127" text-anchor="middle" font-weight="700">explain</text>
+  <rect x="335" y="57" width="120" height="36" rx="7" fill="#f1f5f6" stroke="#d5e0e3"/><text x="395" y="79" text-anchor="middle">in_stock_answer</text>
+  <rect x="335" y="9" width="90" height="36" rx="7" fill="#fdf3e7" stroke="#d9661f"/><text x="380" y="31" text-anchor="middle">refuse</text>
+  <rect x="150" y="5" width="95" height="32" rx="7" fill="#f1f5f6" stroke="#d5e0e3"/><text x="197" y="25" text-anchor="middle">not_found</text>
+  <rect x="150" y="110" width="105" height="32" rx="7" fill="#f1f5f6" stroke="#d5e0e3"/><text x="202" y="130" text-anchor="middle">did_you_mean</text>
+  <line x1="100" y1="75" x2="148" y2="75" stroke="#5a6b73" stroke-width="1.5" marker-end="url(#c)"/>
+  <line x1="90" y1="55" x2="150" y2="25" stroke="#5a6b73" stroke-width="1.2" marker-end="url(#c)"/>
+  <line x1="90" y1="95" x2="150" y2="122" stroke="#5a6b73" stroke-width="1.2" marker-end="url(#c)"/>
+  <line x1="280" y1="75" x2="333" y2="75" stroke="#5a6b73" stroke-width="1.5" marker-end="url(#c)"/>
+  <line x1="280" y1="65" x2="333" y2="30" stroke="#5a6b73" stroke-width="1.2" marker-end="url(#c)"/>
+  <line x1="280" y1="88" x2="333" y2="120" stroke="#5a6b73" stroke-width="1.5" marker-end="url(#c)"/>
+  <line x1="425" y1="123" x2="468" y2="123" stroke="#5a6b73" stroke-width="1.5" marker-end="url(#c)"/>
+</svg>
+<ul class="small">
+  <li><b>resolve</b> : retrouver le médicament demandé ; sinon « introuvable » ou « vouliez-vous dire… ».</li>
+  <li><b>fetch_candidates</b> : lire les remplaçants dans Neo4j ; si le médicament est en stock, le dire ; s'il est dangereux de le changer, refuser.</li>
+  <li><b>decide</b> : appliquer le profil du patient (grossesse, allaitement, allergies) et choisir le meilleur remplaçant ; <b>explain</b> : construire l'explication et dire qui valide.</li>
+</ul>
+
+<h2 style="margin-top:6mm">11. Le chat : deux appels LLM au maximum</h2>
+<table>
+  <tr><th style="width:18%">Étape</th><th>Rôle</th></tr>
+  <tr><td><b>Routeur</b> (LLM 1)</td><td>Lit le message et l'historique et renvoie un JSON : intention (substitute, cheaper, symptom, product, pharmacy, schedule, leaflet, lookup, range, compare, greeting, thanks, about, other), médicament, symptôme, budget, enfant, langue (fr, ar, darija, en), allergies, ordonnance, lieu, rythme du traitement. Le routeur ne décide rien d'autre.</td></tr>
+  <tr><td><b>Service</b></td><td>Fonctions de <code>badil/service.py</code> : recherche, graphe, Tribunal, règles. Produit des faits structurés et une réponse modèle fixe.</td></tr>
+  <tr><td><b>Questions de sécurité</b></td><td>Allergies (<code>allergy_check.py</code>) et ordonnance (<code>prescription_check.py</code>) : Badil demande une fois ; si le patient n'a pas d'ordonnance, il ne garde que les produits en vente libre (statut « Tableau » de med.tn).</td></tr>
+  <tr><td><b>Rédacteur</b> (LLM 2)</td><td>Rédige une réponse naturelle dans la langue du patient, uniquement à partir des faits.</td></tr>
+  <tr><td><b>Contrôles</b></td><td>Chaque nom et prix cité doit exister dans les faits ; avertissements obligatoires présents ; pas de « disponible » pour un produit en rupture ; pas de « vente libre » pour un produit sur ordonnance ; question d'ordonnance présente si demandée, et aucune question non demandée. Un seul échec → réponse modèle fixe.</td></tr>
+  <tr><td><b>Réponses exactes</b></td><td>Pharmacies et rappels n'utilisent pas le rédacteur : la réponse modèle est déjà exacte.</td></tr>
+</table>
+<p class="small">LLM : Groq <code>openai/gpt-oss-120b</code>, avec bascule automatique sur <code>gpt-oss-20b</code> quand la limite gratuite (100 requêtes par jour, soit environ 50 messages) est atteinte. Voix : Groq <code>whisper-large-v3-turbo</code>.</p>
+</div>
+
+<!-- 12. PHARMACIES & CALENDRIER & MCP -->
+<div class="section">
+<h2>12. Pharmacies, calendrier et serveur MCP</h2>
+<div class="note">Les pharmacies et le calendrier <b>ne sont pas des serveurs MCP externes</b> et n'utilisent <b>aucune API Google, ni Google Cloud, ni connexion à un compte</b>. Ce sont des fonctions Python de Badil, utilisées directement par l'application, et exposées aussi comme outils du serveur MCP de Badil.</div>
+<div class="two">
+<div>
+<h3>Pharmacie la plus proche</h3>
+<ul>
+  <li>La liste OpenStreetMap des pharmacies et parapharmacies de Tunisie est téléchargée une fois via l'API Overpass et enregistrée sur disque.</li>
+  <li>L'application demande la position (expo-location, avec l'accord de l'utilisateur) ; on peut aussi écrire un lieu (« pharmacie à La Marsa »).</li>
+  <li>La distance est calculée localement (formule de haversine) : <b>la position n'est envoyée à aucun service extérieur</b> et elle est arrondie.</li>
+  <li>Le bouton « Itinéraire » est un simple lien Google Maps vers les coordonnées de la pharmacie.</li>
+  <li>Deux accès : dans le chat (<code>locations.py</code>, 798 pharmacies) et dans le panneau « Pharmacies proches » (<code>pharmacies.py</code>, route <code>/pharmacies</code>, 877 lieux avec les parapharmacies).</li>
+</ul>
+</div>
+<div>
+<h3>Rappel de traitement (calendrier)</h3>
+<ul>
+  <li><code>schedule.py</code> transforme « 3 fois par jour pendant 7 jours à partir de demain » en heures (8 h, 14 h, 20 h), date de début et règle de répétition (RRULE).</li>
+  <li>Il construit un lien Google Agenda « événement prérempli » par prise : Google s'ouvre avec l'événement rempli, l'utilisateur clique sur Enregistrer.</li>
+  <li>Il construit aussi un fichier <b>.ics</b> standard, qu'Outlook, le Calendrier Windows ou le téléphone importent en une fois.</li>
+  <li>Badil rappelle de suivre l'ordonnance : il note le rythme donné, il ne le choisit pas.</li>
+</ul>
+</div>
+</div>
+
+<h3>Le serveur MCP de Badil</h3>
+<p>MCP (Model Context Protocol) est un standard pour brancher des outils sur un assistant IA (par exemple Claude Desktop). <code>badil/mcp_server.py</code> (FastMCP, transport stdio, lancé par <code>python -m badil.mcp_server</code>) expose 8 outils ; chacun fait tout son travail en un appel :</p>
+<table>
+  <tr><th style="width:28%">Outil</th><th>Rôle</th></tr>
+  <tr><td><code>find_substitute</code></td><td>Remplaçant d'un médicament, avec profil (grossesse, allaitement, allergies)</td></tr>
+  <tr><td><code>lookup_medicine</code></td><td>Fiche d'un médicament</td></tr>
+  <tr><td><code>cheaper_alternatives</code></td><td>Équivalents moins chers, avec budget</td></tr>
+  <tr><td><code>medicines_for_symptom</code></td><td>Médicaments pour un symptôme</td></tr>
+  <tr><td><code>leaflet_section</code> / <code>ask_leaflet</code></td><td>Section d'une notice / question libre sur une notice</td></tr>
+  <tr><td><code>nearest_pharmacies</code></td><td>Pharmacies proches d'une position ou d'un lieu</td></tr>
+  <tr><td><code>treatment_reminder</code></td><td>Liens Google Agenda et fichier .ics pour un traitement</td></tr>
+</table>
+
+
+</div>
+
+<!-- 13. EVALUATION -->
+<div class="section compact">
+<h2>13. Évaluation</h2>
+<p>Il n'existe pas de benchmark public pour les médicaments tunisiens. Nous avons donc construit nos propres jeux de tests, conservés dans <code>data/eval/</code>, et mesuré chaque étape séparément. La seule référence externe est la liste des groupes de génériques français (BDPM), pour le modèle d'équivalence. Les résultats sont donnés avec des intervalles de confiance à 95 % (Wilson) et les comparaisons avec un test de McNemar.</p>
+
+<h3>Recherche (retrieval)</h3>
+<table>
+  <tr><th style="width:22%">Quoi</th><th style="width:30%">Jeu de test</th><th style="width:18%">Métriques</th><th>Résultats</th></tr>
+  <tr><td>Noms de médicaments</td><td>519 requêtes : marque, marque + dose, molécule, fautes, arabe ; + 65 noms absents</td><td>top-1, hit@5, « sûr mais faux »</td><td>top-1 <b>0,983</b> ; hit@5 0,996 ; sûr mais faux 0,6 % ; arabe 0,90 ; fautes 0,96 ; noms absents acceptés à tort 1,5 %</td></tr>
+  <tr><td>Symptômes</td><td>20 questions en français, 20 en arabe</td><td>précision@5, hit@5</td><td>FR 0,78 / 0,90 ; AR 0,76 / 0,85 ; avec reranker 0,81 / 0,90 (FR)</td></tr>
+  <tr><td>Réponses aux symptômes</td><td>17 symptômes couverts + 3 non couverts, par langue</td><td>précision des médicaments affichés, refus corrects</td><td>FR <b>0,929</b>, AR 0,882 ; symptômes non couverts refusés : 3/3 FR, 2/3 AR</td></tr>
+  <tr><td>Phrases de patients</td><td>20 questions formulées comme un patient</td><td>précision des affichés</td><td>recherche brute 0,73 → avec le routeur <b>0,818</b></td></tr>
+  <tr><td>Notices</td><td>150 questions, 73 notices</td><td>hit@1, hit@3, MRR</td><td>voir section 7 (choix du découpage et du dense)</td></tr>
+</table>
+
+<h3>Décision et modèle</h3>
+<table>
+  <tr><th style="width:22%">Quoi</th><th style="width:30%">Jeu de test</th><th style="width:18%">Métriques</th><th>Résultats</th></tr>
+  <tr><td>Modèle d'équivalence</td><td>11 653 paires françaises jamais vues</td><td>AUC, faux équivalents, équivalents trouvés</td><td>AUC <b>0,975</b> ; 4,1 % faux ; 98,1 % trouvés</td></tr>
+  <tr><td>Tribunal (sécurité)</td><td>109 cas en 9 catégories : grossesse, allergie pénicilline et aspirine, biologiques, marge étroite, sans candidat, en stock, moins cher, noms</td><td>taux de réussite, taux de décision dangereuse, latence</td><td>réussite <b>99,1 %</b> ; dangereux <b>0 %</b> ; médiane 0,48 s. Seul échec : un nom en arabe non retrouvé</td></tr>
+</table>
+
+<h3>Génération (routeur + rédacteur)</h3>
+<table>
+  <tr><th style="width:40%">Métrique (72 cas FR, AR, darija ; 32 évalués)</th><th>Résultat</th></tr>
+  <tr><td>Intention correcte du routeur</td><td><b>100 %</b> (IC 0,89–1,0), médiane 7,7 s</td></tr>
+  <tr><td>Champs extraits corrects (médicament, langue, enfant, budget)</td><td>100 %</td></tr>
+  <tr><td>Réponses rédigées qui passent tous les contrôles</td><td><b>93,8 %</b> (IC 0,80–0,98)</td></tr>
+  <tr><td>Retour à la réponse modèle fixe</td><td>6,2 %</td></tr>
+  <tr><td>Réponses avec un fait inventé</td><td>3,1 %</td></tr>
+  <tr><td>Temps du rédacteur</td><td>médiane 3,3 s, 95e centile 9,9 s</td></tr>
+</table>
+<p class="small muted">L'évaluation de la génération a été interrompue par la limite gratuite de Groq (100 requêtes par jour) ; elle reprend là où elle s'est arrêtée avec <code>python -m badil.evaluation.generation</code>. Les deux échecs observés sont antérieurs aux derniers correctifs : l'un était une fausse alarme du contrôle, l'autre (« vente libre » pour un produit sur ordonnance) est maintenant bloqué par un nouveau contrôle.</p>
+
+<h3>Tests automatiques</h3>
+<p>211 tests pytest (<code>tests/</code>) couvrent les règles de liaison, le vérificateur med.tn, le classement, les contrôles du rédacteur, les questions d'allergie et d'ordonnance, les pharmacies, le calendrier et l'API.</p>
+</div>
+
+<!-- 14. OUTILS -->
+<div class="keep" style="margin-top:6mm">
+<h2>14. L'application et les outils</h2>
+<ul>
+  <li><b>API Django REST</b> (<code>badil/web/</code>, port 8010) : inscription, connexion, mot de passe oublié, profil, discussions et messages, transcription vocale, pharmacies proches, état du serveur. Authentification par jeton Bearer, mots de passe hachés (PBKDF2), base SQLite.</li>
+  <li><b>Application Expo / React Native</b> (<code>mobile/</code>, port 8081 en web) : écran de connexion, chat avec cartes de résultats (remplaçants, pharmacies, rappels), micro, profil patient (allergies, grossesse), panneau des pharmacies proches.</li>
+</ul>
+<h3>Les outils utilisés</h3>
+<table>
+  <tr><th style="width:30%">Outil</th><th>Rôle dans le projet</th></tr>
+  <tr><td>Python 3.11, pandas, openpyxl</td><td>Traitement des données, lecture de la liste CNAM</td></tr>
+  <tr><td>requests, BeautifulSoup</td><td>Collecte sur med.tn, dawi.tn, BDPM, tunisiepara</td></tr>
+  <tr><td>API Overpass (OpenStreetMap)</td><td>Pharmacies, parapharmacies, noms de lieux</td></tr>
+  <tr><td>scikit-learn, joblib</td><td>Modèle d'équivalence (gradient boosting), TF-IDF pour la recherche par mots-clés</td></tr>
+  <tr><td>Neo4j AuraDB (gratuit), pilote neo4j</td><td>Base en graphe : médicaments, notices, remplaçants</td></tr>
+  <tr><td>sentence-transformers, BAAI/bge-m3</td><td>Embeddings multilingues (français, arabe)</td></tr>
+  <tr><td>BAAI/bge-reranker-v2-m3</td><td>Reranker testé (non retenu en production)</td></tr>
+  <tr><td>Qdrant (qdrant-client, mode local)</td><td>Base de vecteurs</td></tr>
+  <tr><td>LangGraph</td><td>Graphe d'étapes du Tribunal</td></tr>
+  <tr><td>Groq : gpt-oss-120b, gpt-oss-20b</td><td>Routeur, rédacteur, transcription des noms arabes</td></tr>
+  <tr><td>Groq : whisper-large-v3-turbo</td><td>Transcription des messages vocaux</td></tr>
+  <tr><td>MCP, FastMCP</td><td>Serveur d'outils pour assistants IA</td></tr>
+  <tr><td>Django 5.2, Django REST Framework, django-cors-headers</td><td>API web, comptes, discussions</td></tr>
+  <tr><td>Expo, React Native, expo-location, expo-audio</td><td>Application web et mobile, position, micro</td></tr>
+  <tr><td>Google Agenda (liens), format iCalendar (.ics), Google Maps (liens)</td><td>Rappels et itinéraires, sans API ni compte</td></tr>
+  <tr><td>pytest, pytest-django</td><td>Tests automatiques</td></tr>
+  <tr><td>python-dotenv</td><td>Secrets dans <code>.env</code> (clés Groq, accès Neo4j)</td></tr>
+  <tr><td>Git, GitHub</td><td>Versions et travail d'équipe</td></tr>
+</table>
+</div>
+
+<!-- 15. STRUCTURE -->
+<div class="section">
+<h2>15. Organisation du dépôt</h2>
+<div class="tree">naj_projet/
+├── badil/
+│   ├── ingestion/        lecture de la liste CNAM
+│   ├── crawl/            collecte : med.tn, dawi.tn, BDPM, tunisiepara, OpenStreetMap
+│   ├── linking/          fiches propres, liaisons entre sources, remplaçants, vérificateur med.tn
+│   ├── scorer/           modèle d'équivalence (entraînement, application)
+│   ├── safety/           règles de sécurité, allergies, profil patient, contrôles
+│   ├── graph/            chargement et requêtes Neo4j
+│   ├── embedding/        découpage, modèle bge-m3, index Qdrant
+│   ├── retrieval/        recherche des noms, des passages, traduction de l'arabe
+│   ├── tribunal/         décision de substitution (LangGraph)
+│   ├── api/              chat : routeur, rédacteur, réponses, allergies, ordonnance, voix
+│   ├── evaluation/       mesures : recherche, notices, Tribunal, génération
+│   ├── sync/             mise à jour de chaque nuit
+│   ├── web/              API Django (modèles, vues, authentification)
+│   ├── service.py        fonctions appelées par le chat et le serveur MCP
+│   ├── mcp_server.py     serveur MCP (8 outils)
+│   ├── locations.py      pharmacies proches (chat)
+│   ├── pharmacies.py     pharmacies et parapharmacies proches (panneau)
+│   ├── schedule.py       rappels de traitement (Google Agenda, .ics)
+│   └── llm.py            appels Groq, modèle de secours
+├── data/
+│   ├── raw/              données brutes par source
+│   ├── processed/        medicines.jsonl, substitutes.jsonl
+│   ├── reference/        règles officielles de substitution
+│   ├── models/           modèle d'équivalence et ses mesures
+│   ├── qdrant/           base de vecteurs locale
+│   └── eval/             jeux de tests et rapports
+├── mobile/               application Expo / React Native
+├── notebooks/            calcul des embeddings sur GPU, affinage des noms
+├── tests/                211 tests automatiques
+├── docs/                 documentation
+└── manage.py             lancement du serveur Django</div>
+
+<h3>Lancer le projet</h3>
+<pre>cd C:\Users\HP\Desktop\naj_projet
+python manage.py runserver 0.0.0.0:8010 --noreload      # API (attendre "Starting development server")
+cd mobile; npx expo start --web --port 8081              # application
+python -m pytest -q                                      # tests
+python -m badil.evaluation.generation                    # évaluation (arrêter Django avant)</pre>
+</div>
+
+<!-- 16. LIMITES -->
+<div class="keep">
+<h2 style="margin-top:6mm">16. Limites et suite</h2>
+<ul>
+  <li><b>Pas de benchmark public</b> : les jeux de tests sont faits par l'équipe ; il faudrait les faire valider par des pharmaciens.</li>
+  <li><b>Notices françaises</b> : les notices BDPM décrivent les produits français ; les produits tunisiens de même molécule, dose et voie sont rattachés à la même notice.</li>
+  <li><b>Couverture OpenStreetMap</b> : environ 800 pharmacies cartographiées, moins que le nombre réel ; pas d'horaires de garde.</li>
+  <li><b>Limite gratuite du LLM</b> : 100 requêtes par jour sur le grand modèle, puis bascule sur le modèle de secours.</li>
+  <li><b>Qdrant local</b> : un seul programme à la fois ; un serveur Qdrant serait nécessaire en production.</li>
+  <li><b>Deux listes de pharmacies</b> (chat et panneau) à fusionner en une seule.</li>
+  <li><b>Darija</b> : comprise par le routeur, mais évaluée sur peu de cas (3 dans l'évaluation de génération).</li>
+</ul>
+<div class="warn">Badil ne remplace pas l'avis d'un pharmacien ou d'un médecin. Chaque réponse rappelle qui doit valider le changement.</div>
+</div>
+
+<!-- 17. GLOSSAIRE -->
+<div class="keep">
+<h2 style="margin-top:6mm">17. Glossaire</h2>
+<dl class="small">
+  <dt>RAG / Graph RAG</dt><dd>Donner au modèle de langage des informations retrouvées dans une base. Graph RAG : une partie de ces informations vient d'un graphe de relations.</dd>
+  <dt>Embedding</dt><dd>Un texte transformé en liste de nombres, pour comparer des sens plutôt que des mots exacts.</dd>
+  <dt>Recherche hybride, RRF</dt><dd>Combiner une recherche par mots-clés et une recherche par sens ; RRF additionne 1 / (60 + rang) de chaque liste.</dd>
+  <dt>Chunk</dt><dd>Morceau de texte indexé séparément.</dd>
+  <dt>hit@k, précision@k, MRR</dt><dd>La bonne réponse est-elle dans les k premiers ; part des k premiers qui sont pertinents ; moyenne de 1 / rang de la première bonne réponse.</dd>
+  <dt>AUC</dt><dd>Capacité d'un modèle à classer un vrai cas avant un faux (1 = parfait, 0,5 = hasard).</dd>
+  <dt>Prédiction conforme</dt><dd>Méthode qui permet à un modèle de répondre « je ne sais pas » avec un taux d'erreur contrôlé.</dd>
+  <dt>MCP</dt><dd>Model Context Protocol : un standard pour brancher des outils sur un assistant IA.</dd>
+  <dt>Code PCT</dt><dd>Identifiant d'un médicament en Tunisie ; clé commune au graphe et aux vecteurs.</dd>
+  <dt>Marge thérapeutique étroite</dt><dd>Médicament pour lequel une petite différence de dose peut changer l'effet ; on évite de le substituer sans médecin.</dd>
+  <dt>.ics</dt><dd>Format standard de fichier d'agenda, lu par Google Agenda, Outlook et les téléphones.</dd>
+</dl>
+</div>
+
+</body>
+</html>

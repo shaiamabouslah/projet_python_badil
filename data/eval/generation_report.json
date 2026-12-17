@@ -1,35 +1,37 @@
 {
   "router": {
-    "n": 32,
-    "intent_accuracy": 1.0,
+    "n": 52,
+    "intent_accuracy": 0.942,
     "intent_accuracy_ci95": [
-      0.893,
-      1.0
+      0.844,
+      0.98
     ],
-    "latency_p50_s": 7.69,
+    "latency_p50_s": 7.68,
     "latency_p95_s": 12.51,
     "medicine_accuracy": 1.0,
-    "medicine_n": 17,
+    "medicine_n": 37,
+    "medicine2_accuracy": 1.0,
+    "medicine2_n": 2,
     "tried_accuracy": 1.0,
     "tried_n": 1,
     "for_child_accuracy": 1.0,
     "for_child_n": 2,
     "max_price_accuracy": 1.0,
     "max_price_n": 3,
-    "language_accuracy": 1.0,
-    "language_n": 32,
+    "language_accuracy": 0.981,
+    "language_n": 52,
     "by_lang": {
       "ar": {
-        "n": 6,
+        "n": 10,
         "intent_accuracy": 1.0
       },
       "darija": {
-        "n": 3,
-        "intent_accuracy": 1.0
+        "n": 5,
+        "intent_accuracy": 0.8
       },
       "fr": {
-        "n": 23,
-        "intent_accuracy": 1.0
+        "n": 37,
+        "intent_accuracy": 0.946
       }
     },
     "by_expected_intent": {
@@ -37,13 +39,25 @@
         "n": 6,
         "intent_accuracy": 1.0
       },
-      "leaflet": {
-        "n": 3,
+      "compare": {
+        "n": 2,
         "intent_accuracy": 1.0
+      },
+      "leaflet": {
+        "n": 10,
+        "intent_accuracy": 1.0
+      },
+      "lookup": {
+        "n": 7,
+        "intent_accuracy": 0.714
       },
       "product": {
         "n": 5,
         "intent_accuracy": 1.0
+      },
+      "range": {
+        "n": 4,
+        "intent_accuracy": 0.75
       },
       "substitute": {
         "n": 8,
@@ -54,37 +68,54 @@
         "intent_accuracy": 1.0
       }
     },
-    "confusions": {}
+    "confusions": {
+      "lookup -> leaflet": 1,
+      "lookup -> cheaper": 1,
+      "range -> lookup": 1
+    }
   },
   "writer": {
-    "cases": 32,
-    "generations": 32,
-    "grounded_rate": 0.938,
+    "cases": 52,
+    "generations": 52,
+    "grounded_rate": 0.942,
     "grounded_rate_ci95": [
-      0.799,
-      0.983
+      0.844,
+      0.98
     ],
     "stable_cases": null,
-    "fallback_to_template_rate": 0.062,
-    "invented_fact_rate": 0.031,
+    "fallback_to_template_rate": 0.058,
+    "invented_fact_rate": 0.019,
     "issues": {
       "unknown_price": 1,
-      "stock_contradiction": 2
+      "stock_contradiction": 2,
+      "wrong_language": 1
     },
-    "reply_chars_median": 438,
-    "latency_p50_s": 3.32,
-    "latency_p95_s": 9.91,
+    "reply_chars_median": 445,
+    "latency_p50_s": 1.75,
+    "latency_p95_s": 9.83,
     "by_intent": {
       "cheaper": {
-        "n": 6,
-        "grounded_rate": 0.833
+        "n": 7,
+        "grounded_rate": 0.857
+      },
+      "compare": {
+        "n": 2,
+        "grounded_rate": 1.0
       },
       "leaflet": {
-        "n": 3,
+        "n": 11,
+        "grounded_rate": 0.909
+      },
+      "lookup": {
+        "n": 6,
         "grounded_rate": 1.0
       },
       "product": {
         "n": 5,
+        "grounded_rate": 1.0
+      },
+      "range": {
+        "n": 3,
         "grounded_rate": 1.0
       },
       "substitute": {
@@ -97,7 +128,35 @@
       }
     }
   },
-  "router_errors": [],
+  "router_errors": [
+    {
+      "id": "fr-lookup-43",
+      "expected_intent": "lookup",
+      "intent": "leaflet",
+      "slots": {
+        "medicine": true,
+        "language": true
+      }
+    },
+    {
+      "id": "darija-lookup-45",
+      "expected_intent": "lookup",
+      "intent": "cheaper",
+      "slots": {
+        "medicine": true,
+        "language": false
+      }
+    },
+    {
+      "id": "fr-range-48",
+      "expected_intent": "range",
+      "intent": "lookup",
+      "slots": {
+        "medicine": true,
+        "language": true
+      }
+    }
+  ],
   "writer_failures": [
     {
       "id": "fr-cheaper-10",
@@ -113,6 +172,13 @@
         "stock_contradiction:rompalgine 400 mg/50 mg/20 mg"
       ],
       "text": "Je comprends que le paracétamol n’a pas soulagé votre douleur dentaire. Parmi les options disponibles, vous pourriez envisager le comprimé contenant paracétamol, caféine et codéine (Rompalgine 400 mg/50 mg/20 mg) ou une gélule de célécoxib (X‑Back 200 mg ou Adybrex 200 mg), qui sont toutes deux indiquées pour les douleurs dentaires modérées à intenses. Ces produits sont en vente libre, mais il est toujours prudent de vérifier avec votre pharmacien s’ils conviennent à votre situation. Êtes‑vous allergique aux anti‑inflammatoires non stéroïdiens ?"
+    },
+    {
+      "id": "darija-leaflet-38",
+      "issues": [
+        "wrong_language"
+      ],
+      "text": "Ma nجمش نعطيك إجابة دقيقة على سؤالك على Gaviscon خاطر ما عناش النشرة الرسمية متاعو. اسأل الصيدلي متاعك باش يعطيك المعلومات اللازمة."
     }
   ]
 }
