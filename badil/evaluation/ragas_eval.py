@@ -1,23 +1,32 @@
 import asyncio
+import importlib.util
 import json
 import math
 import sys
 import time
+import types
 from collections import defaultdict
 
 from groq import RateLimitError
 from openai import AsyncOpenAI
-from ragas.embeddings import BaseRagasEmbedding
-from ragas.llms import llm_factory
-from ragas.metrics.collections import AnswerRelevancy, ContextPrecisionWithoutReference, Faithfulness
 
-from badil import llm
-from badil.api import chat, writer
-from badil.embedding.model import embed
-from badil.evaluation.stats import with_interval
-from badil.jsonl import append_jsonl, read_jsonl
-from badil.labels import short_name
-from badil.paths import EVAL_DIR, MEDICINES_FILE
+# ragas 0.4.3 imports a Vertex AI class that langchain-community 0.4 no longer ships. It is never used here.
+VERTEX_MODULE = "langchain_community.chat_models.vertexai"
+if importlib.util.find_spec(VERTEX_MODULE) is None:
+    sys.modules[VERTEX_MODULE] = types.SimpleNamespace(ChatVertexAI=type("ChatVertexAI", (), {}))
+
+from ragas.embeddings import BaseRagasEmbedding  # noqa: E402
+from ragas.llms import llm_factory  # noqa: E402
+from ragas.metrics.collections import AnswerRelevancy, ContextPrecisionWithoutReference, ContextRelevance, Faithfulness  # noqa: E402
+
+from badil import llm  # noqa: E402
+from badil.api import chat, writer  # noqa: E402
+from badil.embedding.model import embed  # noqa: E402
+from badil.evaluation.stats import with_interval  # noqa: E402
+from badil.evaluation.tracking import log_run  # noqa: E402
+from badil.jsonl import append_jsonl, read_jsonl  # noqa: E402
+from badil.labels import short_name  # noqa: E402
+from badil.paths import EVAL_DIR, MEDICINES_FILE  # noqa: E402
 
 RUNS_FILE = EVAL_DIR / "ragas_runs.jsonl"
 REPORT_FILE = EVAL_DIR / "ragas_report.json"
@@ -27,11 +36,22 @@ JUDGE_RETRIES = 6
 JUDGE_MAX_TOKENS = 4096
 JUDGE_OPTIONS = {"openai/gpt-oss-20b": {"reasoning_effort": "low"}, "qwen/qwen3.8-27b": {"reasoning_effort": "none"}}
 CASES_PER_KIND = 10
-SYMPTOM_PHRASINGS = ("fr_patient", "ar")
 LANGUAGES = ("fr", "ar")
+LEAFLET_QUESTIONS = (
+    ("effets", "Quels sont les effets indésirables ?", "ما هي الآثار الجانبية؟"),
+    ("prise", "Comment faut-il le prendre ?", "كيف يجب تناوله؟"),
+    ("precautions", "Quelles précautions faut-il prendre ?", "ما هي الاحتياطات اللازمة؟"),
+    ("contre_indications", "Qui ne doit pas le prendre ?", "من لا يجب أن يتناوله؟"),
+    ("grossesse", "Peut-on le prendre pendant la grossesse ?", "هل يمكن تناوله أثناء الحمل؟"),
+    ("allaitement", "Peut-on le prendre pendant l'allaitement ?", "هل يمكن تناوله أثناء الرضاعة؟"),
+    ("interactions", "Peut-on le prendre avec d'autres médicaments ?", "هل يمكن تناوله مع أدوية أخرى؟"),
+    ("oubli", "Que faire en cas d'oubli ?", "ماذا أفعل إذا نسيت جرعة؟"),
+    ("surdose", "Que faire si j'en ai pris trop ?", "ماذا أفعل إذا تناولت أكثر من اللازم؟"),
+    ("enfant", "Peut-on le donner à un enfant ?", "هل يمكن إعطاؤه لطفل؟"),
+)
 MINUTE_WAIT_SECONDS = 60
 MAX_WAITS = 5
-METRICS = ("faithfulness", "answer_relevancy", "context_precision")
+METRICS = ("faithfulness", "answer_relevancy", "context_precision", "context_relevance")
 
 
 class QuotaReached(Exception):
@@ -56,22 +76,18 @@ def leaflet_brands() -> dict[str, str]:
 
 def build_cases() -> list[dict]:
     brands = leaflet_brands()
-    cases, templates = [], set()
-    for question in json.loads((EVAL_DIR / "leaflet_questions.json").read_text(encoding="utf-8")):
-        lang = LANGUAGES[len(cases) % 2]
-        if len(cases) == CASES_PER_KIND or question["template"] in templates or question["language"] != lang:
-            continue
-        brand = brands.get(question["leaflet_key"])
-        if not brand:
-            continue
-        templates.add(question["template"])
-        cases.append({"id": f"leaflet-{question['template']}-{lang}", "kind": "leaflet", "lang": lang,
-                      "message": f"{brand} : {question['question']}"})
+    questions = json.loads((EVAL_DIR / "leaflet_questions.json").read_text(encoding="utf-8"))
+    keys = [key for key in dict.fromkeys(q["leaflet_key"] for q in questions) if key in brands]
+    cases = []
+    for i, ((topic, *texts), key) in enumerate(zip(LEAFLET_QUESTIONS[:CASES_PER_KIND], keys)):
+        lang = LANGUAGES[i % 2]
+        cases.append({"id": f"leaflet-general-{topic}-{lang}", "kind": "leaflet", "lang": lang,
+                      "message": f"{brands[key]} : {texts[i % 2]}"})
     symptoms = json.loads((EVAL_DIR / "symptom_queries.json").read_text(encoding="utf-8"))
     for i, query in enumerate(symptoms[:CASES_PER_KIND]):
-        phrasing = SYMPTOM_PHRASINGS[i % 2]
-        cases.append({"id": f"symptom-{query['intent']}-{phrasing}", "kind": "symptom", "lang": phrasing[:2],
-                      "message": query["queries"][phrasing]})
+        lang = LANGUAGES[i % 2]
+        cases.append({"id": f"symptom-{query['intent']}-{lang}", "kind": "symptom", "lang": lang,
+                      "message": query["queries"][lang]})
     return cases
 
 
@@ -127,7 +143,8 @@ def make_metrics() -> dict:
         max_tokens=JUDGE_MAX_TOKENS, **JUDGE_OPTIONS.get(JUDGE_MODEL, {}))
     return {"faithfulness": Faithfulness(llm=judge),
             "answer_relevancy": AnswerRelevancy(llm=judge, embeddings=LocalEmbeddings()),
-            "context_precision": ContextPrecisionWithoutReference(llm=judge)}
+            "context_precision": ContextPrecisionWithoutReference(llm=judge),
+            "context_relevance": ContextRelevance(llm=judge)}
 
 
 async def score(metric, name: str, row: dict) -> float | None:
@@ -138,8 +155,10 @@ async def score(metric, name: str, row: dict) -> float | None:
     else:
         if not row["contexts"]:
             return None
-        result = await metric.ascore(user_input=row["message"], response=row["response"],
-                                     retrieved_contexts=row["contexts"])
+        inputs = {"user_input": row["message"], "retrieved_contexts": row["contexts"]}
+        if name == "context_precision":
+            inputs["response"] = row["response"]
+        result = await metric.ascore(**inputs)
     value = float(result.value)
     return None if math.isnan(value) else round(value, 4)
 
@@ -183,7 +202,8 @@ def summarize(answers: list[dict], scores: list[dict]) -> dict:
         return summary
 
     report = {"judge": JUDGE_MODEL, "generator": llm.MODEL, "embeddings": "BAAI/bge-m3",
-              "finished": all(all(m in by_case.get(a["id"], {}) for m in METRICS) for a in answers)
+              "finished": all(all(m in by_case.get(a["id"], {}) for m in METRICS if metric_applicable(m, a))
+                              for a in answers)
               and len(answers) == 2 * CASES_PER_KIND,
               "overall": block(rows)}
     for key in ("kind", "lang"):
@@ -199,27 +219,33 @@ def summarize(answers: list[dict], scores: list[dict]) -> dict:
 def main() -> None:
     if "fresh" in sys.argv[1:] and RUNS_FILE.exists():
         RUNS_FILE.unlink()
+    llm.get_client()  # stop now without a key, or template replies would be saved as answers
     llm.use_backup = False
     llm.complete = watched_complete
     runs = read_jsonl(RUNS_FILE)
     answered = {r["id"] for r in runs if r["stage"] == "answer"}
+    cases = build_cases()
+    ids = {case["id"] for case in cases}
     try:
-        for case in build_cases():
+        for case in cases:
             if case["id"] in answered:
                 continue
             row = answer_case(case)
             append_jsonl(RUNS_FILE, row)
             print(f"answer {case['id']}: {row['intent']}, {row['written_by']}, {len(row['contexts'])} contexts", flush=True)
         runs = read_jsonl(RUNS_FILE)
-        answers = [r for r in runs if r["stage"] == "answer"]
+        answers = [r for r in runs if r["stage"] == "answer" and r["id"] in ids]
         done = {(r["id"], r["metric"]) for r in runs if r["stage"] == "score"}
         asyncio.run(score_all(answers, done))
     except QuotaReached:
         print("Groq daily quota reached: progress saved, run the same command later to resume.", flush=True)
     runs = read_jsonl(RUNS_FILE)
-    report = summarize([r for r in runs if r["stage"] == "answer"], [r for r in runs if r["stage"] == "score"])
+    answers = [r for r in runs if r["stage"] == "answer" and r["id"] in ids]
+    report = summarize(answers, [r for r in runs if r["stage"] == "score"])
     REPORT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False, indent=2))
+    if answers:
+        print(f"logged to MLflow: run {log_run(report, answers, cases)}", flush=True)
 
 
 if __name__ == "__main__":
