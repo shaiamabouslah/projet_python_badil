@@ -16,4 +16,7 @@ pytest
 django>=5.2,<6
 djangorestframework
 django-cors-headers
+streamlit
 pytest-django
+ragas==0.4.3
+openai

@@ -200,9 +200,12 @@ python -m badil.evaluation.retrieval      # names, symptoms -> retrieval_report.
 python -m badil.evaluation.leaflets       # leaflet passages -> leaflet_report.json
 python -m badil.evaluation.tribunal       # substitution decisions -> tribunal_report.json
 python -m badil.evaluation.generation     # router and writer -> generation_report.json
+python -m badil.evaluation.ragas         # leaflet RAG answers -> ragas_leaflet_report.json
 ```
 
 The generation benchmark replays the 72 patient messages of `generation_cases.json`. It measures the router (intent and slot accuracy, by language and by intent) and the writer (share of replies whose medicine names, prices and safety warnings are all found in the facts, with the reason for each rejection). Groq's free tier allows 200,000 tokens a day, less than a full run, so progress is saved after every case: run the same command again to resume, `generation fresh` to restart, `generation report` to rebuild the report, and `generation 3` to write each reply three times and measure stability.
+
+The RAGAS benchmark evaluates official-leaflet answers with RAGAS 0.4: faithfulness, context precision, context recall, and answer relevancy. It uses Groq as the judge through its OpenAI-compatible endpoint and the local bge-m3 model for answer-relevancy embeddings. By default it evaluates the first 20 leaflet questions and caches the generated samples in `data/eval/ragas_leaflet_samples.json`, resuming where it stopped; use `--limit 0` for all questions, `--top-k N` to change the number of retrieved passages, `--fresh` to regenerate samples, and `--skip-answer-relevancy` to avoid loading the embedding model.
 
 The benchmarks share Groq's daily quota with the app, so they run at night: `python -m badil.evaluation.nightly` (Windows task "Badil nightly evaluation", 01:00) skips the night if the API is running on port 8010, runs at most 20 generation cases (about 80,000 tokens, `generation limit 20`), then the leaflet benchmark, and stops at 07:00 by the wall clock (also when the PC slept); both resume the next night. It logs to `data/eval/nightly.log`.
 
