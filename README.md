@@ -117,6 +117,18 @@ The browser version uses `http://<page host>:8010`. In Expo Go (`npx expo start`
 
 Accounts are stored in `data/app/badil_web.sqlite3` (Django users, passwords hashed with PBKDF2, app session tokens stored as hashes). Password reset is in demo mode: the 6-digit code is printed in the server console instead of being emailed. The patient profile stays on the device and is sent with each question.
 
+## Voice input
+
+The mic button in the chat has a language chip: FR, تونسي, EN. French and English are transcribed by Groq (`whisper-large-v3-turbo`). Tunisian Darija is transcribed on the server, offline, by the Vosk model `vosk-model-small-ar-tn-0.1-linto` (Linagora, Apache 2.0), so it uses no Groq quota and the recording never leaves the server. PyAV decodes what the app sends (webm/opus on the web, m4a/aac on phones) to 16 kHz mono PCM, so no ffmpeg install is needed.
+
+```powershell
+pip install vosk==0.3.45 av
+```
+
+Unzip https://alphacephei.com/vosk/models/vosk-model-small-ar-tn-0.1-linto.zip into `models/` (or point `BADIL_STT_MODEL` to the folder). `/health` reports `"derja_speech": true` once it is found; without it, Darija dictation answers 503 and the rest of the app is unaffected.
+
+Limit: Vosk only writes words from its fixed vocabulary. It knows symptom words (سخانة, دواء, صيدلية) and a few brands (Doliprane, Efferalgan, Gaviscon, دوليبران, بنادول), but only 18 of the 1,473 first words of the CNAM brand names. Darija dictation suits symptom questions; brand names are better typed or dictated in French.
+
 ## Nearby pharmacies and parapharmacies
 
 The location button in the mobile app's header lists the closest pharmacies or parapharmacies (within 25 km), with the distance, address, opening hours, a directions link and a call button. The list comes from OpenStreetMap and is stored in `data/raw/pharmacies/osm.jsonl`. To refresh it, run the command below, then restart the server:

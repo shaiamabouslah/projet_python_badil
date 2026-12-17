@@ -7,7 +7,9 @@ import {
 import { colors, fonts, nativeDriver } from '../theme';
 
 const MAX_SECONDS = 60;
-const LANGUAGES = { fr: 'FR', en: 'EN' };
+const LANGUAGES = { fr: 'FR', en: 'EN', ar: 'تونسي' };
+const NAMES = { fr: 'français', en: 'anglais', ar: 'darija' };
+const ORDER = ['fr', 'ar', 'en'];
 const DENIED = "L'accès au micro est refusé. Autorisez-le dans les réglages pour dicter votre question.";
 
 function usePulse(active) {
@@ -85,8 +87,8 @@ export default function MicButton({ onTranscribe, onText, onError, disabled }) {
       {recording ? (
         <Text style={styles.timer}>{`0:${String(seconds).padStart(2, '0')}`}</Text>
       ) : (
-        <Pressable onPress={() => setLanguage(language === 'fr' ? 'en' : 'fr')} disabled={state !== 'idle'}
-          accessibilityLabel={`Langue de dictée : ${language === 'fr' ? 'français' : 'anglais'}`}
+        <Pressable onPress={() => setLanguage(ORDER[(ORDER.indexOf(language) + 1) % ORDER.length])}
+          disabled={state !== 'idle'} accessibilityLabel={`Langue de dictée : ${NAMES[language]}`}
           style={({ pressed }) => [styles.lang, pressed && { opacity: 0.7 }]}>
           <Text style={styles.langText}>{LANGUAGES[language]}</Text>
         </Pressable>

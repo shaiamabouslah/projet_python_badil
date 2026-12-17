@@ -19,3 +19,5 @@ django-cors-headers
 pytest-django
 ragas
 openai
+vosk==0.3.45
+av

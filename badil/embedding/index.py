@@ -17,6 +17,7 @@ from badil.paths import QDRANT_PATH
 
 VECTOR_SIZE = 1024
 EXACT = SearchParams(exact=True)
+SERVER_TIMEOUT = 120
 BATCH_SIZE = 64
 
 NAMES_COLLECTION = "medicine_names"
@@ -35,7 +36,7 @@ def get_client() -> QdrantClient:
     global _client
     if _client is None:
         url = server_url()
-        _client = QdrantClient(url=url) if url else QdrantClient(path=str(QDRANT_PATH))
+        _client = QdrantClient(url=url, timeout=SERVER_TIMEOUT) if url else QdrantClient(path=str(QDRANT_PATH))
     return _client
 
 
