@@ -100,7 +100,7 @@ Four tabs: substitute (with an optional patient profile in the sidebar), cheaper
 
 ## Running the mobile app
 
-The app in `mobile/` (Expo, React Native) talks to a Django backend (`badil/web/`, Django REST Framework) that handles accounts, conversation history and the chat; the views call the same chat pipeline in `badil/api/`. Start the server first; it holds the local Qdrant index, so the Streamlit app and the benchmarks cannot run at the same time. `--noreload` matters: Django's auto-reloader would start a second process that cannot open the Qdrant index.
+The app in `mobile/` (Expo, React Native) talks to a Django backend (`badil/web/`, Django REST Framework) that handles accounts, conversation history and the chat; the views call the same chat pipeline in `badil/api/`. Start the server first. With the Qdrant server (`QDRANT_URL` set), Django, the Streamlit app and the benchmarks can run at the same time; in local mode only one process can open the index, which is also why `--noreload` matters: Django's auto-reloader would start a second process.
 
 ```bash
 python manage.py migrate

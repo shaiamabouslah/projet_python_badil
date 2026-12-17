@@ -2,7 +2,7 @@ import json
 import re
 
 from badil import locations, schedule, service
-from badil.api import allergy_check, prescription_check, replies, writer
+from badil.api import allergy_check, crisis, prescription_check, replies, writer
 from badil.llm import ask
 from badil.retrieval.names import resolve
 from badil.text import normalize
@@ -284,6 +284,9 @@ def recent_turns(history: list[dict]) -> list[dict]:
 
 
 def reply(text: str, history: list[dict], profile: dict | None, location: dict | None = None) -> tuple[str, dict]:
+    if crisis.in_crisis(text):
+        return crisis.crisis_reply(text), {"type": "crisis", "route": None, "result": None,
+                                                         "written_by": "template"}
     turns = recent_turns(history)
     route = route_message(text, previous_medicine(history), turns)
     route["tried_is_new"] = bool(route.get("tried")) and route.get("tried") != previous_value(history, "tried")
