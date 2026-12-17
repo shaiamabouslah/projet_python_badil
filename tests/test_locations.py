@@ -1,17 +1,20 @@
 from badil import locations
 from badil.api import replies
 
-PHARMACIES = {"fetched_at": "2026-12-14T22:00:00+00:00", "items": [
-    {"id": "node/1", "name": "Pharmacie du Centre", "lat": 36.8790, "lon": 10.3270, "address": "rue X, La Marsa"},
-    {"id": "node/2", "name": "Pharmacie Lointaine", "lat": 35.8256, "lon": 10.6084, "address": None},
-]}
+STORES = [
+    {"id": "node/1", "kind": "pharmacie", "name": "Pharmacie du Centre", "lat": 36.8790, "lon": 10.3270,
+     "address": "rue X, La Marsa"},
+    {"id": "node/2", "kind": "pharmacie", "name": "Pharmacie Lointaine", "lat": 35.8256, "lon": 10.6084, "address": None},
+    {"id": "node/3", "kind": "parapharmacie", "name": "Para Marsa", "lat": 36.8785, "lon": 10.3250, "address": None},
+]
 PLACES = [{"name": "La Marsa", "names": ["La Marsa", "المرسى"], "kind": "town", "lat": 36.8781, "lon": 10.3247,
            "keys": {"la marsa", "المرسى"}},
           {"name": "Sousse", "names": ["Sousse"], "kind": "city", "lat": 35.8256, "lon": 10.6084, "keys": {"sousse"}}]
 
 
 def patch(monkeypatch):
-    monkeypatch.setattr(locations, "pharmacies", lambda: PHARMACIES)
+    monkeypatch.setattr(locations.pharmacies, "places", lambda: tuple(STORES))
+    monkeypatch.setattr(locations, "data_date", lambda: "2026-12-14")
     monkeypatch.setattr(locations, "places", lambda: PLACES)
 
 
@@ -39,3 +42,12 @@ def test_pharmacy_reply_names_the_closest_and_the_coverage_limit(monkeypatch):
     text = replies.pharmacy_reply(locations.nearest_pharmacies(place="la marsa"))
     assert "Pharmacie du Centre" in text and "rue X, La Marsa" in text and "pharmacies de garde" in text
     assert "Partager ma position" in replies.pharmacy_reply(locations.nearest_pharmacies())
+
+
+def test_parapharmacies_are_searched_when_asked(monkeypatch):
+    patch(monkeypatch)
+    assert locations.kind_asked("une parapharmacie à la marsa") == "parapharmacie"
+    assert locations.kind_asked("pharmacie proche") == "pharmacie"
+    found = locations.nearest_pharmacies(place="la marsa", kind="parapharmacie")
+    assert [p["name"] for p in found["pharmacies"]] == ["Para Marsa"]
+    assert "La parapharmacie la plus proche" in replies.pharmacy_reply(found)

@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 
 from badil.crawl.awake import keep_awake
 from badil.evaluation import generation, leaflets, ragas_eval
+from badil.embedding.index import server_url
 from badil.paths import EVAL_DIR, ROOT
 
 API_PORT = 8010
@@ -69,8 +70,8 @@ def run_step(name: str, args: list[str], output, stop: datetime) -> None:
 
 
 def main() -> None:
-    if api_running():
-        log(f"skipped: the Badil API is running on port {API_PORT} and holds the Qdrant store")
+    if api_running() and not server_url():
+        log(f"skipped: the Badil API is running on port {API_PORT} and holds the local Qdrant store")
         return
     stop = stop_time(datetime.now())
     with keep_awake(), (EVAL_DIR / "nightly_output.log").open("a", encoding="utf-8") as output:

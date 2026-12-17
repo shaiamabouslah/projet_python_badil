@@ -514,8 +514,9 @@ PRESCRIPTION_RANK = {"none": 0, "list_2": 2, "list_1": 2, "narcotic": 3}
 PLAN_FIELDS = ("times_per_day", "every_hours", "times", "duration_days", "days_per_month", "start")
 
 
-def nearest_pharmacies(lat: float | None = None, lon: float | None = None, place: str | None = None) -> dict:
-    return locations.nearest_pharmacies(lat, lon, place)
+def nearest_pharmacies(lat: float | None = None, lon: float | None = None, place: str | None = None,
+                       kind: str = "pharmacie") -> dict:
+    return locations.nearest_pharmacies(lat, lon, place, kind=kind)
 
 
 def treatment_plan(medicine: str | None, **rhythm) -> dict:

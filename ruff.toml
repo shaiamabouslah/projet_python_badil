@@ -8,3 +8,6 @@ ignore = ["E501", "E741", "B008", "B905", "RUF001", "RUF002", "RUF003"]
 [lint.isort]
 known-first-party = ["badil"]
 split-on-trailing-comma = false
+
+[lint.per-file-ignores]
+"badil/web/**" = ["RUF012"]

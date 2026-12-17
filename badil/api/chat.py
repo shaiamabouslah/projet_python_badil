@@ -194,7 +194,7 @@ def answer(route: dict, profile: dict | None, text: str = "", location: dict | N
     if intent == "pharmacy":
         where = location or {}
         place = route.get("place") or (text if locations.find_place(text) else None)
-        result = service.nearest_pharmacies(where.get("lat"), where.get("lon"), place)
+        result = service.nearest_pharmacies(where.get("lat"), where.get("lon"), place, locations.kind_asked(text))
         return replies.pharmacy_reply(result), result
     if intent == "schedule":
         details = route.get("schedule") or {}
@@ -274,7 +274,7 @@ def recent_turns(history: list[dict]) -> list[dict]:
         payload = message.get("payload") or {}
         route = payload.get("route")
         if route:
-            turn["sujet"] = {k: v for k, v in route.items() if k in ROUTE_MEMORY and (v or v is False and k == "has_prescription")}
+            turn["sujet"] = {k: v for k, v in route.items() if k in ROUTE_MEMORY and (v or (v is False and k == "has_prescription"))}
         if payload.get("allergy_asked"):
             turn["question_allergie"] = allergy_check.labels_of(payload["allergy_asked"])
         if payload.get("prescription_asked"):

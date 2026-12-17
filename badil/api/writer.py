@@ -172,7 +172,7 @@ def false_otc_claims(text: str, result: dict) -> list[str]:
         if not OTC_RE.search(sentence):
             continue
         named = {name for name in prescribed | free if re.search(rf"\b{re.escape(name)}\b", sentence)}
-        if named & prescribed or not named and GROUP_RE.search(sentence):
+        if named & prescribed or (not named and GROUP_RE.search(sentence)):
             claims.append(sorted(named & prescribed)[0] if named & prescribed else "groupe")
     return claims
 

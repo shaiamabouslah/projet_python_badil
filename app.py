@@ -30,7 +30,7 @@ st.markdown(
         padding: 10px 16px; margin: 8px 0; background: rgba(31,122,77,.06);
     }
     .substitute-card b { font-size: 1.15rem; }
-    
+
     </style>
     """,
     unsafe_allow_html=True,

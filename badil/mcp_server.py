@@ -9,7 +9,7 @@ if __package__ in (None, ""):
     if _root not in sys.path:
         sys.path.insert(0, _root)
 
-from badil import service  # noqa: E402
+from badil import service
 
 INSTRUCTIONS = (
     "Badil helps people in Tunisia find safe alternatives to medicines that are out of stock or too expensive. "
@@ -75,10 +75,12 @@ def ask_leaflet(medicine: str, question: str) -> dict:
 
 
 @mcp.tool()
-def nearest_pharmacies(latitude: float | None = None, longitude: float | None = None, place: str | None = None) -> dict:
-    """Find the pharmacies closest to a position (latitude/longitude) or to a Tunisian city or neighbourhood name,
-    from OpenStreetMap. Coverage is partial (about 800 pharmacies) and on-duty pharmacies are not included."""
-    return service.nearest_pharmacies(latitude, longitude, place)
+def nearest_pharmacies(latitude: float | None = None, longitude: float | None = None, place: str | None = None,
+                       kind: str = "pharmacie") -> dict:
+    """Find the pharmacies (kind "pharmacie") or parapharmacies (kind "parapharmacie") closest to a position
+    (latitude/longitude) or to a Tunisian city or neighbourhood name, from OpenStreetMap. Coverage is partial and
+    on-duty pharmacies are not included."""
+    return service.nearest_pharmacies(latitude, longitude, place, kind)
 
 
 @mcp.tool()
