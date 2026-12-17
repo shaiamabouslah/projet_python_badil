@@ -1,0 +1,85 @@
+{
+  "judge": "openai/gpt-oss-20b",
+  "generator": "openai/gpt-oss-120b",
+  "embeddings": "BAAI/bge-m3",
+  "finished": false,
+  "overall": {
+    "n": 20,
+    "llm_written_rate": 1.0,
+    "faithfulness": 0.0,
+    "faithfulness_ci95": [
+      0.0,
+      0.793
+    ],
+    "faithfulness_n": 1
+  },
+  "by_kind": {
+    "leaflet": {
+      "n": 10,
+      "llm_written_rate": 1.0,
+      "faithfulness": 0.0,
+      "faithfulness_ci95": [
+        0.0,
+        0.793
+      ],
+      "faithfulness_n": 1
+    },
+    "symptom": {
+      "n": 10,
+      "llm_written_rate": 1.0
+    }
+  },
+  "by_lang": {
+    "ar": {
+      "n": 10,
+      "llm_written_rate": 1.0
+    },
+    "fr": {
+      "n": 10,
+      "llm_written_rate": 1.0,
+      "faithfulness": 0.0,
+      "faithfulness_ci95": [
+        0.0,
+        0.793
+      ],
+      "faithfulness_n": 1
+    }
+  },
+  "lowest": [
+    {
+      "id": "leaflet-alcool-fr",
+      "written_by": "llm",
+      "faithfulness": 0.0,
+      "answer_relevancy": null,
+      "context_precision": null
+    },
+    {
+      "id": "leaflet-pamplemousse-ar",
+      "written_by": "llm",
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "context_precision": null
+    },
+    {
+      "id": "leaflet-allaitement-fr",
+      "written_by": "llm",
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "context_precision": null
+    },
+    {
+      "id": "leaflet-rein-fr",
+      "written_by": "llm",
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "context_precision": null
+    },
+    {
+      "id": "leaflet-foie-ar",
+      "written_by": "llm",
+      "faithfulness": null,
+      "answer_relevancy": null,
+      "context_precision": null
+    }
+  ]
+}

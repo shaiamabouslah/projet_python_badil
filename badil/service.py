@@ -391,8 +391,8 @@ def ask_leaflet(query: str, question: str) -> dict:
     if not leaflet:
         return {"status": "no_leaflet", "medicine": medicine["brand_name"],
                 "message": "Aucune notice officielle disponible pour ce médicament. Demandez à votre pharmacien."}
-    found = search_leaflet(leaflet["key"], question)
-    keywords = stems(found["search_text"]) - QUESTION_STEMS - stems(query) - stems(medicine["brand_name"])
+    found = search_leaflet(leaflet["key"], question, ignore=QUESTION_STEMS | stems(query) | stems(medicine["brand_name"]))
+    keywords = found["keywords"]
     mentioned = not keywords or any(keywords & stems(p["text"]) for p in found["results"])
     missing = [] if mentioned else list(dict.fromkeys(t for t in tokenize(found["search_text"]) if stem(t) in keywords))
     return {

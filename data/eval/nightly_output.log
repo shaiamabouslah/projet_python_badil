@@ -253,3 +253,180 @@ embedded 1024/1083
 embedded 1056/1083
 embedded 1083/1083
 1500_chars {"chunks": 1981, "embed_seconds": 2406, "dense_all": {"n": 150, "chars_top3": 3556, "hit@1": 0.593, "hit@1_ci95": [0.513, 0.669], "hit@3": 0.687, "hit@3_ci95": [0.609, 0.755], "mrr": 0.684, "mrr_ci95": [0.622, 0.744]}, "dense_fr": {"n": 75, "chars_top3": 3546, "hit@1": 0.6, "hit@1_ci95": [0.487, 0.703], "hit@3": 0.68, "hit@3_ci95": [0.568, 0.775], "mrr": 0.688, "mrr_ci95": [0.596, 0.774]}, "hybrid_all": {"n": 150, "chars_top3": 3683, "hit@1": 0.593, "hit@1_ci95": [0.513, 0.669], "hit@3": 0.767, "hit@3_ci95": [0.693, 0.827], "mrr": 0.705, "mrr_ci95": [0.645, 0.764]}, "hybrid_fr": {"n": 75, "chars_top3": 3672, "hit@1": 0.6, "hit@1_ci95": [0.487, 0.703], "hit@3": 0.747, "hit@3_ci95": [0.638, 0.831], "mrr": 0.7, "mrr_ci95": [0.606, 0.789]}, "dense_ar": {"n": 75, "chars_top3": 3566, "hit@1": 0.587, "hit@1_ci95": [0.474, 0.691], "hit@3": 0.693, "hit@3_ci95": [0.582, 0.786], "mrr": 0.68, "mrr_ci95": [0.59, 0.766]}, "hybrid_ar": {"n": 75, "chars_top3": 3694, "hit@1": 0.587, "hit@1_ci95": [0.474, 0.691], "hit@3": 0.787, "hit@3_ci95": [0.681, 0.864], "mrr": 0.711, "mrr_ci95": [0.622, 0.793]}}
+W1217 01:01:29.555000 6112 site-packages\torch\utils\_pytree.py:646] <enum 'KernelPreference'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+W1217 01:01:29.616000 6112 site-packages\torch\utils\_pytree.py:646] <enum 'ScaleCalculationMode'> is an Enum subclass and is now natively supported by torch.compile as an opaque value type. Calling register_constant() on Enum subclasses is deprecated and will be an error in a future release.
+route fr-leaflet-32: leaflet ok
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/391 [00:00<?, ?it/s]Loading weights: 100%|##########| 391/391 [00:00<00:00, 12982.27it/s]
+write fr-leaflet-32 run 0: grounded
+route fr-leaflet-33: leaflet ok
+write fr-leaflet-33 run 0: grounded
+route fr-leaflet-34: leaflet ok
+write fr-leaflet-34 run 0: grounded
+route fr-leaflet-35: leaflet ok
+write fr-leaflet-35 run 0: grounded
+route ar-leaflet-36: leaflet ok
+write ar-leaflet-36 run 0: grounded
+route ar-leaflet-37: leaflet ok
+write ar-leaflet-37 run 0: grounded
+route darija-leaflet-38: leaflet ok
+write darija-leaflet-38 run 0: ['wrong_language']
+route fr-lookup-39: lookup ok
+write fr-lookup-39 run 0: grounded
+route fr-lookup-40: lookup ok
+write fr-lookup-40 run 0: grounded
+route fr-lookup-41: lookup ok
+write fr-lookup-41 run 0: grounded
+route fr-lookup-42: lookup ok
+write fr-lookup-42 run 0: grounded
+route fr-lookup-43: leaflet WRONG
+write fr-lookup-43 run 0: grounded
+route ar-lookup-44: lookup ok
+write ar-lookup-44 run 0: grounded
+route darija-lookup-45: cheaper WRONG
+write darija-lookup-45 run 0: grounded
+route fr-range-46: range ok
+write fr-range-46 run 0: grounded
+route fr-range-47: range ok
+write fr-range-47 run 0: grounded
+route fr-range-48: lookup WRONG
+write fr-range-48 run 0: grounded
+route ar-range-49: range ok
+write ar-range-49 run 0: grounded
+route fr-compare-50: compare ok
+write fr-compare-50 run 0: grounded
+route fr-compare-51: compare ok
+write fr-compare-51 run 0: grounded
+stopped after 20 cases: progress saved, run again to continue.
+{
+  "finished": false,
+  "router": {
+    "n": 52,
+    "intent_accuracy": 0.942,
+    "intent_accuracy_ci95": [
+      0.844,
+      0.98
+    ],
+    "latency_p50_s": 7.68,
+    "latency_p95_s": 12.51,
+    "medicine_accuracy": 1.0,
+    "medicine_n": 37,
+    "medicine2_accuracy": 1.0,
+    "medicine2_n": 2,
+    "tried_accuracy": 1.0,
+    "tried_n": 1,
+    "for_child_accuracy": 1.0,
+    "for_child_n": 2,
+    "max_price_accuracy": 1.0,
+    "max_price_n": 3,
+    "language_accuracy": 0.981,
+    "language_n": 52,
+    "by_lang": {
+      "ar": {
+        "n": 10,
+        "intent_accuracy": 1.0
+      },
+      "darija": {
+        "n": 5,
+        "intent_accuracy": 0.8
+      },
+      "fr": {
+        "n": 37,
+        "intent_accuracy": 0.946
+      }
+    },
+    "by_expected_intent": {
+      "cheaper": {
+        "n": 6,
+        "intent_accuracy": 1.0
+      },
+      "compare": {
+        "n": 2,
+        "intent_accuracy": 1.0
+      },
+      "leaflet": {
+        "n": 10,
+        "intent_accuracy": 1.0
+      },
+      "lookup": {
+        "n": 7,
+        "intent_accuracy": 0.714
+      },
+      "product": {
+        "n": 5,
+        "intent_accuracy": 1.0
+      },
+      "range": {
+        "n": 4,
+        "intent_accuracy": 0.75
+      },
+      "substitute": {
+        "n": 8,
+        "intent_accuracy": 1.0
+      },
+      "symptom": {
+        "n": 10,
+        "intent_accuracy": 1.0
+      }
+    },
+    "confusions": {
+      "lookup -> leaflet": 1,
+      "lookup -> cheaper": 1,
+      "range -> lookup": 1
+    }
+  },
+  "writer": {
+    "cases": 52,
+    "generations": 52,
+    "grounded_rate": 0.942,
+    "grounded_rate_ci95": [
+      0.844,
+      0.98
+    ],
+    "stable_cases": null,
+    "fallback_to_template_rate": 0.058,
+    "invented_fact_rate": 0.019,
+    "issues": {
+      "unknown_price": 1,
+      "stock_contradiction": 2,
+      "wrong_language": 1
+    },
+    "reply_chars_median": 445,
+    "latency_p50_s": 1.75,
+    "latency_p95_s": 9.83,
+    "by_intent": {
+      "cheaper": {
+        "n": 7,
+        "grounded_rate": 0.857
+      },
+      "compare": {
+        "n": 2,
+        "grounded_rate": 1.0
+      },
+      "leaflet": {
+        "n": 11,
+        "grounded_rate": 0.909
+      },
+      "lookup": {
+        "n": 6,
+        "grounded_rate": 1.0
+      },
+      "product": {
+        "n": 5,
+        "grounded_rate": 1.0
+      },
+      "range": {
+        "n": 3,
+        "grounded_rate": 1.0
+      },
+      "substitute": {
+        "n": 8,
+        "grounded_rate": 1.0
+      },
+      "symptom": {
+        "n": 10,
+        "grounded_rate": 0.9
+      }
+    }
+  }
+}

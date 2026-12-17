@@ -147,6 +147,15 @@ python -m badil.embedding.index
 python -m badil.graph.load_neo4j
 ```
 
+Qdrant server. By default Qdrant runs in local mode (`data/qdrant/`), which only one process can open. With `QDRANT_URL` in `.env` the code uses a Qdrant server instead, so the API, the MCP server and the benchmarks can run together, and the collections can be browsed at http://localhost:6333/dashboard:
+
+```bash
+docker run -d --name badil-qdrant --restart unless-stopped -p 6333:6333 -p 6334:6334 -v "%cd%/data/qdrant_server:/qdrant/storage" qdrant/qdrant:latest
+python -m badil.embedding.to_server       # copies the local collections, vectors included, to the server
+```
+
+Then add `QDRANT_URL=http://localhost:6333` to `.env`. Remove the line to go back to local mode. Searches use exact (not approximate) nearest neighbours in both modes, so results match.
+
 Evaluation:
 
 ```bash
@@ -174,6 +183,8 @@ Results on 2026-12-06:
 | Name resolution, 519 queries | 98.5 % top-1 (Arabic script 93.3 %, typos 95.9 %) |
 | Symptoms, 20 intents x FR/AR | precision@5 0.78 FR, 0.77 AR; precision of filtered answers 0.87 FR, 0.88 AR |
 | Leaflet passages, 150 questions on 73 leaflets (2026-12-14) | 1000 characters (kept): hit@1 0.633 [0.554, 0.706], hit@3 0.74, same for French and Arabic questions; 500 characters is ahead (0.667) but not significantly (McNemar p = 0.44), 1500 is behind (0.593, p = 0.18); adding keyword search (hybrid) lowers hit@1 at 500 and 1000 characters |
+| Leaflet questions, keyword rescue (2026-12-17) | when none of the 3 passages found by dense search contains the key words of the question, the passage of the same leaflet that contains them is put first. French questions: hit@1 0.640 -> 0.733 (McNemar p = 0.039), hit@3 0.747 -> 0.853 (p = 0.008), MRR 0.722 -> 0.806; used on 12 of 75 questions. Found by RAGAS: for "Coaprovel, alcool ?" Badil answered that the notice does not mention alcohol, while its interactions section does. The writer now also receives whole passages (up to 1,100 characters instead of 400) |
+| Keyword part of the hybrid search: BM25 vs TF-IDF (2026-12-17) | same dense search and RRF fusion, only the keyword scorer changes. Symptoms precision@5: FR 0.81 vs 0.79 (2 queries better, 0 worse), AR 0.74 vs 0.76 (1 query worse); filtered answers identical (0.94 FR, 0.88 AR). French leaflet questions: hybrid hit@1 0.573 vs 0.560 (McNemar p = 1.0), dense alone stays best (0.640). No significant difference; BM25 is kept as the standard scorer (`LEXICAL` in `retrieval/passages.py`) |
 | "Notice does not mention it" warning | shown for 91 to 94 % of questions the notice does not cover, 14 to 17 % false warnings |
 
 Tribunal latency after merging the medicine and substitute reads into one Neo4j query with a 5-minute cache (2026-12-07): median 0.75 s, p95 2.0 s.
@@ -193,14 +204,18 @@ Parapharmacy products come from a retailer's own descriptions. They are indexed 
 
 ## Evaluation
 
-Each benchmark writes a JSON report in `data/eval/`. Rates come with a 95 % interval (`*_ci95`: Wilson for yes/no scores, bootstrap for averages), so small differences can be told apart from noise. Stop the API first: the local Qdrant store allows one process.
+Each benchmark writes a JSON report in `data/eval/`. Rates come with a 95 % interval (`*_ci95`: Wilson for yes/no scores, bootstrap for averages), so small differences can be told apart from noise. In local Qdrant mode, stop the API first: the local store allows one process (not needed with a Qdrant server).
 
 ```bash
 python -m badil.evaluation.retrieval      # names, symptoms -> retrieval_report.json
 python -m badil.evaluation.leaflets       # leaflet passages -> leaflet_report.json
 python -m badil.evaluation.tribunal       # substitution decisions -> tribunal_report.json
 python -m badil.evaluation.generation     # router and writer -> generation_report.json
+python -m badil.evaluation.ragas_eval     # RAGAS on the full chat -> ragas_report.json
+python -m badil.evaluation.lexical_compare  # BM25 vs TF-IDF in the hybrid search -> lexical_report.json
 ```
+
+The RAGAS benchmark sends 20 messages through the real chat pipeline (`chat.reply`: router, retrieval, safety checks, writer): 10 leaflet questions and 10 symptom questions, half French, half Arabic. A judge model (`openai/gpt-oss-20b` on Groq, a different model from the writer) scores three reference-free RAGAS metrics: faithfulness (are the claims of the reply supported by the facts the writer received), answer relevancy (does the reply answer the question; bge-m3 embeddings), and context precision without reference (are the retrieved passages or medicines useful, and ranked first). Progress is saved after every reply and every score; run the same command to resume, `ragas_eval fresh` to restart.
 
 The generation benchmark replays the 72 patient messages of `generation_cases.json`. It measures the router (intent and slot accuracy, by language and by intent) and the writer (share of replies whose medicine names, prices and safety warnings are all found in the facts, with the reason for each rejection). Groq's free tier allows 200,000 tokens a day, less than a full run, so progress is saved after every case: run the same command again to resume, `generation fresh` to restart, `generation report` to rebuild the report, and `generation 3` to write each reply three times and measure stability.
 

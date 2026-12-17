@@ -2,6 +2,7 @@
 __pycache__/
 *.pyc
 data/qdrant/
+data/qdrant_server/
 data/offload/
 data/finetune/*.jsonl
 data/app/

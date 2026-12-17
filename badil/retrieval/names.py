@@ -6,7 +6,7 @@ from functools import lru_cache
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-from badil.embedding.index import NAMES_COLLECTION, get_client
+from badil.embedding.index import EXACT, NAMES_COLLECTION, get_client
 from badil.embedding.model import embed
 from badil.paths import MEDICINES_FILE
 from badil.retrieval.translate import is_arabic, name_to_latin
@@ -90,7 +90,7 @@ class NameIndex:
         return [(self.codes[i], float(scores[i])) for i in order]
 
     def dense(self, query: str, k: int = POOL_SIZE) -> list[tuple[str, float]]:
-        points = get_client().query_points(NAMES_COLLECTION, query=embed([query])[0], limit=k).points
+        points = get_client().query_points(NAMES_COLLECTION, query=embed([query])[0], limit=k, search_params=EXACT).points
         return [(p.payload["pct_code"], p.score) for p in points]
 
     def exact_brand(self, query: str) -> set[str]:

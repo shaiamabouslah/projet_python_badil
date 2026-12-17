@@ -16,6 +16,15 @@ def test_nightly_skips_while_the_api_holds_the_store(monkeypatch, tmp_path):
     assert "skipped" in (tmp_path / "nightly.log").read_text(encoding="utf-8")
 
 
+def test_ragas_done_requires_a_finished_report(monkeypatch, tmp_path):
+    from badil.evaluation import ragas_eval
+    report = tmp_path / "ragas_report.json"
+    monkeypatch.setattr(ragas_eval, "REPORT_FILE", report)
+    assert nightly.ragas_done() is False
+    report.write_text('{"finished": true}', encoding="utf-8")
+    assert nightly.ragas_done() is True
+
+
 def test_generation_cap_stops_and_resumes(monkeypatch, tmp_path):
     from badil import llm
     from badil.evaluation import generation

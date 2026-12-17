@@ -10,6 +10,7 @@ from badil.text import normalize
 
 MAX_FACTS_CHARS = 7000
 MAX_TEXT_CHARS = 400
+MAX_PASSAGE_CHARS = 1100
 MAX_ITEMS = 6
 MAX_REPLY_CHARS = 900
 PRICE_TOLERANCE = 0.05
@@ -84,13 +85,14 @@ CAPITALIZED_RE = re.compile(r"\b[A-ZÀ-Ý][\wÀ-ÿ-]*")
 NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)?")
 
 
-def compact(value, depth: int = 0):
+def compact(value, depth: int = 0, key: str | None = None):
     if isinstance(value, dict):
-        return {k: compact(v, depth + 1) for k, v in value.items() if k not in DROPPED_KEYS and v not in (None, "", [], {})}
+        return {k: compact(v, depth + 1, k) for k, v in value.items() if k not in DROPPED_KEYS and v not in (None, "", [], {})}
     if isinstance(value, list):
-        return [compact(v, depth + 1) for v in value[:MAX_ITEMS]]
+        return [compact(v, depth + 1, key) for v in value[:MAX_ITEMS]]
     if isinstance(value, str):
-        return value if len(value) <= MAX_TEXT_CHARS else value[:MAX_TEXT_CHARS] + "…"
+        limit = MAX_PASSAGE_CHARS if key == "text" else MAX_TEXT_CHARS
+        return value if len(value) <= limit else value[:limit] + "…"
     return value
 
 
