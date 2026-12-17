@@ -5,81 +5,188 @@
   "finished": false,
   "overall": {
     "n": 20,
-    "llm_written_rate": 1.0,
-    "faithfulness": 0.0,
+    "llm_written_rate": 0.95,
+    "faithfulness": 0.723,
     "faithfulness_ci95": [
-      0.0,
-      0.793
+      0.557,
+      0.89
     ],
-    "faithfulness_n": 1
+    "faithfulness_n": 9,
+    "answer_relevancy": 0.592,
+    "answer_relevancy_ci95": [
+      0.415,
+      0.734
+    ],
+    "answer_relevancy_n": 9,
+    "context_precision": 0.747,
+    "context_precision_ci95": [
+      0.444,
+      0.975
+    ],
+    "context_precision_n": 9,
+    "context_relevance": 0.861,
+    "context_relevance_ci95": [
+      0.639,
+      1.0
+    ],
+    "context_relevance_n": 9
   },
   "by_kind": {
     "leaflet": {
       "n": 10,
-      "llm_written_rate": 1.0,
-      "faithfulness": 0.0,
+      "llm_written_rate": 0.9,
+      "faithfulness": 0.852,
       "faithfulness_ci95": [
-        0.0,
-        0.793
+        0.625,
+        1.0
       ],
-      "faithfulness_n": 1
+      "faithfulness_n": 4,
+      "answer_relevancy": 0.631,
+      "answer_relevancy_ci95": [
+        0.203,
+        0.898
+      ],
+      "answer_relevancy_n": 4,
+      "context_precision": 0.458,
+      "context_precision_ci95": [
+        0.0,
+        0.917
+      ],
+      "context_precision_n": 4,
+      "context_relevance": 0.688,
+      "context_relevance_ci95": [
+        0.25,
+        1.0
+      ],
+      "context_relevance_n": 4
     },
     "symptom": {
       "n": 10,
-      "llm_written_rate": 1.0
+      "llm_written_rate": 1.0,
+      "faithfulness": 0.62,
+      "faithfulness_ci95": [
+        0.4,
+        0.84
+      ],
+      "faithfulness_n": 5,
+      "answer_relevancy": 0.561,
+      "answer_relevancy_ci95": [
+        0.539,
+        0.587
+      ],
+      "answer_relevancy_n": 5,
+      "context_precision": 0.978,
+      "context_precision_ci95": [
+        0.932,
+        1.0
+      ],
+      "context_precision_n": 5,
+      "context_relevance": 1.0,
+      "context_relevance_ci95": [
+        0.566,
+        1.0
+      ],
+      "context_relevance_n": 5
     }
   },
   "by_lang": {
     "ar": {
       "n": 10,
-      "llm_written_rate": 1.0
+      "llm_written_rate": 1.0,
+      "faithfulness": 0.657,
+      "faithfulness_ci95": [
+        0.479,
+        0.857
+      ],
+      "faithfulness_n": 7,
+      "answer_relevancy": 0.517,
+      "answer_relevancy_ci95": [
+        0.324,
+        0.664
+      ],
+      "answer_relevancy_n": 7,
+      "context_precision": 0.841,
+      "context_precision_ci95": [
+        0.555,
+        1.0
+      ],
+      "context_precision_n": 7,
+      "context_relevance": 0.857,
+      "context_relevance_ci95": [
+        0.487,
+        0.974
+      ],
+      "context_relevance_n": 7
     },
     "fr": {
       "n": 10,
-      "llm_written_rate": 1.0,
-      "faithfulness": 0.0,
+      "llm_written_rate": 0.9,
+      "faithfulness": 0.955,
       "faithfulness_ci95": [
-        0.0,
-        0.793
+        0.909,
+        1.0
       ],
-      "faithfulness_n": 1
+      "faithfulness_n": 2,
+      "answer_relevancy": 0.855,
+      "answer_relevancy_ci95": [
+        0.768,
+        0.942
+      ],
+      "answer_relevancy_n": 2,
+      "context_precision": 0.417,
+      "context_precision_ci95": [
+        0.0,
+        0.833
+      ],
+      "context_precision_n": 2,
+      "context_relevance": 0.875,
+      "context_relevance_ci95": [
+        0.75,
+        1.0
+      ],
+      "context_relevance_n": 2
     }
   },
   "lowest": [
     {
-      "id": "leaflet-alcool-fr",
+      "id": "symptom-hypertension-ar",
       "written_by": "llm",
-      "faithfulness": 0.0,
-      "answer_relevancy": null,
-      "context_precision": null
+      "faithfulness": 0.25,
+      "answer_relevancy": 0.5234,
+      "context_precision": 1.0,
+      "context_relevance": 1.0
     },
     {
-      "id": "leaflet-pamplemousse-ar",
+      "id": "symptom-heartburn-ar",
       "written_by": "llm",
-      "faithfulness": null,
-      "answer_relevancy": null,
-      "context_precision": null
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.5522,
+      "context_precision": 1.0,
+      "context_relevance": 1.0
     },
     {
-      "id": "leaflet-allaitement-fr",
+      "id": "leaflet-general-prise-ar",
       "written_by": "llm",
-      "faithfulness": null,
-      "answer_relevancy": null,
-      "context_precision": null
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.8126,
+      "context_precision": 1.0,
+      "context_relevance": 0.0
     },
     {
-      "id": "leaflet-rein-fr",
+      "id": "symptom-nausea-ar",
       "written_by": "llm",
-      "faithfulness": null,
-      "answer_relevancy": null,
-      "context_precision": null
+      "faithfulness": 0.6,
+      "answer_relevancy": 0.5494,
+      "context_precision": 1.0,
+      "context_relevance": 1.0
     },
     {
-      "id": "leaflet-foie-ar",
+      "id": "symptom-diarrhea-ar",
       "written_by": "llm",
-      "faithfulness": null,
-      "answer_relevancy": null,
-      "context_precision": null
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.6105,
+      "context_precision": 1.0,
+      "context_relevance": 1.0
     }
   ]
 }
